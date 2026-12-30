@@ -55,7 +55,7 @@ h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
 .step b.num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#fff;color:#000;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
 .step h3{margin-bottom:8px}
 .step p{color:var(--muted)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.photoCard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.photoCard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.photoCard figcaption{padding:18px 20px;color:var(--muted)}.photoCard figcaption b{display:block;color:#fff;font-size:19px;margin-bottom:4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.photoCard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.photoCard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.photoCard img.sealUpTop{position:absolute;top:14px;right:14px;width:72px;height:72px;aspect-ratio:auto;object-fit:contain;border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.55)}.photoCard figcaption{padding:18px 20px;color:var(--muted)}.photoCard figcaption b{display:block;color:#fff;font-size:19px;margin-bottom:4px}
 .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .soon div{border:1px dashed #3a4658;border-radius:16px;padding:18px;color:var(--muted)}
 .soon b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
@@ -121,7 +121,8 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <p class="sub">Para viajar com a família, pedir sua corrida pelo celular e ser atendido pelo motorista mais próximo.</p>
     <div class="gallery">
       <figure class="photoCard"><img src="/familia-viajando.webp" alt="Família brasileira saindo para viajar" loading="lazy"><figcaption><b>Viagem em família</b>Saia de casa com praticidade e acompanhe a corrida no mapa.</figcaption></figure>
-      <figure class="photoCard"><img src="/pessoa-celular-ponto.webp" alt="Pessoa pedindo corrida pelo celular em um ponto da cidade" loading="lazy"><figcaption><b>Peça pelo celular</b>Informe o destino e chame o motorista livre mais próximo.</figcaption></figure>
+      <figure class="photoCard"><img src="/mulher-celular.webp" alt="Mulher segurando o celular e pedindo corrida pelo aplicativo" loading="lazy"><figcaption><b>Peça pelo celular</b>Informe o destino e chame o motorista livre mais próximo.</figcaption></figure>
+      <figure class="photoCard"><img src="/carro-chegando.webp" alt="Carro chegando perto da passageira que aguarda a corrida" loading="lazy"><img class="sealUpTop" src="/logo.png" alt="Selinho oficial Up Top Brasil no carro" loading="lazy"><figcaption><b>Seu carro chegando</b>Identifique o carro pelo selinho Up Top Brasil e acompanhe a chegada no mapa.</figcaption></figure>
       <figure class="photoCard"><img src="/motorista-cliente.webp" alt="Motorista Up Top atendendo o cliente" loading="lazy"><figcaption><b>Motorista atendendo você</b>Atendimento próximo, do embarque até o destino.</figcaption></figure>
     </div>
   </section>
