@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: up-top-brasil
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DB_PATH
+        value: /tmp/uptop.db
