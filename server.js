@@ -472,6 +472,12 @@ async function savePassengerCurrentCity(uid,lat,lng,fallback){
 }
 
 const CALL_FIRST_ROUND_MAX_KM=15,CALL_SECOND_ROUND_MAX_KM=20,CALL_MAX_KM=CALL_SECOND_ROUND_MAX_KM; // 1ª rodada até 15 km; 2ª rodada até 20 km; nunca além de 20 km
+// Fonte única pública: aplicativo, site e sistema leem daqui (mesmo servidor/banco).
+const PUBLIC_APP_URL='https://up-top-brasil.onrender.com/';
+const PUBLIC_SITE_URL=PUBLIC_APP_URL+'site';
+const PUBLIC_CONTACT={phone_display:'(49) 99996-9277',phone_e164:'+5549999969277',whatsapp_url:'https://wa.me/5549999969277?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20na%20Up%20Top',email:'contatouptopbrasil@gmail.com'};
+const PUBLIC_SERVICES={passenger:{label:'Passageiro',available:true},driver:{label:'Motorista',available:true},partner:{label:'Parceiro Up Top',available:true,path:'/parceiro'},food:{label:'Up Food',available:false},shopping:{label:'Up Shopping',available:false},delivery:{label:'Up Delivery',available:false}};
+function publicConfig(){return{ok:true,...serverTime(),brand:'Up Top Brasil',app_url:PUBLIC_APP_URL,site_url:PUBLIC_SITE_URL,logo_public:'/logo.png',logo_app:'/logo-app.png',contact:{...PUBLIC_CONTACT},services:JSON.parse(JSON.stringify(PUBLIC_SERVICES)),unavailable_message:'Indisponível por enquanto para essa região.',call:{gps_required:true,first_round_max_km:CALL_FIRST_ROUND_MAX_KM,second_round_max_km:CALL_SECOND_ROUND_MAX_KM,ordering:'osrm_vias_fallback_linha_reta',test_call_without_driver:true},availability_api:'/api/public/availability',partners_api:'/api/partners',driver_registration:driverRegistrationConfig(),install:{available:true,manifest:'/manifest.webmanifest',label:'⬇ Baixar / instalar aplicativo'}}}
 function validGps(lat,lng){return lat!==null&&lat!==undefined&&lat!==''&&lng!==null&&lng!==undefined&&lng!==''&&Number.isFinite(+lat)&&Number.isFinite(+lng)&&Math.abs(+lat)<=90&&Math.abs(+lng)<=180}
 function callRoundMaxKm(round){return +round>=2?CALL_SECOND_ROUND_MAX_KM:CALL_FIRST_ROUND_MAX_KM}
 function rideCallRound(ride){return Math.min(2,Math.max(1,+((ride&&ride.call_round)||1)))}
@@ -821,6 +827,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   }
   if(p==='/api/fares'){if(!gestaoActor(session(req)))return send(res,403,{error:'Tabelas só na Gestão.'});return send(res,200,{...serverTime(),fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split')})}
   
+  if(req.method==='GET'&&p==='/api/public/config')return send(res,200,publicConfig());
   if(req.method==='GET'&&p==='/api/public/driver-registration')return send(res,200,{ok:true,...driverRegistrationConfig()});
   if(req.method==='GET'&&p==='/api/public/availability'){const cat=u.searchParams.get('category')||undefined;const target=await resolveCitySearch(u.searchParams.get('q')||u.searchParams.get('search'),u.searchParams.get('city'),u.searchParams.get('uf')||u.searchParams.get('state'),u.searchParams.get('city_code'));
    if(!target)return send(res,400,{error:'Busque por cidade/estado, por exemplo: São Miguel do Oeste/SC ou Santa Catarina.'});
@@ -1608,4 +1615,4 @@ const gActor=gestaoActor(s);
  }catch(e){send(res,400,{error:e.message})}
 });
 if(require.main===module)server.listen(PORT,()=>console.log(`Up Top Brasil em http://localhost:${PORT}`));
-module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,driverAutoApproval,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,callRoundMaxKm,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,cityMaxManagers,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver};
+module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,driverAutoApproval,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,callRoundMaxKm,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,cityMaxManagers,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver};

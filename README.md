@@ -269,3 +269,13 @@ Opções gratuitas conferidas em 30/12/2026:
 - **Mapa sincronizado instantâneo:** cada sugestão de voz/texto vira **pino numerado clicável** no mapa (Mapa, Satélite, 3D e Google Maps quando configurado), com o mesmo número da lista. O mapa **abre/enquadra as localizações encontradas** junto da posição GPS; passar o dedo/mouse, focar ou usar setas destaca o pino correspondente, e tocar no pino escolhe aquele destino.
 - **Todo o país:** a busca roda ao mesmo tempo **perto do GPS** e **nacional, sem trava de cidade/estado/região** (servidor Photon perto + Photon Brasil; fallback Nominatim `countrycodes=br`; cliente direto também perto + nacional). Resultados são deduplicados e ordenados por correspondência do texto e proximidade, para destino distante exato aparecer sem ficar preso à região atual.
 - PWA instalável e Parceiro Up Top liberado foram preservados.
+
+
+## Sincronização aplicativo + site + sistema (30/12/2026)
+
+- **Mesmo servidor e mesmo banco:** aplicativo (`/`), site (`/site`), Parceiro (`/parceiro`) e APIs rodam no mesmo serviço Render e leem/escrevem no mesmo banco (SQLite local; Postgres/Neon via `DATABASE_URL` em produção). Não há cópia separada de cadastros, motoristas, parceiros ou disponibilidade.
+- **Fonte única pública:** `GET /api/public/config` entrega marca, link público, site, logo pública com URBAN (`/logo.png`), logo interna só UP TOP (`/logo-app.png`), Central de Atendimento `(49) 99996-9277` + `contatouptopbrasil@gmail.com`, serviços disponíveis/indisponíveis, rodadas 15/20 km, API de disponibilidade, cadastro inicial do motorista e baixar/instalar aplicativo. Site e aplicativo buscam essa configuração ao abrir; valores estáticos são só reserva para SEO/sem JavaScript.
+- **Disponibilidade real:** busca do site e código oculto do aplicativo usam a mesma `GET /api/public/availability`, calculada dos motoristas online/aprovados do banco, com rodadas 1ª até 15 km e 2ª até 20 km.
+- **Parceiro sincronizado:** site mostra Parceiro Up Top liberado e aponta para `/parceiro`; aplicativo abre a mesma ativação/login; Gestão aprova/gera convite e chave no mesmo banco; base de motoristas do parceiro fica separada e sincronizada. Up Food, Up Shopping e Up Delivery seguem “Indisponível por enquanto para essa região.”, com código/dados salvos.
+- **Baixar aplicativo:** botão PWA no site e na tela inicial do aplicativo, mesmo manifesto/ícones da logo pública; instalação depende do navegador/aparelho e não é APK/AAB de loja.
+- Correção de auditoria: a busca de cidade do site estava dentro do bloco JSON-LD e não executava; foi separada em script próprio e o JSON-LD voltou a ser válido. O site também deixou de dizer que Negócios/Parceiro estava indisponível.
