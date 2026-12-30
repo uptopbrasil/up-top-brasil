@@ -189,9 +189,9 @@ Opções gratuitas conferidas em 30/12/2026:
 - Gestor aprovado entra com código Gestão, login/celular/e-mail e a própria senha (convite de ativação quando não há senha inicial) e abre só a sua área: gestor de São Paulo só vê São Paulo.
 - Área **Brasil > estado/UF > município** na Gestão, com municípios reais da API pública do IBGE (sem chave/custo, cache de 7 dias; sem internet, usa municípios cadastrados/ativos) e monitoramento de veículos online filtrável por estado/cidade: livres, ocupados, em movimento, parados e GPS, em mapa e lista.
 
-## Up Food, Up Delivery, Up E-commerce e chamada
+## Up Food, Up Delivery, Up Shopping e chamada
 
 - **Up Food** (vermelho, talheres cruzados, sem motinha): só restaurantes.
 - **Up Delivery** (visível na tela inicial): farmácias, conveniências, mercados, lojas e outros comércios da cidade, sem bares. Cadastro/entrar com senha e olhinho, catálogo por foto/PDF/ZIP/HTML/arquivos, cliente pede e o entregador sincronizado recebe pela mesma fila/média de rotas, com as mesmas regras de entrega, pedido mínimo e cashback já vigentes.
-- **Up E-commerce** fica dentro da área **Negócios** da tela inicial, para não encher a tela: a pessoa registra a loja e o catálogo e vende com as mesmas regras.
+- **Up Shopping** fica dentro da área **Negócios** da tela inicial, para não encher a tela: a pessoa registra a loja e o catálogo para fomentar a venda de produtos da sua região, com as mesmas regras e sem taxas novas. A logística é do time **Up Delivery**, sincronizado: o cliente compra, a loja aceita/separa, chama o entregador mais próximo pela mesma fila/média de rotas e ele coleta na loja e entrega ao cliente. O nome exibido é Up Shopping; a chave interna `ecommerce` e a rota antiga `/ecommerce` continuam funcionando (a nova `/shopping` também abre a mesma área), sem quebrar dados guardados.
 - Chamada de corrida: o celular do passageiro só vibra enquanto chama (com botão Silenciar vibração); o motorista/entregador mais próximo vibra e toca como chamada, com toque tipo buzina, Aceitar/Não aceitar/Silenciar. Para ao aceitar, cancelar ou rejeitar (passa ao próximo). Som/vibração do navegador dependem do aplicativo aberto e das permissões do aparelho.
