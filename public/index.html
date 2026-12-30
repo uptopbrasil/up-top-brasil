@@ -75,7 +75,7 @@ table.gtab{width:100%;border-collapse:collapse;font-size:14px}table.gtab td,tabl
 
 <section id="foodLogin" class="card center hidden"><h2><span class="serviceIcon foodIcon" role="img" aria-label="Talheres cruzados do Food"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-28 32 32)" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><path d="M26 7v13M32 7v13M38 7v13M26 20c0 6 12 6 12 0M32 26v31"/></g><g transform="rotate(28 32 32)"><path d="M29 6c8 7 9 17 4 25h-4z" fill="#fff"/><path d="M31 31v26" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g></svg></span>Food</h2>
 <h3>Cliente — sem senha</h3><p class="muted">Mesmo cadastro do passageiro: nome, CPF e celular. Depois, entre só com CPF ou celular e fique logado neste aparelho.</p><div class="row"><button class="green" onclick="authChoice('f','register')">Primeiro cadastro</button><button class="ghost" onclick="authChoice('f','login')">Já tenho cadastro</button></div><div id="fRegisterBox" class="hidden"><input id="fname" autocomplete="name" placeholder="Nome completo (primeiro cadastro)"><input id="fcpf" inputmode="numeric" placeholder="CPF (primeiro cadastro)"><input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Celular com DDD (primeiro cadastro)"><button class="choice green" onclick="foodClientRegister()">Cadastrar e entrar</button></div><div id="fLoginBox" class="hidden"><input id="fid" inputmode="numeric" placeholder="CPF ou celular (já tenho cadastro)"><button class="choice" onclick="foodClientLogin()">Entrar sem senha</button></div>
-<details><summary>Restaurante / Conveniência / Farmácia — celular ou e-mail + senha</summary><p class="muted">Já tem cadastro? Entre com celular ou e-mail + senha. Primeiro acesso? Cadastre abaixo.</p><input id="rloginid" autocomplete="username" placeholder="Celular ou e-mail"><span class="passWrap"><input id="rpass" type="password" placeholder="Senha"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('rpass',this)">👁️</button></span><button class="choice" onclick="rLogin()">Entrar estabelecimento</button><button class="ghost" onclick="forgotPassword('restaurante','rloginid')">Esqueci minha senha</button><h3>Primeiro cadastro do estabelecimento</h3><select id="rtype"><option value="restaurante">Restaurante</option><option value="conveniencia">Conveniência</option><option value="farmacia">Farmácia</option></select><input id="rname" placeholder="Nome do estabelecimento (cadastro)"><input id="raddress" placeholder="Endereço do restaurante (rua, número, bairro)"><input id="rcity" placeholder="Cidade"><input id="ruf" maxlength="2" placeholder="UF (ex.: SC)" style="text-transform:uppercase"><input id="rphone" type="tel" placeholder="Celular (cadastro)"><input id="remail" type="email" autocomplete="email" placeholder="E-mail (cadastro)"><span class="passWrap"><input id="rregpass" type="password" placeholder="Crie sua senha (mínimo 8 caracteres)"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('rregpass',this)">👁️</button></span><input id="rpixkey" placeholder="Chave Pix do estabelecimento"><input id="rpixbank" placeholder="Banco"><button class="choice green" onclick="rRegister()">Cadastrar estabelecimento</button><div id="rinfo" class="muted"></div></details>
+<div class="card" id="partnerStoreBox"><h3>🏪 Lojas parceiras — login e senha</h3><p class="muted"><b>Restaurante, conveniência e farmácia:</b> cadastre-se aqui com celular ou e-mail + senha para lançar seus produtos e alimentar seu catálogo. Já tem cadastro? Entre abaixo. Primeiro acesso? Cadastre em seguida.</p><input id="rloginid" autocomplete="username" placeholder="Celular ou e-mail"><span class="passWrap"><input id="rpass" type="password" placeholder="Senha"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('rpass',this)">👁️</button></span><button class="choice" onclick="rLogin()">Entrar loja parceira</button><button class="ghost" onclick="forgotPassword('restaurante','rloginid')">Esqueci minha senha</button><h3>Primeiro cadastro do estabelecimento</h3><select id="rtype"><option value="restaurante">Restaurante</option><option value="conveniencia">Conveniência</option><option value="farmacia">Farmácia</option></select><input id="rname" placeholder="Nome do estabelecimento (cadastro)"><input id="raddress" placeholder="Endereço do restaurante (rua, número, bairro)"><input id="rcity" placeholder="Cidade"><input id="ruf" maxlength="2" placeholder="UF (ex.: SC)" style="text-transform:uppercase"><input id="rphone" type="tel" placeholder="Celular (cadastro)"><input id="remail" type="email" autocomplete="email" placeholder="E-mail (cadastro)"><span class="passWrap"><input id="rregpass" type="password" placeholder="Crie sua senha (mínimo 8 caracteres)"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('rregpass',this)">👁️</button></span><input id="rpixkey" placeholder="Chave Pix do estabelecimento"><input id="rpixbank" placeholder="Banco"><button class="choice green" onclick="rRegister()">Cadastrar loja parceira</button><div id="rinfo" class="muted"></div></div>
 <details><summary>Entregador — celular ou e-mail + senha</summary><p class="muted">Mesmo cadastro do motorista. Primeiro acesso? Cadastre-se como motorista.</p><input id="eloginid" autocomplete="username" placeholder="Celular ou e-mail"><span class="passWrap"><input id="epass" type="password" placeholder="Senha"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('epass',this)">👁️</button></span><button class="choice" onclick="deliveryLogin()">Entrar entregador</button><button class="ghost" onclick="forgotPassword('motorista','eloginid')">Esqueci minha senha</button></details>
 <button class="ghost" onclick="showInitial()">Trocar serviço</button></section>
 
@@ -84,8 +84,9 @@ table.gtab{width:100%;border-collapse:collapse;font-size:14px}table.gtab td,tabl
 <div class="card"><h2>Catálogo digital do estabelecimento</h2>
 <p><b>Plataforma só 5%:</b> de cada venda de comida, 5% é da plataforma e <b>95% líquido é do restaurante</b>. A taxa de entrega é separada e vai ao entregador. Cashback de 15% acima de R$ 50,00 continua sendo do restaurante, sem acumular.</p>
 <div class="docBox"><h3>📸 Foto do cardápio físico → catálogo digital</h3>
-<p class="muted">Tire foto ou envie PDF do cardápio físico. A leitura (OCR gratuito, no seu aparelho) monta os itens abaixo para você conferir, corrigir nome e <b>digitar o preço de venda</b>, colocar a <b>foto ilustrada de cada produto</b> e salvar. Nada é publicado sem você salvar.</p>
-<input id="menuPhoto" type="file" accept="image/*,.pdf" capture="environment" onchange="readMenuPhoto(this)">
+<p class="muted">Alimente o catálogo com <b>foto, PDF, ZIP, CSV, TXT, JSON ou HTML</b>. No ZIP podem vir PDF, fotos, CSV, TXT, JSON e HTML do catálogo. <b>A entrega não entra no catálogo: ela é calculada e cobrada só no pedido.</b> A leitura é feita <b>no seu aparelho</b> (OCR gratuito para foto/PDF); o ZIP é só aberto para leitura, <b>sem executar nenhum arquivo</b>, com limites de tamanho/quantidade por segurança. Os itens aparecem abaixo para conferir, corrigir nome e <b>preço de venda</b>, colocar a <b>foto ilustrada de cada produto</b> e salvar. Nada é publicado sem você salvar.</p>
+<p class="muted">CSV/TXT: uma linha por produto, ex.: <b>Nome; Descrição; 25,90</b>. JSON: lista com <b>name/nome</b>, <b>description/descricao</b> e <b>price/preco</b>.</p>
+<input id="menuPhoto" type="file" multiple accept="image/*,.pdf,.zip,.csv,.txt,.json,.html,.htm" onchange="readMenuFiles(this)">
 <progress id="menuProg" class="hidden" max="100" value="0"></progress><div id="menuOcrStatus" class="muted"></div>
 <div id="menuDraft"></div>
 <div class="row"><button class="ghost" onclick="addMenuDraftRow()">+ Adicionar item</button><button class="green" onclick="saveMenuDraft()">Salvar catálogo digital</button></div></div>
@@ -489,7 +490,7 @@ async function addMenu(){try{const j=await api('/api/food/menu','POST',{name:$('
 function parseMenuText(text){const items=[];const lines=String(text||'').split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(l=>l.length>2);
  for(let i=0;i<lines.length;i++){let line=lines[i];let m=line.match(/^(.*?)[.\-–—\s]*R?\$?\s*(\d{1,4}[.,]\d{2})\s*$/);
   if(!m&&i+1<lines.length){const nx=lines[i+1].match(/^R?\$?\s*(\d{1,4}[.,]\d{2})\s*$/);if(nx){m=[line,line,nx[1]];i++}}
-  if(!m)continue;const name=m[1].replace(/[.\-–—]+$/,'').trim();const price=parseFloat(m[2].replace('.','').replace(',','.'));
+  if(!m)continue;const name=m[1].replace(/[.\-–—]+$/,'').trim();const price=parsePriceBR(m[2]);
   if(name.length<3||!(price>0)||price>10000)continue;if(/^(card[aá]pio|menu|pre[cç]o|total|telefone|endere[cç]o)/i.test(name))continue;
   items.push({name:name.slice(0,120),description:'',price,photo:null})}
  return items}
@@ -498,13 +499,66 @@ function renderMenuDraft(){$('menuDraft').innerHTML=menuDraft.length?menuDraft.m
 function draftNet(i){const e=$('draftNet'+i);if(!e)return;const v=+menuDraft[i].price||0;e.innerHTML=v>0?('venda '+money(v)+' · plataforma 5%: '+money(v*.05)+' · <b>líquido restaurante: '+money(v*.95)+'</b>'):''}
 async function draftPhoto(input,i){const f=input.files&&input.files[0];if(!f)return;menuDraft[i].photo=await compressPhoto(f);renderMenuDraft()}
 function addMenuDraftRow(){menuDraft.push({name:'',description:'',price:'',photo:null});renderMenuDraft()}
-async function readMenuPhoto(input){const file=input.files&&input.files[0];if(!file)return;const st=$('menuOcrStatus'),bar=$('menuProg');bar.classList.remove('hidden');bar.value=5;
- st.textContent='Lendo o cardápio físico no seu aparelho (OCR gratuito)… pode demorar na primeira vez.';
- try{const text=file.type==='application/pdf'||/\.pdf$/i.test(file.name)?await pdfText(file):await ocrImage(file,'menuProg');bar.value=100;
-  const found=parseMenuText(text);menuDraft=found;renderMenuDraft();
-  st.innerHTML=found.length?('✅ Li <b>'+found.length+' item(ns)</b> do cardápio. Confira nome e preço de venda, coloque a foto ilustrada de cada produto e toque em <b>Salvar catálogo digital</b>.'):'⚠️ Não reconheci itens com preço. Tente foto mais nítida, cardápio inteiro e boa luz — ou adicione os itens manualmente.';
- }catch(e){st.textContent='⚠️ Leitura indisponível agora (sem internet para baixar o leitor gratuito?). Adicione os itens manualmente.'}
- setTimeout(()=>bar.classList.add('hidden'),1500)}
+// ===== Importação segura de catálogo: foto/PDF/ZIP/CSV/TXT/JSON, tudo no aparelho =====
+function parsePriceBR(v){if(typeof v==='number')return v;let t=String(v??'').replace(/R\$/gi,'').replace(/\s/g,'');if(!t)return NaN;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=parseFloat(t);return Number.isFinite(n)?n:NaN}
+function cleanMenuItem(name,description,price){name=String(name||'').replace(/\s+/g,' ').trim().slice(0,120);price=parsePriceBR(price);if(name.length<2||!(price>0)||price>10000)return null;if(/^(card[aá]pio|menu|pre[cç]o|total|telefone|endere[cç]o|nome|produto|item)$/i.test(name))return null;if(/taxa de entrega|^entrega\b|frete/i.test(name))return null;return{name,description:String(description||'').trim().slice(0,300),price:Math.round(price*100)/100,photo:null}}
+function splitDelimitedLine(line,sep){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(q&&line[i+1]==='"'){cur+='"';i++}else q=!q}else if(c===sep&&!q){out.push(cur.trim());cur=''}else cur+=c}out.push(cur.trim());return out}
+function parseMenuDelimited(text){const lines=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return[];const sep=lines[0].includes(';')?';':(lines[0].includes('\t')?'\t':',');let ni=0,di=-1,pi=-1,start=0;const head=splitDelimitedLine(lines[0],sep).map(h=>h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+ const find=(...keys)=>head.findIndex(h=>keys.some(k=>h.includes(k)));const hn=find('nome','produto','item'),hp=find('preco','valor','price');if(hn>=0&&hp>=0){ni=hn;pi=hp;di=find('descricao','description','detalhe');start=1}
+ const items=[];for(let i=start;i<lines.length;i++){const cols=splitDelimitedLine(lines[i],sep);let it=null;
+  if(pi>=0)it=cleanMenuItem(cols[ni],di>=0?cols[di]:'',cols[pi]);
+  else if(cols.length>=2){const last=cols[cols.length-1];it=cleanMenuItem(cols[0],cols.length>2?cols.slice(1,-1).join(' '):'',last)}
+  if(it)items.push(it)}return items.length?items:parseMenuText(text)}
+function parseMenuJson(text){const data=JSON.parse(text);const arr=Array.isArray(data)?data:(data.items||data.produtos||data.catalogo||data.menu||[]);if(!Array.isArray(arr))throw new Error('JSON sem lista de produtos.');return arr.map(o=>cleanMenuItem(o.name||o.nome||o.produto||o.item,o.description||o.descricao||o.detalhe,o.price??o.preco??o.valor)).filter(Boolean)}
+const CATALOG_EXTS={pdf:'application/pdf',csv:'text/csv',txt:'text/plain',json:'application/json',html:'text/html',htm:'text/html',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'};
+async function unzipCatalog(file){const buf=await file.arrayBuffer();const dv=new DataView(buf),u8=new Uint8Array(buf);let eocd=-1;for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('ZIP inválido ou corrompido.');const count=dv.getUint16(eocd+10,true),cdSize=dv.getUint32(eocd+12,true),cdOff=dv.getUint32(eocd+16,true);
+ if(count>50)throw new Error('ZIP com arquivos demais (máximo 50).');if(cdOff+cdSize>buf.byteLength)throw new Error('ZIP inválido.');
+ const out=[];let total=0,ignored=0,off=cdOff;const dec=new TextDecoder('utf-8');
+ for(let n=0;n<count;n++){if(off+46>buf.byteLength||dv.getUint32(off,true)!==0x02014b50)throw new Error('ZIP inválido.');
+  const flags=dv.getUint16(off+8,true),method=dv.getUint16(off+10,true),comp=dv.getUint32(off+20,true),uncomp=dv.getUint32(off+24,true),nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true),local=dv.getUint32(off+42,true);
+  const name=dec.decode(u8.subarray(off+46,off+46+nl));off+=46+nl+xl+cl;
+  if(name.endsWith('/')||name.startsWith('__MACOSX/'))continue;
+  if(flags&1)throw new Error('ZIP com senha não é aceito.');
+  if(name.startsWith('/')||name.split('/').includes('..'))throw new Error('ZIP com caminho inseguro recusado.');
+  const base=name.split('/').pop(),ext=(base.split('.').pop()||'').toLowerCase();
+  if(!CATALOG_EXTS[ext]){ignored++;continue}
+  if(uncomp>5*1024*1024)throw new Error('Arquivo dentro do ZIP grande demais (máximo 5 MB cada).');
+  total+=uncomp;if(total>20*1024*1024)throw new Error('ZIP grande demais aberto (máximo 20 MB).');
+  if(comp>0&&uncomp/comp>100)throw new Error('ZIP suspeito recusado por segurança.');
+  if(local+30>buf.byteLength||dv.getUint32(local,true)!==0x04034b50)throw new Error('ZIP inválido.');
+  const lnl=dv.getUint16(local+26,true),lxl=dv.getUint16(local+28,true),dataOff=local+30+lnl+lxl;
+  if(dataOff+comp>buf.byteLength)throw new Error('ZIP inválido.');
+  const raw=u8.subarray(dataOff,dataOff+comp);let bytes;
+  if(method===0)bytes=raw.slice();
+  else if(method===8){if(typeof DecompressionStream==='undefined')throw new Error('Este navegador não abre ZIP. Envie PDF/CSV direto.');
+   const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(stream).arrayBuffer())}
+  else throw new Error('ZIP em formato não suportado.');
+  if(bytes.byteLength!==uncomp)throw new Error('ZIP corrompido recusado.');
+  out.push(new File([bytes],base,{type:CATALOG_EXTS[ext]}))}
+ return{files:out,ignored}}
+function parseMenuHtml(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html');doc.querySelectorAll('script,style,noscript,iframe,object,embed,link,meta').forEach(e=>e.remove());
+ const items=[];doc.querySelectorAll('tr').forEach(tr=>{const cells=[...tr.querySelectorAll('th,td')].map(c=>c.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);if(cells.length>=2){const it=cleanMenuItem(cells[0],cells.length>2?cells.slice(1,-1).join(' '):'',cells[cells.length-1]);if(it)items.push(it)}});
+ if(items.length)return items;const text=(doc.body?doc.body.innerText||doc.body.textContent:'').replace(/[ \t]+/g,' ');return parseMenuText(text)}
+async function parseCatalogFile(file){const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='zip'){const z=await unzipCatalog(file);let items=[];for(const f of z.files){const r=await parseCatalogFile(f);items=items.concat(r.items)}return{items,ignored:z.ignored}}
+ if(ext==='json')return{items:parseMenuJson(await file.text()),ignored:0};
+ if(ext==='html'||ext==='htm')return{items:parseMenuHtml(await file.text()),ignored:0};
+ if(ext==='csv'||ext==='txt')return{items:parseMenuDelimited(await file.text()),ignored:0};
+ if(ext==='pdf'||file.type==='application/pdf')return{items:parseMenuText(await pdfText(file,10)),ignored:0};
+ if(file.type.startsWith('image/')||['jpg','jpeg','png','webp'].includes(ext))return{items:parseMenuText(await ocrImage(file,'menuProg')),ignored:0};
+ throw new Error('Arquivo não aceito: '+file.name+'. Use foto, PDF, ZIP, CSV, TXT, JSON ou HTML.')}
+async function readMenuFiles(input){const files=[...(input.files||[])];if(!files.length)return;const st=$('menuOcrStatus'),bar=$('menuProg');bar.classList.remove('hidden');bar.value=5;
+ st.textContent='Lendo o catálogo no seu aparelho… foto/PDF pode demorar na primeira vez.';
+ try{if(files.length>10)throw new Error('Envie no máximo 10 arquivos por vez.');
+  let found=[],ignored=0;for(let i=0;i<files.length;i++){const f=files[i];if(f.size>10*1024*1024)throw new Error('Arquivo grande demais (máximo 10 MB): '+f.name);
+   const r=await parseCatalogFile(f);found=found.concat(r.items);ignored+=r.ignored||0;bar.value=Math.round((i+1)/files.length*100)}
+  const seen=new Set();found=found.filter(it=>{const k=it.name.toLowerCase()+'|'+it.price;if(seen.has(k))return false;seen.add(k);return true}).slice(0,200);
+  menuDraft=found;renderMenuDraft();
+  st.innerHTML=found.length?('✅ Li <b>'+found.length+' item(ns)</b> do catálogo'+(ignored?(' ('+ignored+' arquivo(s) não aceito(s) dentro do ZIP foram ignorados)'):'')+'. Confira nome, descrição e preço de venda, coloque a foto ilustrada de cada produto e toque em <b>Salvar catálogo digital</b>. Nada foi publicado ainda.'):'⚠️ Não reconheci itens com preço. Confira o arquivo (foto nítida, PDF legível ou CSV/TXT/JSON/HTML com nome e preço) — ou adicione os itens manualmente.';
+ }catch(e){st.textContent='⚠️ '+e.message}
+ input.value='';setTimeout(()=>bar.classList.add('hidden'),1500)}
+async function readMenuPhoto(input){return readMenuFiles(input)}
 async function saveMenuDraft(){const items=menuDraft.filter(i=>String(i.name||'').trim()&&+i.price>0);if(!items.length){alert('Confira: cada item precisa de nome e preço de venda.');return}
  try{const j=await api('/api/food/menu/bulk','POST',{items},'restaurant');alert(j.created+' item(ns) salvos no catálogo digital. '+j.note);menuDraft=[];renderMenuDraft();loadFood()}catch(e){alert(e.message)}}
 
@@ -678,7 +732,7 @@ updateMapModeUi();
 // ===== Leitor de documentos do motorista: OCR gratuito no navegador =====
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function ocrImage(file,progId){await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');const r=await Tesseract.recognize(file,'por',{logger:m=>{const e=$(progId||'docProg');if(e&&m.status==='recognizing text')e.value=Math.round((m.progress||0)*100)}});return r.data.text||''}
-async function pdfText(file){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let text='';for(let i=1;i<=Math.min(pdf.numPages,3);i++){const page=await pdf.getPage(i);const tc=await page.getTextContent();text+=' '+tc.items.map(x=>x.str).join(' ');
+async function pdfText(file,maxPages){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let text='';for(let i=1;i<=Math.min(pdf.numPages,maxPages||3);i++){const page=await pdf.getPage(i);const tc=await page.getTextContent();text+=' '+tc.items.map(x=>x.str).join(' ');
 if(text.trim().length<40){const vp=page.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;text+=' '+await ocrImage(cv.toDataURL('image/png'))}}
 return text}
 function fillIf(id,val){if(val&&$(id)&&!$(id).value)$(id).value=val}
