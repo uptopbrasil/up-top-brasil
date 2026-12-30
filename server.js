@@ -1423,9 +1423,9 @@ const gActor=gestaoActor(s);
     if(gActor.type!=='admin_geral')return send(res,403,{error:'Gestor/Cidade não altera tarifas gerais. Só o administrador geral.'});
     const b=await body(req);const g=getSet('gestao');if(g.protection_hash&&hash(b.protection_code||'')!==g.protection_hash)return send(res,403,{error:'Código de proteção inválido.'});if(b.fares)setSet('fares',b.fares);if(b.food_fees){const cur=foodFees();const nf={...cur,...b.food_fees};for(const c of['moto','economico','executivo','viagem'])if(b.food_fees[c]&&typeof b.food_fees[c]==='object')nf[c]={...cur[c],...b.food_fees[c]};nf.included_items=Math.max(0,Math.floor(+nf.included_items||0));nf.extra_item_pct=Math.max(0,+nf.extra_item_pct||0);setSet('food_fees',nf)}if(b.food_split)setSet('food_split',b.food_split);if(b.cashback_pct!==undefined)setSet('cashback_pct',+b.cashback_pct);return send(res,200,{ok:true,fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER})}
   if(p.startsWith('/api/'))return send(res,404,{error:'Rota não encontrada.'});
-  const file=p==='/'?'index.html':p.slice(1);let full=path.join(__dirname,'public',file);
+  const file=p==='/'?'index.html':(p==='/site'||p==='/site/'?'site.html':p.slice(1));let full=path.join(__dirname,'public',file);
   if(!full.startsWith(path.join(__dirname,'public'))||!fs.existsSync(full)||fs.statSync(full).isDirectory())full=path.join(__dirname,'public','index.html');
-  const st=fs.statSync(full),etag='"'+st.size+'-'+Math.floor(st.mtimeMs)+'"';const isIndex=path.basename(full)==='index.html';
+  const st=fs.statSync(full),etag='"'+st.size+'-'+Math.floor(st.mtimeMs)+'"';const isIndex=['index.html','site.html'].includes(path.basename(full));
   const headers={'Content-Type':MIME[path.extname(full)]||'application/octet-stream','ETag':etag,'Cache-Control':isIndex?'no-cache':'public, max-age=86400','X-Server-Time':now()};
   if(req.headers['if-none-match']===etag){res.writeHead(304,headers);return res.end()}
   let data=staticCache.get(full);if(!data||data.mtimeMs!==st.mtimeMs){const raw=fs.readFileSync(full);data={mtimeMs:st.mtimeMs,raw,gz:require('zlib').gzipSync(raw,{level:6})};staticCache.set(full,data)}
