@@ -770,11 +770,17 @@ async function geocodeSuggest(q,lat,lon){
  const key=q.toLowerCase()+'@'+(Number.isFinite(lat)?lat.toFixed(2)+','+lon.toFixed(2):'br'),hit=GEOCODE_CACHE.get(key);
  if(hit&&Date.now()-hit.t<GEOCODE_TTL)return hit.list;
  let list=[],source='photon';
- try{const params=new URLSearchParams({q,limit:'12',lang:'default'});if(Number.isFinite(lat)&&Number.isFinite(lon)){params.set('lat',lat);params.set('lon',lon);params.set('zoom','16');params.set('location_bias_scale','0.1')}
-  const j=await fetchJsonTimeout(GEOCODE_PHOTON+'?'+params,4000);list=(j.features||[]).map(photonSuggestItem).filter(Boolean).slice(0,8)}catch(e){list=[]}
- if(!list.length){source='nominatim';try{const params=new URLSearchParams({q,format:'jsonv2',limit:'8',countrycodes:'br','accept-language':'pt-BR',addressdetails:'1'});if(Number.isFinite(lat)&&Number.isFinite(lon)){params.set('viewbox',(lon-.35)+','+(lat+.35)+','+(lon+.35)+','+(lat-.35));params.set('bounded','0')}
-  const j=await fetchJsonTimeout(GEOCODE_NOMINATIM+'?'+params,4500);list=(Array.isArray(j)?j:[]).map(x=>{const a=x.address||{},title=x.name||a.road||String(x.display_name||'Local').split(',')[0],parts=[a.road&&a.road!==title?a.road:'',a.suburb||a.neighbourhood,a.city||a.town||a.municipality,a.state,a.postcode].filter(Boolean);return{title,subtitle:parts.join(', '),display_name:x.display_name,lat:+x.lat,lon:+x.lon,city:a.city||a.town||a.municipality||'',state:a.state||'',kind:x.type||x.class||''}}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon)).slice(0,8)}catch(e){list=[]}}
- {const seen=new Set();list=list.filter(x=>{const k=x.display_name.toLowerCase()+'|'+x.lat.toFixed(4)+'|'+x.lon.toFixed(4);if(seen.has(k))return false;seen.add(k);return true});if(Number.isFinite(lat)&&Number.isFinite(lon))list.sort((a,b)=>haversine(lat,lon,a.lat,a.lon)-haversine(lat,lon,b.lat,b.lon))}
+ // Voz/texto: perto do GPS + todo o Brasil ao mesmo tempo, para destino de
+ // outra cidade/estado aparecer na hora sem ficar preso à região atual.
+ const photonSearch=async bias=>{const params=new URLSearchParams({q,limit:'12',lang:'default'});if(bias&&Number.isFinite(lat)&&Number.isFinite(lon)){params.set('lat',lat);params.set('lon',lon);params.set('zoom','16');params.set('location_bias_scale','0.25')}const j=await fetchJsonTimeout(GEOCODE_PHOTON+'?'+params,4000);return(j.features||[]).map(photonSuggestItem).filter(Boolean)};
+ const settled=await Promise.allSettled([photonSearch(true),photonSearch(false)]);
+ list=settled.filter(x=>x.status==='fulfilled').flatMap(x=>x.value);
+ if(!list.length){source='nominatim';try{const params=new URLSearchParams({q,format:'jsonv2',limit:'12',countrycodes:'br','accept-language':'pt-BR',addressdetails:'1'});
+  const j=await fetchJsonTimeout(GEOCODE_NOMINATIM+'?'+params,4500);list=(Array.isArray(j)?j:[]).map(x=>{const a=x.address||{},title=x.name||a.road||String(x.display_name||'Local').split(',')[0],parts=[a.road&&a.road!==title?a.road:'',a.suburb||a.neighbourhood,a.city||a.town||a.municipality,a.state,a.postcode].filter(Boolean);return{title,subtitle:parts.join(', '),display_name:x.display_name,lat:+x.lat,lon:+x.lon,city:a.city||a.town||a.municipality||'',state:a.state||'',kind:x.type||x.class||''}}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon))}catch(e){list=[]}}
+ {const seen=new Set();list=list.filter(x=>{const k=normPlace(x.display_name)+'|'+x.lat.toFixed(4)+'|'+x.lon.toFixed(4);if(seen.has(k))return false;seen.add(k);return true});
+  const nq=normPlace(q),tokens=nq.split(' ').filter(Boolean);
+  const score=x=>{const title=normPlace(x.title),display=normPlace(x.display_name),city=normPlace(x.city);let v=0;if(title===nq)v+=120;else if(title.startsWith(nq))v+=90;else if(title.includes(nq))v+=65;if(display.includes(nq))v+=45;if(city&&city===nq)v+=55;v+=tokens.filter(t=>display.includes(t)).length*12;if(Number.isFinite(lat)&&Number.isFinite(lon))v-=Math.min(45,Math.log10(haversine(lat,lon,x.lat,x.lon)+1)*16);return v};
+  list.sort((a,b)=>score(b)-score(a)||((Number.isFinite(lat)&&Number.isFinite(lon))?haversine(lat,lon,a.lat,a.lon)-haversine(lat,lon,b.lat,b.lon):0));list=list.slice(0,8)}
  GEOCODE_CACHE.set(key,{t:Date.now(),list,source});while(GEOCODE_CACHE.size>300)GEOCODE_CACHE.delete(GEOCODE_CACHE.keys().next().value);
  return list;
 }
