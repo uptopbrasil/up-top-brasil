@@ -9,6 +9,14 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Up Top Brasil">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Up Top">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="/pwa-install.js" defer></script>
 <meta name="geo.region" content="BR">
 <meta name="geo.placename" content="Brasil">
 <link rel="canonical" href="https://up-top-brasil.onrender.com/site">
@@ -106,6 +114,7 @@ footer img{width:76px;height:76px;border-radius:18px;margin-bottom:12px}
 .copyFeedback{display:block;min-height:22px;margin-top:10px;color:#2ecc71;font-weight:700}
 footer .accessLink{font-size:18px;margin:12px auto}
 @media(max-width:640px){.top nav a:not(.btn){display:none}.top .btn{padding:10px 18px;font-size:15px}.hero{padding:44px 0 30px}}
+.btn-install{background:#1683ff;color:#fff;border:2px solid #7cc4ff;box-shadow:0 0 18px #1683ff66}.pwaHelp{max-width:760px;margin:10px auto 0;color:#dbeafe;font-size:15px;line-height:1.45}.accessBox .pwaHelp{text-align:left}footer .pwaHelp{text-align:center}
 </style>
 </head>
 <body>
@@ -130,9 +139,11 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, com o <b>GPS ligado</b>, a <b>1ª rodada</b> procura motoristas em até <b>15 km</b> de você e a <b>2ª rodada</b> amplia para até <b>20 km</b> — pode ser da cidade vizinha dentro do raio, nunca além de 20 km nem de região distante. A fila é ordenada pela distância real nas vias do mapa (OSRM); se o mapa não responder, vale a linha reta.</p>
     <div class="actions">
       <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
+      <button class="btn btn-install" type="button" data-pwa-install><span data-pwa-label>⬇ Baixar / instalar aplicativo</span></button>
       <a class="btn btn-ghost" href="#motorista">Quero ser motorista</a>
     </div>
-    <p class="note">Abre direto no navegador do celular ou do computador — sem instalar nada. Se quiser, adicione o atalho na tela inicial.</p>
+    <p class="pwaHelp" data-pwa-help hidden aria-live="polite"></p>
+    <p class="note">Use direto no navegador ou baixe/instale o aplicativo web no Android, iPhone ou computador — fica com ícone na tela inicial, sem loja de aplicativos.</p>
     <div class="accessBox" aria-label="Link público de acesso Up Top Brasil">
       <h2>Link público de acesso</h2>
       <p>Copie e cole para compartilhar o aplicativo Up Top Brasil:</p>
@@ -142,7 +153,9 @@ footer .accessLink{font-size:18px;margin:12px auto}
         <button class="btn btn-app copyBtn" type="button" onclick="copyAccessLink(this)">Copiar link</button>
         <button class="btn btn-ghost copyBtn" type="button" onclick="shareAccessLink(this)">Compartilhar</button>
         <a class="btn btn-driver" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
+        <button class="btn btn-install" type="button" data-pwa-install><span data-pwa-label>⬇ Baixar / instalar aplicativo</span></button>
       </div>
+      <p class="pwaHelp" data-pwa-help hidden aria-live="polite"></p>
       <span class="copyFeedback" aria-live="polite"></span>
     </div>
   </div>
@@ -267,7 +280,9 @@ footer .accessLink{font-size:18px;margin:12px auto}
       <button class="btn btn-app copyBtn" type="button" onclick="copyAccessLink(this)">Copiar link</button>
       <button class="btn btn-ghost copyBtn" type="button" onclick="shareAccessLink(this)">Compartilhar</button>
       <a class="btn btn-driver" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
+      <button class="btn btn-install" type="button" data-pwa-install><span data-pwa-label>⬇ Baixar / instalar aplicativo</span></button>
     </div>
+    <p class="pwaHelp" data-pwa-help hidden aria-live="polite"></p>
     <span class="copyFeedback" aria-live="polite"></span>
     <p>Central de Atendimento: <a href="tel:+5549999969277">(49) 99996-9277</a> · <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
   </div>
