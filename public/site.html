@@ -33,7 +33,9 @@
 <meta name="twitter:title" content="Up Top Brasil — Mobilidade Urbana no Brasil">
 <meta name="twitter:description" content="Peça sua corrida, confira motoristas por cidade/estado ou trabalhe como motorista, direto no navegador.">
 <meta name="twitter:image" content="https://up-top-brasil.onrender.com/logo.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Up Top Brasil","url":"https://up-top-brasil.onrender.com/site","logo":"https://up-top-brasil.onrender.com/logo.png","description":"Mobilidade urbana e tecnologia para todo o Brasil: viagem particular, cotação de corrida, entrega e renda extra como motorista.","areaServed":{"@type":"Country","name":"Brasil"},"contactPoint":{"@type":"ContactPoint","telephone":"+55-49-99996-9277","email":"contatouptopbrasil@gmail.com","contactType":"customer support","areaServed":"BR","availableLanguage":["pt-BR"]}}async function searchCityAvailability(){
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Up Top Brasil","url":"https://up-top-brasil.onrender.com/site","logo":"https://up-top-brasil.onrender.com/logo.png","description":"Mobilidade urbana e tecnologia para todo o Brasil: viagem particular, cotação de corrida, entrega e renda extra como motorista.","areaServed":{"@type":"Country","name":"Brasil"},"contactPoint":{"@type":"ContactPoint","telephone":"+55-49-99996-9277","email":"contatouptopbrasil@gmail.com","contactType":"customer support","areaServed":"BR","availableLanguage":["pt-BR"]}}</script>
+<script>
+async function searchCityAvailability(){
   const input=document.getElementById('citySearchInput'),out=document.getElementById('citySearchResult');
   const q=(input&&input.value||'').trim();
   if(!q){out.textContent='Digite uma cidade/UF ou um estado, por exemplo: São Miguel do Oeste/SC.';return}
@@ -125,6 +127,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <nav>
       <a href="#passageiro">Passageiro</a>
       <a href="#motorista">Motorista</a>
+      <a href="#parceiro">Parceiro</a>
       <a href="#central">Central de Atendimento</a>
       <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
     </nav>
@@ -141,6 +144,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
       <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
       <button class="btn btn-install" type="button" data-pwa-install><span data-pwa-label>⬇ Baixar / instalar aplicativo</span></button>
       <a class="btn btn-ghost" href="#motorista">Quero ser motorista</a>
+      <a class="btn btn-ghost" href="/parceiro">Sou parceiro de outro aplicativo</a>
     </div>
     <p class="pwaHelp" data-pwa-help hidden aria-live="polite"></p>
     <p class="note">Use direto no navegador ou baixe/instale o aplicativo web no Android, iPhone ou computador — fica com ícone na tela inicial, sem loja de aplicativos.</p>
@@ -216,13 +220,13 @@ footer .accessLink{font-size:18px;margin:12px auto}
   </section>
 
   <section>
-    <h2>Novos serviços a caminho</h2>
-    <p class="sub">Estamos focando agora no passageiro e no motorista. Os serviços abaixo estão <b>indisponíveis por enquanto</b> e serão liberados em breve.</p>
+    <h2>Negócios e novos serviços</h2>
+    <p class="sub">Passageiro, motorista e <b>Parceiro Up Top</b> estão liberados. Up Food, Up Shopping e Up Delivery estão <b>indisponíveis por enquanto para essa região</b>, com código e dados salvos.</p>
     <div class="soon">
-      <div><b>🍽️ Up Food</b>Restaurantes da sua cidade.<span class="tag">Indisponível por enquanto</span></div>
-      <div><b>🛍️ Up Shopping</b>Produtos das lojas da região.<span class="tag">Indisponível por enquanto</span></div>
-      <div><b>📦 Up Delivery</b>Entregas e encomendas na cidade.<span class="tag">Indisponível por enquanto</span></div>
-      <div><b>🏪 Negócios</b>Cadastro de lojistas e parceiros.<span class="tag">Indisponível por enquanto</span></div>
+      <div data-service="food"><b>🍽️ Up Food</b>Restaurantes da sua cidade.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
+      <div data-service="shopping"><b>🛍️ Up Shopping</b>Produtos das lojas da região.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
+      <div data-service="delivery"><b>📦 Up Delivery</b>Entregas e encomendas na cidade.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
+      <div data-service="partner" id="parceiro"><b>🤝 Parceiro Up Top</b>Outro aplicativo pode anexar/entrar, manter marca e base de motoristas e usar localização, chamadas e gestão da Up Top.<span class="tag" data-service-tag>Liberado</span><p style="margin-top:12px"><a class="btn btn-driver" href="/parceiro">Ativar cadastro ou entrar como parceiro</a></p></div>
     </div>
   </section>
 
@@ -257,13 +261,13 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <div class="central">
       <h2>Central de Atendimento Up Top</h2>
       <p>Dúvidas ou problema no sistema? Fale com a nossa central — atendimento para todo o Brasil.</p>
-      <a class="phone" href="tel:+5549999969277">(49) 99996-9277</a>
-      <p>E-mail: <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
+      <a class="phone" data-contact-phone-link href="tel:+5549999969277"><span data-contact-phone>(49) 99996-9277</span></a>
+      <p>E-mail: <a data-contact-email href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
       <p>Para pedir corrida, use o aplicativo: o motorista livre mais próximo é acionado para você.</p>
       <div class="actions">
-        <a class="btn btn-app" href="tel:+5549999969277">Ligar para a central</a>
-        <a class="btn btn-ghost" href="https://wa.me/5549999969277?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20na%20Up%20Top" target="_blank" rel="noopener">Chamar no WhatsApp</a>
-        <a class="btn btn-ghost" href="mailto:contatouptopbrasil@gmail.com">Enviar e-mail</a>
+        <a class="btn btn-app" data-contact-phone-link href="tel:+5549999969277">Ligar para a central</a>
+        <a class="btn btn-ghost" data-contact-whatsapp href="https://wa.me/5549999969277?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20na%20Up%20Top" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        <a class="btn btn-ghost" data-contact-email href="mailto:contatouptopbrasil@gmail.com">Enviar e-mail</a>
         <a class="btn btn-driver" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
       </div>
     </div>
@@ -273,7 +277,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <footer>
   <div class="wrap">
     <img class="officialLogo officialLogoFooter" src="/logo.png" alt="Logo oficial Up Top Brasil">
-    <p><b>Up Top Brasil</b>mobilidade urbana para todo o Brasil.</p>
+    <p><b>Up Top Brasil</b> — mobilidade urbana para todo o Brasil.</p>
     <p>Link público de acesso:</p>
     <a class="accessLink" href="https://up-top-brasil.onrender.com/">https://up-top-brasil.onrender.com/</a>
     <div class="accessRow">
@@ -284,10 +288,12 @@ footer .accessLink{font-size:18px;margin:12px auto}
     </div>
     <p class="pwaHelp" data-pwa-help hidden aria-live="polite"></p>
     <span class="copyFeedback" aria-live="polite"></span>
-    <p>Central de Atendimento: <a href="tel:+5549999969277">(49) 99996-9277</a> · <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
+    <p>Central de Atendimento: <a data-contact-phone-link href="tel:+5549999969277"><span data-contact-phone>(49) 99996-9277</span></a> · <a data-contact-email href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
   </div>
 </footer>
 <script>
+async function loadPublicConfig(){try{const r=await fetch('/api/public/config');if(!r.ok)return;const cfg=await r.json();window.PUBLIC_CONFIG=cfg;const c=cfg.contact||{};document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+(c.phone_e164||''));document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=c.whatsapp_url||e.href);document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+(c.email||'');if(e.textContent.includes('@'))e.textContent=c.email||e.textContent});document.querySelectorAll('[data-service]').forEach(box=>{const svc=(cfg.services||{})[box.dataset.service];const tag=box.querySelector('[data-service-tag]');if(svc&&tag)tag.textContent=svc.available?'Liberado':(cfg.unavailable_message||'Indisponível por enquanto para essa região.')});if(cfg.install&&cfg.install.label)document.querySelectorAll('[data-pwa-label]').forEach(e=>{if(!e.textContent.includes('instalado'))e.textContent=cfg.install.label})}catch(e){}}
+loadPublicConfig();
 const ACCESS_LINK='https://up-top-brasil.onrender.com/';
 function accessFeedback(btn,text){const box=btn.closest('.accessBox,footer');const el=box&&box.querySelector('.copyFeedback');if(el)el.textContent=text}
 async function copyAccessLink(btn){
