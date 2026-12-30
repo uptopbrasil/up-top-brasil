@@ -411,6 +411,31 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  assert((await api('/api/gestao/driver-closings/'+overdue.id+'/paid','POST',{},g)).closing.status==='pago','Gestão confirma pagamento e libera');
  const orderViagem=await api('/api/food/orders','POST',{restaurant_id:rest.restaurant.id,items:[{id:item.id,qty:1}],category:'moto',payment_method:'dinheiro',address:'Rua Longe, 1',city:'Chapecó',uf:'SC',lat:-26.72,lng:-53.52},p.token);assert(orderViagem.order.category==='viagem'&&orderViagem.order.delivery_fee===60&&!orderViagem.order.call_message.includes('Viagem'),'pedido Up Food intermunicipal gravado como Viagem, taxa da métrica Viagem: '+JSON.stringify(orderViagem.order));
 
+ const dBrasil=await api('/api/driver/register','POST',{name:'Motorista Manaus',cpf:'20261230001',phone:'92922222222',password:'senha-motorista',category:'todos',city:'Manaus',uf:'AM',vehicle:'Carro Manaus',plate:'MAN1A11',vehicle_year:2023,insurance:true,ac:true,device_id:'d-brasil'});
+ await api('/api/gestao/approve-driver','POST',{driver_id:dBrasil.user.id},g);
+ assert((await api('/api/driver/availability','POST',{online:true,lat:-3.119,lng:-60.0217},dBrasil.token)).ok,'motorista de outra região (Manaus/AM) fica online');
+ const availBrasil=await api('/api/availability?lat=-26.72&lng=-53.52','GET',null,p.token);
+ assert(availBrasil.coverage==='brasil'&&availBrasil.coverage_label.includes('todas as regiões')&&availBrasil.drivers.some(d=>d.distance_km>2000),'disponibilidade nacional sem trava de cidade/estado/raio: motorista a mais de 2.000 km entra na lista');
+ const rideBrasil=(await api('/api/rides','POST',{category:'economico',origin:'Manaus',dest:'Destino Manaus',olat:-3.12,olng:-60.02,dlat:-3.13,dlng:-60.03},p.token)).ride;
+ assert(rideBrasil.status==='chamando'&&rideBrasil.driver&&rideBrasil.driver.name==='Motorista Manaus','chamada sempre ao motorista livre mais próximo do cliente, em qualquer região: passageiro em Manaus chama o de lá');
+ await api('/api/rides/'+rideBrasil.id+'/cancel','POST',{},p.token);
+ await api('/api/driver/availability','POST',{online:false},dBrasil.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-3.119,lng:-60.0217},dBrasil.token);
+ const dBrasil2=await api('/api/driver/register','POST',{name:'Motorista Manaus Dois',cpf:'20261230002',phone:'92922222223',password:'senha-motorista',category:'todos',city:'Manaus',uf:'AM',vehicle:'Carro Manaus Dois',plate:'MAN2A11',vehicle_year:2023,insurance:true,ac:true,device_id:'d-brasil-2'});
+ await api('/api/gestao/approve-driver','POST',{driver_id:dBrasil2.user.id},g);
+ await api('/api/driver/availability','POST',{online:true,lat:-3.20,lng:-60.10},dBrasil2.token);
+ const rideCycle=(await api('/api/rides','POST',{category:'economico',origin:'Manaus',dest:'Destino Manaus',olat:-3.12,olng:-60.02,dlat:-3.13,dlng:-60.03},p.token)).ride;
+ assert(rideCycle.driver.name==='Motorista Manaus'&&rideCycle.call.driver_seconds===15&&rideCycle.call.cycle_seconds===90,'ciclo: mais próximo primeiro, 15s por motorista e ciclo de 90s');
+ const {DatabaseSync:DbCycle}=require('node:sqlite');const rawCycle=new DbCycle(db);
+ rawCycle.prepare("UPDATE rides SET call_driver_started_at=datetime('now','-16 seconds') WHERE id=?").run(rideCycle.id);rawCycle.close();
+ const after15=(await api('/api/rides/mine','GET',null,p.token)).rides.find(r=>r.id===rideCycle.id);
+ assert(after15.status==='chamando'&&after15.driver&&after15.driver.name!=='Motorista Manaus','não aceitou em 15s: passa ao próximo motorista livre');
+ const rawCycle2=new DbCycle(db);
+ rawCycle2.prepare("UPDATE rides SET call_driver_started_at=datetime('now','-16 seconds'),call_cycle_started_at=datetime('now','-91 seconds') WHERE id=?").run(rideCycle.id);rawCycle2.close();
+ const after90=(await api('/api/rides/mine','GET',null,p.token)).rides.find(r=>r.id===rideCycle.id);
+ assert(after90.status==='chamando'&&after90.driver&&after90.driver.name==='Motorista Manaus'&&after90.call.cycle>rideCycle.call.cycle,'ciclo de 90s sem aceite: fila recomeça pelo motorista livre mais próximo, sem limite de km');
+ await api('/api/rides/'+rideCycle.id+'/cancel','POST',{},p.token);
+ await api('/api/driver/availability','POST',{online:false},dBrasil.token);await api('/api/driver/availability','POST',{online:false},dBrasil2.token);
  // ===== Persistência: logado sempre naquele aparelho, dados não somem =====
  const health2=await api('/api/health');assert(health2.persistence&&health2.persistence.mode==='sqlite'&&/DATABASE_URL/.test(health2.persistence.warning),'health avisa: sem DATABASE_URL o disco temporário pode zerar (não promete persistência no /tmp)');
  const devP='aparelho-passageiro-uuid-1',devD='aparelho-motorista-uuid-1',devG='aparelho-gestao-uuid-1',devR='aparelho-loja-uuid-1';
@@ -481,5 +506,10 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  assert(htmlFocus.includes("async function choose(m,business=false){if(UNAVAILABLE_SERVICES[m])return serviceUnavailable(m);hideAll();"),'trava no choose antes de esconder telas: tela inicial, tirinha Food do passageiro, perfil/menu e rotas mostram indisponível sem sair da tela atual');
  assert(htmlFocus.includes('<summary onclick="return serviceUnavailable(\'Negócios\')">')&&htmlFocus.includes("async function chooseBusiness(segment,type){return serviceUnavailable('negocios')")&&htmlFocus.includes("function choosePartner(){return serviceUnavailable('negocios')")&&htmlFocus.includes("route.includes('negocios')){showInitial();serviceUnavailable('negocios')}"),'Negócios clicado (tirinha, botões, parceiro e rota) mostra indisponível e não expande');
  assert(htmlFocus.includes("choose('passenger')")&&htmlFocus.includes("choose('driver')")&&htmlFocus.includes('id="foodApp"')&&htmlFocus.includes('id="foodLogin"')&&htmlFocus.includes('id="negociosBox"')&&htmlFocus.includes('/api/shopping/search')&&htmlFocus.includes('/api/delivery/parcel/estimate'),'passageiro/motorista ativos e código/dados de Food/Shopping/Delivery/Negócios preservados para reativar');
+ assert(htmlFocus.includes('BRAZIL_MAP_CENTER={lat:-14.235,lng:-51.9253}')&&htmlFocus.includes('mapa liberado para todo o Brasil')&&htmlFocus.includes('motorista(s) online</b> em todo o Brasil')&&!htmlFocus.includes('mapCenter=mapFocus||pos||mapCenter||{lat:-26.7226'),'mapa abre no Brasil inteiro sem GPS e disponibilidade é nacional, sem centro/raio de uma cidade só');
+ assert(htmlFocus.includes('clockOffset=(j.server_time_ms')&&htmlFocus.includes("setInterval(syncClock,30000)")&&htmlFocus.includes("addEventListener('online'")&&htmlFocus.includes('}},1500)')&&htmlFocus.includes('checkFoodCall()},2000)'),'tempo real: relógio sincronizado com latência, chamada 1,5s e motorista 2s');
+ const srvSrc=fs.readFileSync(__dirname+'/../server.js','utf8');
+ assert(srvSrc.includes('idx_drivers_online')&&srvSrc.includes('idx_rides_driver')&&srvSrc.includes('PRAGMA cache_size=-64000')&&srvSrc.includes('staticCache')&&srvSrc.includes('gzipSync')&&srvSrc.includes("'Cache-Control':'no-store'")&&srvSrc.includes('server_time_ms')&&srvSrc.includes('db_time'),'otimização: índices, cache/gzip, API sem cache velho e data/hora servidor/banco');
+ assert(srvSrc.includes('CALL_DRIVER_MS=15000')&&srvSrc.includes('CALL_CYCLE_MS=90000')&&srvSrc.includes('restartRideQueue')&&htmlFocus.includes('15s para cada um, ciclo de até 90s'),'chamada 15s por motorista, ciclo 90s e fila recomeça');
  console.log('TODOS OS TESTES PASSARAM');
 }catch(e){console.error(e);process.exitCode=1}finally{srv.kill();try{osrmMock.close()}catch(e){}try{photonMock.close()}catch(e){}try{reverseMock.close()}catch(e){}try{ibgeMock.close()}catch(e){}try{fs.unlinkSync(db)}catch(e){}}})();
