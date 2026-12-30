@@ -56,7 +56,7 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  const p=await api('/api/passenger/register','POST',{name:'Passageira Teste',cpf:'333.333.333-33',phone:'(49) 99333-3333',device_id:'p1'});assert(p.token&&p.user.matricula&&!('cashback' in p.user),'passageiro cadastro nome+CPF+celular sem senha/e-mail e sem saldo de cashback');
  const geo=await api('/api/geocode/suggest?q=S&lat=-26.74&lon=-53.52','GET',null,p.token);assert(geo.suggestions.length===1&&geo.suggestions[0].display_name.includes('São Miguel do Oeste')&&photonLang==='default','autocomplete destino desde 1 letra via proxy, Photon lang=default (não pt/400)');
  const mapsCfg=await api('/api/maps/config');assert(mapsCfg.provider==='openstreetmap'&&!mapsCfg.google_maps_api_key,'sem GOOGLE_MAPS_API_KEY: fallback mapa aberto sem quebrar');
- const pageHtml=await (await fetch(base+'/')).text();assert(pageHtml.includes('function showRideOptions')&&pageHtml.includes('function hideRideOptions')&&pageHtml.includes('Procurando motorista')&&pageHtml.includes('Aceitar corrida')&&pageHtml.includes('Silenciar alerta'),'clicar sugestão abre categorias/chamada; procurar/cancelar e aceitar/rejeitar/silenciar presentes');assert(pageHtml.includes('vehicleMarker')&&pageHtml.includes('startPassengerTracking')&&pageHtml.includes('vehicleIcon'),'carrinho/moto orientado pelo heading no acompanhamento e Gestão');assert(pageHtml.includes('oninput="destSearch()"')&&pageHtml.includes('/api/geocode/suggest')&&pageHtml.includes('maps.googleapis.com/maps/api/js')&&pageHtml.includes('AutocompleteService')&&pageHtml.includes('gGoogleMapsKey')&&!pageHtml.includes("lang:'pt'"),'destino instantâneo + Google Maps/Places oficial configurável, sem lang pt');
+ const pageHtml=await (await fetch(base+'/')).text();assert(pageHtml.includes('Polimento profissional Up Top Brasil')&&pageHtml.includes('stateEmpty')&&pageHtml.includes('stateLoading')&&pageHtml.includes('stateError')&&pageHtml.includes('enhanceProfessionalUI')&&pageHtml.includes('partnerAcceptBox')&&pageHtml.includes('Ativar cadastro e entrar')&&pageHtml.includes('chatQuick')&&pageHtml.includes("'A caminho','Cheguei','Estou no local'")&&pageHtml.includes('Digite sua mensagem')&&pageHtml.includes('function openChat')&&pageHtml.includes('setInterval')&&pageHtml.includes('conversa sincronizada'),'polimento profissional, estados, ativação parceiro e chat sincronizado com mensagens prontas/livres');assert(pageHtml.includes('function showRideOptions')&&pageHtml.includes('function hideRideOptions')&&pageHtml.includes('Procurando motorista')&&pageHtml.includes('Aceitar corrida')&&pageHtml.includes('Silenciar alerta'),'clicar sugestão abre categorias/chamada; procurar/cancelar e aceitar/rejeitar/silenciar presentes');assert(pageHtml.includes('vehicleMarker')&&pageHtml.includes('startPassengerTracking')&&pageHtml.includes('vehicleIcon'),'carrinho/moto orientado pelo heading no acompanhamento e Gestão');assert(pageHtml.includes('oninput="destSearch()"')&&pageHtml.includes('/api/geocode/suggest')&&pageHtml.includes('maps.googleapis.com/maps/api/js')&&pageHtml.includes('AutocompleteService')&&pageHtml.includes('gGoogleMapsKey')&&!pageHtml.includes("lang:'pt'"),'destino instantâneo + Google Maps/Places oficial configurável, sem lang pt');
  const samePerson=await api('/api/driver/register','POST',{name:'Passageira Teste',cpf:'33333333333',phone:'49933333333',password:'senha-motorista',category:'moto',city:'São Miguel do Oeste',vehicle:'Moto Teste',plate:'AAA1A11',vehicle_year:2022,insurance:true,ac:true,device_id:'p1-driver'});assert(samePerson.user.matricula===p.user.matricula,'mesma pessoa, matrícula única passageiro/motorista');const pLoginCpf=await api('/api/passenger/login','POST',{id:'33333333333',device_id:'aparelho-novo'});assert(pLoginCpf.token&&pLoginCpf.user.matricula===p.user.matricula,'passageiro retorno só CPF sem senha');const pLoginPhone=await api('/api/passenger/login','POST',{id:'+55 49 99333-3333',device_id:'p1'});assert(pLoginPhone.token&&pLoginPhone.recognized_device,'passageiro retorno só celular e aparelho reconhecido fica logado');let dup=false;try{await api('/api/passenger/register','POST',{name:'Passageira Teste',cpf:'33333333333',phone:'49933333333',device_id:'p2'})}catch(e){dup=true}assert(dup,'passageiro duplicado orienta entrar CPF/celular');
  const est=await api('/api/estimate','POST',{category:'moto',olat:-26.72,olng:-53.52,dlat:-26.73,dlng:-53.53},p.token);assert(est.moto.price>=9.89&&!est.economico&&!est.fares&&!est.food_fees&&!('food_min_order' in est),'passageiro logado: confirmação só categoria escolhida, sem tabelas');
  const avail=await api('/api/availability?lat=-26.72&lng=-53.52','GET',null,p.token);assert(avail.timezone==='America/Sao_Paulo'&&avail.nearby_count===2&&avail.nearest_km<1&&avail.drivers.length===2&&avail.drivers.every(d=>!('name' in d)&&!('plate' in d)&&!('phone' in d)&&!('cpf' in d)&&!('matricula' in d)),'passageiro vê motoristas online próximos sem dados pessoais');
@@ -73,10 +73,17 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  assert(pCallView.call_message===dCallView.call_message&&pCallView.call_message.includes('Buscar em: Origem GPS')&&pCallView.call_message.includes('Destino: Destino')&&pCallView.call_message.includes('Distância:')&&pCallView.call_message.includes('Valor estimado: R$')&&pCallView.call_message.includes('Categoria: Up Econômico'),'mesma mensagem de chamada sincronizada passageiro/motorista: '+pCallView.call_message.replace(/\n/g,' | '));
  const rej=(await api('/api/rides/'+ride.id+'/reject','POST',{},d1.token)).ride;assert(rej.driver.name==='Motorista Dois','rejeitar passa ao próximo');
  await api('/api/rides/'+ride.id+'/accept','POST',{},d2.token);
- await api('/api/rides/'+ride.id+'/messages','POST',{text:'Estou chegando'},d2.token);
- assert((await api('/api/rides/'+ride.id+'/messages','GET',null,p.token)).messages.length===1,'chat após aceite');
+ await api('/api/rides/'+ride.id+'/messages','POST',{text:'A caminho'},d2.token);
+ await api('/api/rides/'+ride.id+'/messages','POST',{text:'Estou na portaria, pode vir devagar.'},p.token);
+ await api('/api/rides/'+ride.id+'/messages','POST',{text:'Cheguei'},d2.token);
+ const rideChat=(await api('/api/rides/'+ride.id+'/messages','GET',null,p.token)).messages;
+ assert(rideChat.length===3&&rideChat[0].text==='A caminho'&&rideChat[1].sender==='passenger'&&rideChat[2].text==='Cheguei','chat após aceite: mensagem pronta do motorista e texto livre do passageiro sincronizados');
  const rideBusy=(await api('/api/rides','POST',{category:'economico',origin:'Origem GPS',dest:'Destino 2',olat:-26.7249,olng:-53.5249,dlat:-26.75,dlng:-53.55},p.token)).ride;assert(rideBusy.status==='chamando'&&rideBusy.driver.name==='Motorista Um','motorista ocupado não é acionado; chama o livre mais próximo');
  const p2=await api('/api/passenger/register','POST',{name:'Outra Passageira',cpf:'44444444444',phone:'49944444445',device_id:'p2'});
+ let chatOutsider=false;try{await api('/api/rides/'+ride.id+'/messages','GET',null,p2.token)}catch(e){chatOutsider=/participantes/.test(e.message)}assert(chatOutsider,'terceiro não lê chat de corrida alheia');
+ let chatOutsiderSend=false;try{await api('/api/rides/'+ride.id+'/messages','POST',{text:'oi'},p2.token)}catch(e){chatOutsiderSend=/participantes/.test(e.message)}assert(chatOutsiderSend,'terceiro não envia no chat de corrida alheia');
+ await api('/api/rides/'+ride.id+'/messages','POST',{text:'Central acompanhando.'},g);
+ assert((await api('/api/rides/'+ride.id+'/messages','GET',null,g)).messages.some(m=>m.sender==='gestao'),'Gestão autorizada participa do chat da corrida');
  let cancelBad=false;try{await api('/api/rides/'+rideBusy.id+'/cancel','POST',{},p2.token)}catch(e){cancelBad=true}assert(cancelBad,'outro passageiro não cancela chamada alheia');
  const cancelled=(await api('/api/rides/'+rideBusy.id+'/cancel','POST',{},p.token)).ride;assert(cancelled.status==='cancelada','passageiro cancela chamada na tela de procura');
  assert((await api('/api/rides/mine','GET',null,d1.token)).rides.find(r=>r.id===rideBusy.id).status==='cancelada','cancelamento sincroniza no motorista (sem chamada)');
@@ -129,7 +136,15 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  assert(fo&&fo.status==='chamando_entregador'&&fo.driver.name==='Motorista Um'&&fo.pickup_deadline_at&&fo.call_message.includes('Entregar em: Rua Teste')&&fo.call_message.includes('Você ganha nesta entrega')&&fo.call_message.includes('Coleta: comida pronta às'),'em tempo de chegar: chama o livre mais próximo, ganho e horário de coleta na tela');
  fo=(await api('/api/food/orders/'+fo.id+'/reject-delivery','POST',{},d1.token)).order;
  assert(fo.driver.name==='Motorista Dois','food rejeitar passa ao próximo');
+ let foodChatEarly=false;try{await api('/api/food/orders/'+fo.id+'/messages','POST',{text:'A caminho'},d2.token)}catch(e){foodChatEarly=/depois que o entregador aceitar/.test(e.message)}assert(foodChatEarly,'entregador só entra no chat Food depois de aceitar');
  await api('/api/food/orders/'+fo.id+'/accept-delivery','POST',{},d2.token);
+ await api('/api/food/orders/'+fo.id+'/messages','POST',{text:'A caminho'},d2.token);
+ await api('/api/food/orders/'+fo.id+'/messages','POST',{text:'Pode deixar na portaria, por favor.'},p.token);
+ await api('/api/food/orders/'+fo.id+'/messages','POST',{text:'Pedido conferido.'},rest.token);
+ let foodChatOutsider=false;try{await api('/api/food/orders/'+fo.id+'/messages','GET',null,p2.token)}catch(e){foodChatOutsider=/participantes/.test(e.message)}assert(foodChatOutsider,'terceiro não lê chat de pedido alheio');
+ await api('/api/food/orders/'+fo.id+'/messages','POST',{text:'Central acompanhando o pedido.'},g);
+ const foodChat=(await api('/api/food/orders/'+fo.id+'/messages','GET',null,p.token)).messages;
+ assert(foodChat.some(m=>m.sender==='driver'&&m.text==='A caminho')&&foodChat.some(m=>m.sender==='passenger')&&foodChat.some(m=>m.sender==='restaurant')&&foodChat.some(m=>m.sender==='gestao'),'chat Food após aceite: entregador, cliente, estabelecimento e Gestão sincronizados');
  const busyMe=await api('/api/driver/me','GET',null,d2.token);assert(busyMe.busy===true&&busyMe.active_service.type==='entrega'&&busyMe.available===false,'motorista em entrega ocupado: um serviço por vez');
  const rideWhileBusy=await api('/api/rides','POST',{category:'economico',origin:'Rua A',dest:'Rua B',olat:-26.72,olng:-53.52,dlat:-26.70,dlng:-53.50},p.token);assert(rideWhileBusy.ride.driver.name==='Motorista Um','em entrega não recebe corrida: chamada vai ao livre');
  await api('/api/rides/'+rideWhileBusy.ride.id+'/cancel','POST',{},p.token);
@@ -349,13 +364,25 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  const devices=await api('/api/gestao/devices','GET',null,gg.token);
  assert(devices.devices.some(d=>d.device_id===devP&&d.last_seen_at),'Gestão vê aparelhos vinculados com último acesso');
  const backupStatus=await api('/api/gestao/backup/status','GET',null,gg.token);
- assert(backupStatus.dados.passageiros>=1&&backupStatus.dados.motoristas>=1&&backupStatus.dados.lojas>=1&&/DATABASE_URL/.test(backupStatus.aviso),'Gestão vê situação do banco e contagem de todos os dados');
+ assert(backupStatus.dados.passageiros>=1&&backupStatus.dados.motoristas>=1&&backupStatus.dados.lojas>=1&&backupStatus.dados.itens_cardapio>=1&&backupStatus.dados.mensagens_corrida>=1&&backupStatus.dados.mensagens_food>=1&&backupStatus.dados.gestores_cidade>=1&&backupStatus.dados.parceiros>=1&&/DATABASE_URL/.test(backupStatus.aviso),'Gestão vê situação do banco e contagem de todos os dados');assert(fs.readFileSync(__dirname+'/../postgres-snapshot.js','utf8').includes('integridade inválida'),'restauração Neon confere integridade do snapshot antes de usar');
  r=await rawFetch(port,'/api/gestao/backup/export',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+gg.token,'X-Device-Id':devG},body:JSON.stringify({protection_code:'codigo-teste'})});
  const buf=Buffer.from(await r.arrayBuffer());
  assert(r.ok&&buf.subarray(0,15).toString()==='SQLite format 3','Gestão exporta backup completo (.db) com todos os dados');
  await api('/api/gestao/devices/revoke','POST',{role:'passenger',uid:pp.user.id,device_id:devP,protection_code:'codigo-teste'},gg.token);
  r=await rawFetch(port,'/api/passenger/me',withDev(pp.token,devP));assert(r.status===401,'Gestão revoga aparelho: sessão daquele aparelho encerra');
  const pp2=await api('/api/passenger/login','POST',{id:'49912345678',device_id:devP});assert(pp2.token,'revogado entra de novo só com celular/documento');
+ const cityPersist=await api('/api/gestao/cities','POST',{name:'Cidade Persistente',uf:'SC',population:200000,protection_code:'codigo-teste'},gg.token);
+ const mgrPersist=await api('/api/gestao/city-managers','POST',{city_id:cityPersist.city.id,name:'Gestora Persistente',login:'gestora.persistente',phone:'49911112222',email:'gestora-persistente@exemplo.com',password:'senha-gestora-persistente',protection_code:'codigo-teste'},gg.token);
+ const mgrPersistLogin=await api('/api/gestao/login','POST',{login_id:'gestora-persistente@exemplo.com',password:'senha-gestora-persistente',device_id:'aparelho-gestor-uuid-1'});
+ assert(mgrPersistLogin.actor.type==='gestor_cidade','Gestor/Cidade cadastrado entra com e-mail+senha e sessão no aparelho');
+ const partnerPersist=await api('/api/gestao/partners','POST',{brand_name:'Parceiro Persistente',owner_name:'Dono Persistente',city_id:cityPersist.city.id,login:'parceiro.persistente',phone:'49911113333',email:'parceiro-persistente@exemplo.com',protection_code:'codigo-teste'},gg.token);
+ const partnerPersistLogin=await api('/api/partner/accept','POST',{invite_code:partnerPersist.invite_code,password:'senha-parceiro-persistente',device_id:'aparelho-parceiro-uuid-1'});
+ assert(partnerPersistLogin.actor.partner.brand_name==='Parceiro Persistente','Parceiro ativa cadastro pelo convite, cria senha e fica logado no aparelho');
+ const pBenefitsLogin=await api('/api/passenger/login','POST',{id:'49993333333',device_id:devP});
+ const pBenefits=(await api('/api/passenger/me','GET',null,pBenefitsLogin.token)).user;
+ assert(pBenefits.points>0&&pBenefits.food_discount!==undefined,'passageiro/cliente Food mantém pontos e benefício Food guardados');
+ const dHistoryLogin=await api('/api/driver/login','POST',{login_id:'49922222222',password:'senha-motorista',device_id:devD});
+ assert(dHistoryLogin.user.matricula,'motorista/entregador volta com celular+senha no aparelho');
  // Reiniciar servidor mantendo o banco: ninguém perde cadastro/login
  srv.kill();await wait(500);
  const srv2=spawn('node',['server.js'],{cwd:__dirname+'/..',env:{...process.env,PORT:port+1,DB_PATH:db},stdio:'pipe'});
@@ -364,6 +391,11 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
   r=await rawFetch(port+1,'/api/driver/me',withDev(dd.token,devD));assert(r.ok,'após reiniciar, motorista continua logado naquele aparelho');
   r=await rawFetch(port+1,'/api/gestao/me',withDev(gg.token,devG));assert(r.ok,'após reiniciar, Gestão continua logada naquele aparelho');
   r=await rawFetch(port+1,'/api/food/restaurants/me',withDev(rr.token,devR));assert(r.ok,'após reiniciar, loja continua logada naquele aparelho');
+  r=await rawFetch(port+1,'/api/gestao/me',withDev(mgrPersistLogin.token,'aparelho-gestor-uuid-1'));assert(r.ok,'após reiniciar, Gestor/Cidade continua logado naquele aparelho');
+  r=await rawFetch(port+1,'/api/gestao/me',withDev(partnerPersistLogin.token,'aparelho-parceiro-uuid-1'));assert(r.ok,'após reiniciar, Parceiro continua logado naquele aparelho');
+  r=await rawFetch(port+1,'/api/gestao/me',withDev(partnerPersistLogin.token,'outro-aparelho'));assert(r.status===401,'Parceiro: outro aparelho exige entrar de novo');
+  r=await rawFetch(port+1,'/api/passenger/me',withDev(pBenefitsLogin.token,devP));const pAfter=await r.json();assert(r.ok&&pAfter.user.points===pBenefits.points,'após reiniciar, pontos/benefícios do passageiro continuam guardados');
+  r=await rawFetch(port+1,'/api/driver/me',withDev(dHistoryLogin.token,devD));assert(r.ok,'após reiniciar, motorista/entregador continua logado e com histórico no servidor');
  }finally{srv2.kill()}
  // Servidor zerou (banco novo): passageiro restaura pelo documento; perfis com senha NÃO são recriados
  const dbFresh='/tmp/uptop-test-fresh-'+Date.now()+'.db';
