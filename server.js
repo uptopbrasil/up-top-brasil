@@ -21,7 +21,13 @@ CREATE TABLE IF NOT EXISTS cities(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT
 CREATE TABLE IF NOT EXISTS city_managers(id INTEGER PRIMARY KEY AUTOINCREMENT,city_id INTEGER,name TEXT,login TEXT UNIQUE,phone TEXT,pass_hash TEXT,role TEXT DEFAULT 'gestor',status TEXT DEFAULT 'ativo',created_at TEXT,revoked_at TEXT,last_login_at TEXT);
 CREATE TABLE IF NOT EXISTS partners(id INTEGER PRIMARY KEY AUTOINCREMENT,brand_name TEXT,owner_name TEXT,logo TEXT,city_id INTEGER,city TEXT,uf TEXT,phone TEXT,email TEXT,manager_id INTEGER,invite_hash TEXT,invite_expires_at TEXT,status TEXT DEFAULT 'ativo',created_at TEXT,updated_at TEXT);
 `);
-for(const sql of["ALTER TABLE drivers ADD COLUMN pix_key TEXT","ALTER TABLE drivers ADD COLUMN pix_bank TEXT","ALTER TABLE drivers ADD COLUMN pix_name TEXT","ALTER TABLE rides ADD COLUMN pix_payload TEXT","ALTER TABLE rides ADD COLUMN pix_status TEXT","ALTER TABLE messages ADD COLUMN kind TEXT DEFAULT 'text'","ALTER TABLE messages ADD COLUMN payload TEXT","ALTER TABLE passengers ADD COLUMN food_discount REAL DEFAULT 0","ALTER TABLE passengers ADD COLUMN food_discount_restaurant_id INTEGER","ALTER TABLE food_restaurants ADD COLUMN matricula INTEGER","ALTER TABLE food_orders ADD COLUMN discount REAL DEFAULT 0","ALTER TABLE food_orders ADD COLUMN food_cashback_earned REAL DEFAULT 0","ALTER TABLE food_orders ADD COLUMN payment_method TEXT DEFAULT 'pix'","ALTER TABLE drivers ADD COLUMN cnh_number TEXT","ALTER TABLE drivers ADD COLUMN cnh_category TEXT","ALTER TABLE drivers ADD COLUMN cnh_validity TEXT","ALTER TABLE drivers ADD COLUMN cnh_ear TEXT","ALTER TABLE drivers ADD COLUMN online_since TEXT","ALTER TABLE drivers ADD COLUMN availability_updated_at TEXT","ALTER TABLE drivers ADD COLUMN last_seen_at TEXT","ALTER TABLE passengers ADD COLUMN last_seen_at TEXT","ALTER TABLE passengers ADD COLUMN lat REAL","ALTER TABLE passengers ADD COLUMN lng REAL","ALTER TABLE passengers ADD COLUMN loc_at TEXT","ALTER TABLE food_menu_items ADD COLUMN photo TEXT","ALTER TABLE food_orders ADD COLUMN platform_share REAL","ALTER TABLE food_orders ADD COLUMN restaurant_net REAL","ALTER TABLE food_restaurants ADD COLUMN address TEXT","ALTER TABLE food_restaurants ADD COLUMN lat REAL","ALTER TABLE food_restaurants ADD COLUMN lng REAL","ALTER TABLE food_orders ADD COLUMN delivery_km REAL","ALTER TABLE food_orders ADD COLUMN items_count INTEGER","ALTER TABLE food_orders ADD COLUMN delivery_base REAL","ALTER TABLE food_orders ADD COLUMN delivery_km_extra REAL","ALTER TABLE food_orders ADD COLUMN delivery_items_extra REAL","ALTER TABLE food_orders ADD COLUMN delivery_extra_item_pct REAL","ALTER TABLE food_restaurants ADD COLUMN business_type TEXT DEFAULT 'restaurante'","ALTER TABLE drivers ADD COLUMN uf TEXT","ALTER TABLE food_restaurants ADD COLUMN uf TEXT","ALTER TABLE drivers ADD COLUMN partner_id INTEGER","ALTER TABLE rides ADD COLUMN partner_id INTEGER","ALTER TABLE rides ADD COLUMN partner_share REAL DEFAULT 0","ALTER TABLE city_managers ADD COLUMN partner_id INTEGER","ALTER TABLE partners ADD COLUMN api_key_hash TEXT","ALTER TABLE drivers ADD COLUMN external_id TEXT","ALTER TABLE drivers ADD COLUMN source TEXT"])try{db.exec(sql)}catch(e){}
+for(const sql of["ALTER TABLE drivers ADD COLUMN pix_key TEXT","ALTER TABLE drivers ADD COLUMN pix_bank TEXT","ALTER TABLE drivers ADD COLUMN pix_name TEXT","ALTER TABLE rides ADD COLUMN pix_payload TEXT","ALTER TABLE rides ADD COLUMN pix_status TEXT","ALTER TABLE messages ADD COLUMN kind TEXT DEFAULT 'text'","ALTER TABLE messages ADD COLUMN payload TEXT","ALTER TABLE passengers ADD COLUMN food_discount REAL DEFAULT 0","ALTER TABLE passengers ADD COLUMN food_discount_restaurant_id INTEGER","ALTER TABLE food_restaurants ADD COLUMN matricula INTEGER","ALTER TABLE food_orders ADD COLUMN discount REAL DEFAULT 0","ALTER TABLE food_orders ADD COLUMN food_cashback_earned REAL DEFAULT 0","ALTER TABLE food_orders ADD COLUMN payment_method TEXT DEFAULT 'pix'","ALTER TABLE drivers ADD COLUMN cnh_number TEXT","ALTER TABLE drivers ADD COLUMN cnh_category TEXT","ALTER TABLE drivers ADD COLUMN cnh_validity TEXT","ALTER TABLE drivers ADD COLUMN cnh_ear TEXT","ALTER TABLE drivers ADD COLUMN online_since TEXT","ALTER TABLE drivers ADD COLUMN availability_updated_at TEXT","ALTER TABLE drivers ADD COLUMN last_seen_at TEXT","ALTER TABLE passengers ADD COLUMN last_seen_at TEXT","ALTER TABLE passengers ADD COLUMN lat REAL","ALTER TABLE passengers ADD COLUMN lng REAL","ALTER TABLE passengers ADD COLUMN loc_at TEXT","ALTER TABLE food_menu_items ADD COLUMN photo TEXT","ALTER TABLE food_orders ADD COLUMN platform_share REAL","ALTER TABLE food_orders ADD COLUMN restaurant_net REAL","ALTER TABLE food_restaurants ADD COLUMN address TEXT","ALTER TABLE food_restaurants ADD COLUMN lat REAL","ALTER TABLE food_restaurants ADD COLUMN lng REAL","ALTER TABLE food_orders ADD COLUMN delivery_km REAL","ALTER TABLE food_orders ADD COLUMN items_count INTEGER","ALTER TABLE food_orders ADD COLUMN delivery_base REAL","ALTER TABLE food_orders ADD COLUMN delivery_km_extra REAL","ALTER TABLE food_orders ADD COLUMN delivery_items_extra REAL","ALTER TABLE food_orders ADD COLUMN delivery_extra_item_pct REAL","ALTER TABLE food_restaurants ADD COLUMN business_type TEXT DEFAULT 'restaurante'","ALTER TABLE drivers ADD COLUMN uf TEXT","ALTER TABLE food_restaurants ADD COLUMN uf TEXT","ALTER TABLE drivers ADD COLUMN partner_id INTEGER","ALTER TABLE rides ADD COLUMN partner_id INTEGER","ALTER TABLE rides ADD COLUMN partner_share REAL DEFAULT 0","ALTER TABLE city_managers ADD COLUMN partner_id INTEGER","ALTER TABLE partners ADD COLUMN api_key_hash TEXT","ALTER TABLE drivers ADD COLUMN external_id TEXT","ALTER TABLE drivers ADD COLUMN source TEXT","ALTER TABLE drivers ADD COLUMN email TEXT","ALTER TABLE food_restaurants ADD COLUMN email TEXT","ALTER TABLE city_managers ADD COLUMN email TEXT"])try{db.exec(sql)}catch(e){}
+db.exec(`CREATE TABLE IF NOT EXISTS password_reset_requests(id INTEGER PRIMARY KEY AUTOINCREMENT,profile TEXT,account_id INTEGER,name TEXT,city TEXT,uf TEXT,city_id INTEGER,phone TEXT,email TEXT,status TEXT DEFAULT 'pendente',token_hash TEXT,token_expires_at TEXT,link_generated_at TEXT,link_generated_by TEXT,created_at TEXT,resolved_at TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_drivers_email ON drivers(lower(email)) WHERE email IS NOT NULL AND email<>'';
+CREATE UNIQUE INDEX IF NOT EXISTS idx_restaurants_email ON food_restaurants(lower(email)) WHERE email IS NOT NULL AND email<>'';
+CREATE TABLE IF NOT EXISTS driver_daily_closings(id INTEGER PRIMARY KEY AUTOINCREMENT,driver_id INTEGER,day TEXT,rides_count INTEGER DEFAULT 0,gross REAL DEFAULT 0,driver_share REAL DEFAULT 0,guarantee REAL DEFAULT 0,platform_share REAL DEFAULT 0,legal_share REAL DEFAULT 0,partner_share REAL DEFAULT 0,amount_due REAL DEFAULT 0,status TEXT DEFAULT 'aberto',pix_payload TEXT,due_at TEXT,paid_at TEXT,paid_by TEXT,created_at TEXT,updated_at TEXT,UNIQUE(driver_id,day));
+CREATE TABLE IF NOT EXISTS scheduled_rides(id INTEGER PRIMARY KEY AUTOINCREMENT,passenger_id INTEGER,category TEXT,origin TEXT,dest TEXT,olat REAL,olng REAL,dlat REAL,dlng REAL,est_km REAL,est_price REAL,scheduled_at TEXT,status TEXT DEFAULT 'agendada',ride_id INTEGER,notified_at TEXT,accepted_at TEXT,created_at TEXT,cancelled_at TEXT);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_managers_email ON city_managers(lower(email)) WHERE email IS NOT NULL AND email<>'';`);
 const DEFAULT_FARES={moto:{label:'Up Moto',base:9.89,included_km:2,per_km:2.50},economico:{label:'Up Econômico',base:14.89,included_km:2,per_km:3.20},executivo:{label:'Up Executivo',base:17.98,included_km:2,per_km:3.80},viagem:{label:'Up Viagem',base:60.00,included_km:15,per_km:4.00}};
 const DEFAULT_FOOD_FEES={moto:{label:'Moto',base:10.00,included_km:10,per_km:0.50},economico:{label:'Econômico/utilitário',base:15.00,included_km:6,per_km:0.50},executivo:{label:'Executivo',base:18.00,included_km:6,per_km:0.50},included_items:3,extra_item_pct:0}; // Food: até 3 itens mesma entrega; acima de 3, % por item extra configurável na Gestão (0 = ainda não definido/sem acréscimo)
 function getSet(k,d){const r=db.prepare('SELECT v FROM settings WHERE k=?').get(k);return r?JSON.parse(r.v):d}
@@ -66,6 +72,21 @@ function nextMatricula(cpf,phone){const old=existingMatricula(cpf,phone);if(old)
 function matriculaNumber(v){const d=String(v||'').replace(/\D/g,'');return d?+d:null}
 function normCpf(v){return String(v||'').replace(/\D/g,'')}
 function normPhone(v){let d=String(v||'').replace(/\D/g,'');if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);return d}
+function normEmail(v){return String(v||'').trim().toLowerCase()}
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normEmail(v))}
+// Login de todos os perfis com senha: celular OU e-mail + senha (matrícula/login antigos continuam aceitos).
+function loginIdentifier(b){return String((b&&(b.login_id||b.id||b.email||b.phone||b.login))||'').trim()}
+function findByLoginId(table,idRaw){
+ const id=String(idRaw||'').trim();if(!id)return null;
+ if(id.includes('@'))return db.prepare(`SELECT * FROM ${table} WHERE lower(email)=?`).get(normEmail(id))||null;
+ const phone=normPhone(id);
+ if(phone.length>=10){const byPhone=db.prepare(`SELECT * FROM ${table} WHERE phone=?`).get(phone);if(byPhone)return byPhone}
+ const mat=matriculaNumber(id);
+ if(mat&&table!=='city_managers'){const byMat=db.prepare(`SELECT * FROM ${table} WHERE matricula=?`).get(mat);if(byMat)return byMat}
+ if(table==='city_managers')return db.prepare('SELECT * FROM city_managers WHERE login=?').get(id)||null;
+ return null;
+}
+function emailTaken(table,email,exceptId){if(!email)return false;const r=db.prepare(`SELECT id FROM ${table} WHERE lower(email)=?`).get(email);return !!(r&&r.id!==exceptId)}
 function partnerOfDriver(d){return d&&d.partner_id?db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(d.partner_id):null}
 function pubPartner(x){if(!x)return null;const city=x.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(x.city_id):null;const mgr=x.manager_id?db.prepare('SELECT * FROM city_managers WHERE id=?').get(x.manager_id):null;const drivers=db.prepare('SELECT id,matricula,name,category,city,uf,vehicle,plate,status,online FROM drivers WHERE partner_id=? ORDER BY name').all(x.id);const fin=db.prepare("SELECT * FROM rides WHERE partner_id=? AND status='finalizada'").all(x.id);return{id:x.id,brand_name:x.brand_name,owner_name:x.owner_name,logo:x.logo||null,city_id:x.city_id,city:city?pubCity(city):{name:x.city,uf:x.uf},city_name:x.city,uf:x.uf,phone:x.phone||null,email:x.email||null,manager_id:x.manager_id,manager:mgr?pubCityManager(mgr):null,status:x.status,comissao_parceiro_pct:5,comissao_uptop_pct:5,split_pct:{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2},motoristas:drivers,motoristas_total:drivers.length,motoristas_online:drivers.filter(d=>d.online).length,ganhos:{corridas_finalizadas:fin.length,faturamento:money(fin.reduce((a,r)=>a+(r.final_price||0)+(r.cashback_used||0),0)),parceiro_5:money(fin.reduce((a,r)=>a+(r.partner_share||0),0)),uptop_5:money(fin.reduce((a,r)=>a+(r.platform_share||0),0))},created_at:x.created_at,created_at_br:fmtBR(x.created_at)}}
 function pubDriver(d){const partner=partnerOfDriver(d);return{partner_id:d.partner_id||null,partner:partner?{id:partner.id,brand_name:partner.brand_name,logo:partner.logo||null,city:partner.city,uf:partner.uf}:null,id:d.id,matricula:d.matricula,name:d.name,category:d.category,city:d.city,uf:d.uf||null,vehicle:d.vehicle,plate:d.plate,status:d.status,online:!!d.online,availability:d.online?'online':'offline',online_since:d.online_since||null,online_since_br:fmtBR(d.online_since),availability_updated_at:d.availability_updated_at||null,availability_updated_at_br:fmtBR(d.availability_updated_at),last_seen_at:d.last_seen_at||null,last_seen_at_br:fmtBR(d.last_seen_at),loc_at:d.loc_at||null,loc_at_br:fmtBR(d.loc_at),vehicle_approved:!!d.vehicle_approved,cnh_category:d.cnh_category||null,cnh_validity:d.cnh_validity||null,cnh_ear:d.cnh_ear||null,has_cnh:!!d.cnh_number,pix_bank:d.pix_bank||null,has_pix:!!d.pix_key,rating:d.rating_count?money(d.rating_sum/d.rating_count):null}}
@@ -74,8 +95,56 @@ function pubFoodOrder(o){if(!o)return null;const rest=db.prepare('SELECT name,ci
 function nextFoodDriver(order){const q=JSON.parse(order.queue||'[]');let id=null;while(q.length){const cand=q.shift();const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(cand);if(driverAvailable(d,order.category)){id=cand;break}}db.prepare('UPDATE food_orders SET queue=?,driver_id=?,status=? WHERE id=?').run(JSON.stringify(q),id||null,id?'chamando_entregador':'sem_entregador',order.id);return db.prepare('SELECT * FROM food_orders WHERE id=?').get(order.id)}
 const GPS_FRESH_MS=90000;
 function driverBusy(id){return !!(db.prepare("SELECT 1 FROM rides WHERE driver_id=? AND status IN('chamando','aceita','em_viagem')").get(id)||db.prepare("SELECT 1 FROM food_orders WHERE driver_id=? AND status IN('chamando_entregador','aceito_entregador','em_entrega')").get(id))}
-function driverAvailable(d,category){if(!d||!d.online||d.status!=='aprovado'||!d.vehicle_approved)return false;if(category&&d.category!==category&&d.category!=='todos')return false;if(!Number.isFinite(+d.lat)||!Number.isFinite(+d.lng)||d.lat===null||d.lng===null)return false;if(!d.loc_at||Date.now()-new Date(d.loc_at).getTime()>=GPS_FRESH_MS)return false;return !driverBusy(d.id)}
-function availableDrivers(lat,lng,category){return db.prepare("SELECT * FROM drivers WHERE online=1 AND status='aprovado' AND vehicle_approved=1 AND lat IS NOT NULL AND lng IS NOT NULL").all().filter(d=>driverAvailable(d,category)).map(d=>({...d,distance_km:(Number.isFinite(+lat)&&Number.isFinite(+lng))?money(haversine(+lat,+lng,d.lat,d.lng)):null})).sort((x,y)=>(x.distance_km??1e9)-(y.distance_km??1e9))}
+// ===== Fechamento diário do motorista: o dia fecha à 00h (Brasília), o Pix da
+// comissão da plataforma é gerado e vence às 10h do dia seguinte. Não pagou:
+// inadimplente, perde acesso às corridas (não fica online nem recebe chamada)
+// até pagar. Pagou (declara no app ou a Gestão confirma): libera na hora.
+const daySP=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
+const closingDueAt=day=>new Date(Date.parse(day+'T10:00:00-03:00')+86400000).toISOString();
+function platformPix(){return getSet('platform_pix')||null}
+function processDailyClosings(){
+ const today=daySP(now());
+ const rides=db.prepare("SELECT * FROM rides WHERE status='finalizada' AND driver_id IS NOT NULL AND finished_at IS NOT NULL").all();
+ const groups={};
+ for(const r of rides){const day=daySP(r.finished_at),k=r.driver_id+'|'+day;
+  groups[k]=groups[k]||{driver_id:r.driver_id,day,rides_count:0,gross:0,driver_share:0,guarantee:0,platform_share:0,legal_share:0,partner_share:0};
+  const g=groups[k];g.rides_count++;g.gross+=r.final_price||0;g.driver_share+=r.driver_share||0;g.guarantee+=r.guarantee||0;
+  g.platform_share+=r.platform_share||0;g.legal_share+=r.legal_share||0;g.partner_share+=r.partner_share||0}
+ for(const g of Object.values(groups)){
+  // Comissão devida no Pix: plataforma Up Top (10% ou 5% com parceiro) + parceiro (5%).
+  // Fundo de garantia e jurídico aparecem no fechamento, fora deste Pix.
+  const amount=money(g.platform_share+g.partner_share),due=closingDueAt(g.day);
+  let row=db.prepare('SELECT * FROM driver_daily_closings WHERE driver_id=? AND day=?').get(g.driver_id,g.day);
+  if(!row){const info=db.prepare('INSERT INTO driver_daily_closings(driver_id,day,created_at) VALUES(?,?,?)').run(g.driver_id,g.day,now());row=db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(info.lastInsertRowid)}
+  let status=row.status;
+  if(status!=='pago'){
+   if(amount<=0)status='sem_comissao';
+   else if(g.day>=today)status='aberto'; // hoje: fecha à 00h
+   else if(Date.now()>new Date(due).getTime())status='inadimplente';
+   else status='aguardando_pagamento';
+  }
+  let payload=row.pix_payload;
+  const pp=platformPix();
+  if(status!=='pago'&&g.day<today&&amount>0&&pp&&pp.pix_key){
+   payload=pixPayload({key:pp.pix_key,name:pp.pix_name||'Up Top Brasil',city:pp.pix_city||'BRASIL',amount,description:'Comissao Up Top '+g.day,txid:'FECH'+row.id});
+  }
+  db.prepare('UPDATE driver_daily_closings SET rides_count=?,gross=?,driver_share=?,guarantee=?,platform_share=?,legal_share=?,partner_share=?,amount_due=?,status=?,pix_payload=?,due_at=?,updated_at=? WHERE id=?')
+   .run(g.rides_count,money(g.gross),money(g.driver_share),money(g.guarantee),money(g.platform_share),money(g.legal_share),money(g.partner_share),amount,status,payload,due,now(),row.id);
+ }
+}
+function driverOverdueClosing(driverId){
+ processDailyClosings();
+ return db.prepare("SELECT * FROM driver_daily_closings WHERE driver_id=? AND status='inadimplente' ORDER BY day LIMIT 1").get(driverId)||null;
+}
+async function pubClosing(c){
+ const d=db.prepare('SELECT name,city,uf,matricula,partner_id FROM drivers WHERE id=?').get(c.driver_id)||{};
+ return{...c,driver_name:d.name||null,driver_city:d.city||null,driver_uf:d.uf||null,matricula:d.matricula||null,
+  day_br:c.day.split('-').reverse().join('/'),due_at_br:fmtBR(c.due_at),paid_at_br:fmtBR(c.paid_at),
+  pix_qr:c.pix_payload?await pixQr(c.pix_payload):null,
+  status_label:({aberto:'Aberto — fecha à 00h',aguardando_pagamento:'Aguardando pagamento até 10h',inadimplente:'Inadimplente — sem acesso às corridas até pagar',pago:'Pago — liberado',sem_comissao:'Sem comissão'}[c.status]||c.status)};
+}
+function driverAvailable(d,category){if(!d||!d.online||d.status!=='aprovado'||!d.vehicle_approved)return false;if(category&&d.category!==category&&d.category!=='todos')return false;if(!Number.isFinite(+d.lat)||!Number.isFinite(+d.lng)||d.lat===null||d.lng===null)return false;if(!d.loc_at||Date.now()-new Date(d.loc_at).getTime()>=GPS_FRESH_MS)return false;if(db.prepare("SELECT id FROM driver_daily_closings WHERE driver_id=? AND status='inadimplente' LIMIT 1").get(d.id))return false;return !driverBusy(d.id)}
+function availableDrivers(lat,lng,category){processDailyClosings();return db.prepare("SELECT * FROM drivers WHERE online=1 AND status='aprovado' AND vehicle_approved=1 AND lat IS NOT NULL AND lng IS NOT NULL").all().filter(d=>driverAvailable(d,category)).map(d=>({...d,distance_km:(Number.isFinite(+lat)&&Number.isFinite(+lng))?money(haversine(+lat,+lng,d.lat,d.lng)):null})).sort((x,y)=>(x.distance_km??1e9)-(y.distance_km??1e9))}
 function availabilitySummary(lat,lng,category){const all=availableDrivers(lat,lng,category);const hasPos=Number.isFinite(+lat)&&Number.isFinite(+lng)&&lat!==null&&lat!==''&&lng!==null&&lng!=='';const nearby=hasPos?all.filter(d=>d.distance_km<=15):all;const by={};for(const d of nearby)by[d.category]=(by[d.category]||0)+1;
  return{...serverTime(),online_count:all.length,available_count:all.length,nearby_count:nearby.length,nearest_km:nearby.length?nearby[0].distance_km:null,by_category:by,drivers:nearby.slice(0,20).map(d=>({category:d.category,distance_km:d.distance_km}))}}
 function foodDriverQueue(lat,lng,category){return availableDrivers(lat,lng,category).map(d=>d.id)}
@@ -106,7 +175,7 @@ function cityMaxManagers(city){if(!city)return 1;return (city.is_capital||+city.
 function cityManagerLimitLabel(city){const max=cityMaxManagers(city);return max===1?'1 diretor (cidade até 100 mil habitantes)':'vários gestores (capital ou cidade grande)'}
 function activeCityManagers(cityId){return db.prepare("SELECT COUNT(*) c FROM city_managers WHERE city_id=? AND status='ativo'").get(cityId).c}
 function pubCity(c){if(!c)return null;const max=cityMaxManagers(c);return{id:c.id,name:c.name,uf:c.uf,population:c.population,is_capital:!!c.is_capital,max_managers:max,limit_label:cityManagerLimitLabel(c),active_managers:activeCityManagers(c.id),created_at:c.created_at,created_at_br:fmtBR(c.created_at),updated_at:c.updated_at||null,updated_at_br:fmtBR(c.updated_at)}}
-function pubCityManager(m){if(!m)return null;const city=db.prepare('SELECT * FROM cities WHERE id=?').get(m.city_id);return{id:m.id,city_id:m.city_id,city:pubCity(city),name:m.name,login:m.login,phone:m.phone||null,role:m.role,role_label:m.role==='diretor'?'Diretor da cidade':'Gestor/Cidade',status:m.status,created_at:m.created_at,created_at_br:fmtBR(m.created_at),revoked_at:m.revoked_at||null,revoked_at_br:fmtBR(m.revoked_at),last_login_at:m.last_login_at||null,last_login_at_br:fmtBR(m.last_login_at)}}
+function pubCityManager(m){if(!m)return null;const city=db.prepare('SELECT * FROM cities WHERE id=?').get(m.city_id);return{id:m.id,city_id:m.city_id,city:pubCity(city),name:m.name,login:m.login,phone:m.phone||null,email:m.email||null,role:m.role,role_label:m.role==='diretor'?'Diretor da cidade':'Gestor/Cidade',status:m.status,created_at:m.created_at,created_at_br:fmtBR(m.created_at),revoked_at:m.revoked_at||null,revoked_at_br:fmtBR(m.revoked_at),last_login_at:m.last_login_at||null,last_login_at_br:fmtBR(m.last_login_at)}}
 function inCityScope(row,city){
  if(!city)return true;if(!row)return false;
  const rowCity=normPlace(row.city),target=normPlace(city.name),uf=String(city.uf||'').toLowerCase(),rowUf=String(row.uf||'').toLowerCase();
@@ -144,6 +213,63 @@ function canGestaoRide(s,ride){
 }
 function partnerByKey(req){const key=req.headers['x-partner-key']||'';if(!key)return null;return db.prepare("SELECT * FROM partners WHERE api_key_hash=? AND status='ativo'").get(hash(key))||null}
 function externalDriver(partner,externalId){return db.prepare('SELECT * FROM drivers WHERE partner_id=? AND external_id=?').get(partner.id,String(externalId))}
+// ===== Esqueci minha senha: cai na Gestão da cidade =====
+// A pessoa pede; o Gestor/Cidade (ou administrador geral) gera um link de
+// redefinição de uso único que expira e envia para o contato da pessoa
+// (WhatsApp/e-mail). A Gestão nunca vê nem define a senha: quem digita a
+// nova senha é a própria pessoa, no link.
+const RESET_TTL_MS=2*60*60*1000; // link vale 2 horas, uso único
+const RESET_PROFILE_LABELS={motorista:'Motorista/entregador',restaurante:'Restaurante/conveniência/farmácia',gestor_cidade:'Gestor/Cidade',gestao:'Administrador geral'};
+function resetAccount(profile,idRaw){
+ const id=String(idRaw||'').trim();if(!id)return null;
+ if(profile==='motorista'){const d=findByLoginId('drivers',id);return d?{profile,account_id:d.id,name:d.name,city:d.city||'',uf:d.uf||'',phone:d.phone||null,email:d.email||null}:null}
+ if(profile==='restaurante'){const r=findByLoginId('food_restaurants',id);return r?{profile,account_id:r.id,name:r.name,city:r.city||'',uf:r.uf||'',phone:r.phone||null,email:r.email||null}:null}
+ if(profile==='gestor_cidade'){const m=findByLoginId('city_managers',id);if(!m)return null;const c=db.prepare('SELECT * FROM cities WHERE id=?').get(m.city_id);return{profile,account_id:m.id,name:m.name,city:c?c.name:'',uf:c?c.uf:'',phone:m.phone||null,email:m.email||null}}
+ if(profile==='gestao'){const g=getSet('gestao');if(!g)return null;
+   if(id===g.login||(g.email&&normEmail(id)===g.email)||(g.phone&&normPhone(id)===g.phone))
+     return{profile,account_id:0,name:'Administrador geral',city:'',uf:'',phone:g.phone||null,email:g.email||null};
+   const m=findByLoginId('city_managers',id); // na tela da Gestão também entra o Gestor/Cidade
+   if(m){const c=db.prepare('SELECT * FROM cities WHERE id=?').get(m.city_id);return{profile:'gestor_cidade',account_id:m.id,name:m.name,city:c?c.name:'',uf:c?c.uf:'',phone:m.phone||null,email:m.email||null}}
+   return null}
+ return null;
+}
+function pubResetRequest(r){
+ const expired=r.token_expires_at&&new Date(r.token_expires_at)<new Date();
+ return{id:r.id,profile:r.profile,profile_label:RESET_PROFILE_LABELS[r.profile]||r.profile,account_id:r.account_id,name:r.name,
+  city:r.city||'',uf:r.uf||'',city_id:r.city_id||null,phone:r.phone||null,email:r.email||null,
+  status:r.status==='resolvido'?'resolvido':(r.token_hash?(expired?'link_expirado':'link_gerado'):'pendente'),
+  created_at:r.created_at,created_at_br:fmtBR(r.created_at),
+  link_generated_at:r.link_generated_at||null,link_generated_at_br:fmtBR(r.link_generated_at),
+  link_expires_at:r.token_expires_at||null,link_expires_at_br:fmtBR(r.token_expires_at),
+  resolved_at:r.resolved_at||null,resolved_at_br:fmtBR(r.resolved_at)};
+}
+function resetScopeOk(actor,r){
+ if(!actor||!r)return false;
+ if(actor.type==='admin_geral')return true;
+ if(r.profile==='gestao')return false; // administrador geral: só ele mesmo/administrador
+ if(r.profile==='gestor_cidade'&&actor.manager&&r.account_id===actor.manager.id)return false; // ninguém gera o próprio link
+ if(r.city_id&&actor.city)return r.city_id===actor.city.id;
+ return inCityScope({city:r.city,uf:r.uf},actor.city);
+}
+function scopedResetRequests(actor){
+ return db.prepare("SELECT * FROM password_reset_requests WHERE status<>'resolvido' ORDER BY id DESC").all()
+  .filter(r=>resetScopeOk(actor,r)).map(pubResetRequest);
+}
+// ===== Viagem agendada/programada: o servidor guarda; na hora, o passageiro
+// é chamado (vibra/toca com permissão) e, ao aceitar, o GPS dele aciona
+// automaticamente o motorista livre mais próximo no mapeamento.
+function pubScheduledRide(x){
+ if(!x)return null;
+ const due=x.status==='aguardando_confirmacao'||(x.status==='agendada'&&new Date(x.scheduled_at)<=new Date());
+ return{...x,scheduled_at_br:fmtBR(x.scheduled_at),created_at_br:fmtBR(x.created_at),
+  category_label:CAT_LABELS[x.category]||x.category,due:!!due,
+  call_message:'Sua viagem agendada chegou a hora!\nBuscar em: '+(x.origin||'Minha localização GPS')+'\nDestino: '+(x.dest||'Destino')+'\nHorário: '+fmtBR(x.scheduled_at)+'\nDistância: '+kmBR(x.est_km)+'\nValor estimado: '+brl(x.est_price)+'\nCategoria: '+(CAT_LABELS[x.category]||x.category)};
+}
+function processScheduledRides(){
+ const due=db.prepare("SELECT * FROM scheduled_rides WHERE status='agendada' AND scheduled_at<=?").all(now());
+ for(const x of due)db.prepare("UPDATE scheduled_rides SET status='aguardando_confirmacao',notified_at=COALESCE(notified_at,?) WHERE id=?").run(now(),x.id);
+ return due.length;
+}
 const server=http.createServer(async(req,res)=>{
  const u=new URL(req.url,'http://x');const p=u.pathname;
  try{
@@ -152,10 +278,10 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/partners'){const rows=db.prepare("SELECT * FROM partners WHERE status='ativo' ORDER BY brand_name").all();return send(res,200,{partners:rows.map(x=>({id:x.id,brand_name:x.brand_name,logo:x.logo||null,city:x.city,uf:x.uf,comissao_parceiro_pct:5,comissao_uptop_pct:5}))})}
   if(req.method==='POST'&&p==='/api/partner/accept'){const b=await body(req);const code=String(b.invite_code||'').trim();if(!code)return send(res,400,{error:'Informe o código de convite do Parceiro Up Top.'});if(String(b.password||'').length<8)return send(res,400,{error:'Crie uma senha com mínimo 8 caracteres.'});const partner=db.prepare('SELECT * FROM partners WHERE invite_hash=?').get(hash(code));if(!partner||partner.status==='revogado')return send(res,404,{error:'Convite inválido ou revogado.'});if(partner.invite_expires_at&&new Date(partner.invite_expires_at)<new Date())return send(res,410,{error:'Convite vencido. Peça um novo convite à Up Top.'});const mgr=db.prepare('SELECT * FROM city_managers WHERE id=?').get(partner.manager_id);if(!mgr)return send(res,404,{error:'Gestor/Cidade do parceiro não encontrado.'});db.prepare('UPDATE city_managers SET pass_hash=?,status=?,revoked_at=NULL WHERE id=?').run(hash(b.password),'ativo',mgr.id);db.prepare("UPDATE partners SET status='ativo',invite_hash=NULL,invite_expires_at=NULL,updated_at=? WHERE id=?").run(now(),partner.id);const actor=gestaoActor({role:'city_manager',uid:mgr.id});return send(res,200,{ok:true,token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor),partner:pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(partner.id)),note:'Parceiro Up Top ativado. Você mantém sua marca/logo e entra como Gestor/Cidade.'})}
   if(req.method==='GET'&&p==='/api/food/restaurants'){const type=u.searchParams.get('type');const area=u.searchParams.get('area');const areas={restaurantes:['restaurante'],conveniencias:['conveniencia'],farmacias:['farmacia']};const types=areas[area]||(['restaurante','conveniencia','farmacia'].includes(type)?[type]:null);const rows=types?db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' AND COALESCE(business_type,'restaurante') IN ("+types.map(()=>'?').join(',')+") ORDER BY id").all(...types):db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' ORDER BY id").all();return send(res,200,{restaurants:rows.map(pubRestaurant),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER})}
-  if(req.method==='POST'&&p==='/api/food/restaurants/register'){const b=await body(req);if(!b.name||!b.phone||String(b.password||'').length<8)return send(res,400,{error:'Nome, celular e senha mínimo 8 caracteres.'});if(b.pix_key&&!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});
-    const info=db.prepare('INSERT INTO food_restaurants(matricula,name,business_type,city,uf,address,lat,lng,phone,pass_hash,pix_key,pix_bank,pix_name,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(nextMatricula('',b.phone),b.name,['restaurante','conveniencia','farmacia'].includes(b.business_type)?b.business_type:'restaurante',b.city||'',String(b.uf||'').toUpperCase().slice(0,2)||null,b.address||'',Number.isFinite(+b.lat)&&b.lat!==null&&b.lat!==''?+b.lat:null,Number.isFinite(+b.lng)&&b.lng!==null&&b.lng!==''?+b.lng:null,String(b.phone).replace(/\D/g,''),hash(b.password),b.pix_key||null,b.pix_bank||null,b.pix_name||b.name,now());
+  if(req.method==='POST'&&p==='/api/food/restaurants/register'){const b=await body(req);const phone=normPhone(b.phone),email=normEmail(b.email);if(!b.name||(!phone&&!email)||String(b.password||'').length<8)return send(res,400,{error:'Primeiro acesso: nome, celular ou e-mail e senha mínimo 8 caracteres.'});if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});if(emailTaken('food_restaurants',email))return send(res,409,{error:'E-mail já cadastrado. Entre com celular ou e-mail + senha.'});if(phone&&db.prepare('SELECT id FROM food_restaurants WHERE phone=?').get(phone))return send(res,409,{error:'Celular já cadastrado. Entre com celular ou e-mail + senha.'});if(b.pix_key&&!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});
+    const info=db.prepare('INSERT INTO food_restaurants(matricula,name,business_type,city,uf,address,lat,lng,phone,email,pass_hash,pix_key,pix_bank,pix_name,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(nextMatricula('',phone),b.name,['restaurante','conveniencia','farmacia'].includes(b.business_type)?b.business_type:'restaurante',b.city||'',String(b.uf||'').toUpperCase().slice(0,2)||null,b.address||'',Number.isFinite(+b.lat)&&b.lat!==null&&b.lat!==''?+b.lat:null,Number.isFinite(+b.lng)&&b.lng!==null&&b.lng!==''?+b.lng:null,phone||null,email||null,hash(b.password),b.pix_key||null,b.pix_bank||null,b.pix_name||b.name,now());
     const r=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(info.lastInsertRowid);return send(res,201,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r),note:({restaurante:'Restaurante',conveniencia:'Conveniência',farmacia:'Farmácia'}[r.business_type]||'Restaurante')+' aguarda aprovação da Gestão. Mesmas regras Food: plataforma 5%, pedido mínimo R$ 19,90 e entrega pela distância.'})}
-  if(req.method==='POST'&&p==='/api/food/restaurants/login'){const b=await body(req);const r=db.prepare('SELECT * FROM food_restaurants WHERE matricula=?').get(matriculaNumber(b.matricula));if(!r||hash(b.password||'')!==r.pass_hash)return send(res,401,{error:'Login ou senha inválidos.'});return send(res,200,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r)})}
+  if(req.method==='POST'&&p==='/api/food/restaurants/login'){const b=await body(req);const r=findByLoginId('food_restaurants',loginIdentifier(b)||b.matricula);if(!r||hash(b.password||'')!==r.pass_hash)return send(res,401,{error:'Celular/e-mail ou senha inválidos.'});return send(res,200,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r)})}
   if(req.method==='POST'&&p==='/api/food/estimate'){const b=await body(req);const rest=db.prepare("SELECT * FROM food_restaurants WHERE id=? AND status='aprovado'").get(+b.restaurant_id);if(!rest)return send(res,404,{error:'Restaurante não aprovado/encontrado.'});if(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)||b.lat===null||b.lng===null)return send(res,400,{error:'Ligue o GPS do cliente para calcular a distância da entrega.'});if(!Number.isFinite(+rest.lat)||!Number.isFinite(+rest.lng)||rest.lat===null||rest.lng===null)return send(res,409,{error:'Restaurante ainda não salvou endereço/GPS. Peça para o restaurante salvar a localização no Food.'});const cat=['moto','economico','executivo'].includes(b.category)?b.category:'moto';const km=haversine(+rest.lat,+rest.lng,+b.lat,+b.lng);const d=deliveryPrice(cat,km,b.items_count);return send(res,200,{...serverTime(),restaurant:{id:rest.id,name:rest.name,address:rest.address||'',lat:rest.lat,lng:rest.lng},delivery:d,food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER})}
   if(req.method==='POST'&&p==='/api/estimate'){const b=await body(req);if(![b.olat,b.olng,b.dlat,b.dlng].every(v=>Number.isFinite(+v)))return send(res,400,{error:'Escolha o destino na lista e ligue o GPS.'});const km=haversine(+b.olat,+b.olng,+b.dlat,+b.dlng);const out={...serverTime(),availability:availabilitySummary(+b.olat,+b.olng),fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER};for(const c of Object.keys(getSet('fares')))out[c]={km:money(km),price:price(c,km)};return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);const name=String(b.name||'').trim(),cpf=normCpf(b.cpf),phone=normPhone(b.phone);
@@ -170,24 +296,64 @@ const server=http.createServer(async(req,res)=>{
     const user=db.prepare('SELECT * FROM passengers WHERE cpf=? OR phone=? OR phone=?').get(raw,raw,phone);if(!user)return send(res,404,{error:'Cadastro não encontrado. Faça o primeiro cadastro com nome, CPF e celular.'});
     const recognized_device=!!(b.device_id&&db.prepare('SELECT 1 FROM devices WHERE role=? AND uid=? AND device_id=?').get('passenger',user.id,b.device_id));
     return send(res,200,{token:makeSession('passenger',user.id,b.device_id),user:pubPassenger(user),recognized_device})}
-  if(req.method==='POST'&&p==='/api/driver/register'){const b=await body(req);if(!b.name||!b.cpf||!b.phone||String(b.password||'').length<8)return send(res,400,{error:'Senha do motorista: mínimo 8 caracteres.'});if(b.pix_key&&!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida. Confira a chave da sua conta bancária.'});
+  if(req.method==='POST'&&p==='/api/driver/register'){const b=await body(req);const phone=normPhone(b.phone),email=normEmail(b.email);if(!b.name||!b.cpf||(!phone&&!email)||String(b.password||'').length<8)return send(res,400,{error:'Primeiro acesso do motorista: nome, CPF, celular ou e-mail e senha mínimo 8 caracteres.'});if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});if(emailTaken('drivers',email))return send(res,409,{error:'E-mail já cadastrado. Entre com celular ou e-mail + senha.'});if(phone&&db.prepare('SELECT id FROM drivers WHERE phone=? AND cpf<>?').get(phone,String(b.cpf).replace(/\D/g,'')))return send(res,409,{error:'Celular já cadastrado para outro motorista.'});if(b.pix_key&&!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida. Confira a chave da sua conta bancária.'});
     const year=+b.vehicle_year||0;const vOk=(new Date().getFullYear()-year<=15)&&b.insurance&&b.ac?1:0;
-    const m=nextMatricula(b.cpf,b.phone);
-    const partner=b.partner_id?db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(+b.partner_id):null;if(b.partner_id&&!partner)return send(res,400,{error:'Parceiro Up Top não encontrado/ativo.'});const info=db.prepare('INSERT INTO drivers(matricula,name,cpf,phone,pass_hash,category,city,uf,vehicle,plate,vehicle_year,insurance,ac,vehicle_approved,pix_key,pix_bank,pix_name,cnh_number,cnh_category,cnh_validity,cnh_ear,partner_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(m,b.name,String(b.cpf).replace(/\D/g,''),String(b.phone).replace(/\D/g,''),hash(b.password),b.category||'todos',b.city||'',String(b.uf||'').toUpperCase().slice(0,2)||null,b.vehicle||'',b.plate||'',year,b.insurance?1:0,b.ac?1:0,vOk,b.pix_key||null,b.pix_bank||null,b.pix_name||b.name,String(b.cnh_number||'').replace(/\D/g,'')||null,b.cnh_category||null,b.cnh_validity||null,b.cnh_ear||null,partner?partner.id:null,now());
+    const m=nextMatricula(b.cpf,phone);
+    const partner=b.partner_id?db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(+b.partner_id):null;if(b.partner_id&&!partner)return send(res,400,{error:'Parceiro Up Top não encontrado/ativo.'});const info=db.prepare('INSERT INTO drivers(matricula,name,cpf,phone,email,pass_hash,category,city,uf,vehicle,plate,vehicle_year,insurance,ac,vehicle_approved,pix_key,pix_bank,pix_name,cnh_number,cnh_category,cnh_validity,cnh_ear,partner_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(m,b.name,String(b.cpf).replace(/\D/g,''),phone||null,email||null,hash(b.password),b.category||'todos',b.city||'',String(b.uf||'').toUpperCase().slice(0,2)||null,b.vehicle||'',b.plate||'',year,b.insurance?1:0,b.ac?1:0,vOk,b.pix_key||null,b.pix_bank||null,b.pix_name||b.name,String(b.cnh_number||'').replace(/\D/g,'')||null,b.cnh_category||null,b.cnh_validity||null,b.cnh_ear||null,partner?partner.id:null,now());
     const user=db.prepare('SELECT * FROM drivers WHERE id=?').get(info.lastInsertRowid);return send(res,201,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user),note:vOk?'Veículo em dia: aprovação automática do veículo. Motorista aguarda aprovação da Gestão.':'Veículo pendente: seguro, ar-condicionado e até 15 anos.'})}
-  if(req.method==='POST'&&p==='/api/driver/login'){const b=await body(req);const user=db.prepare('SELECT * FROM drivers WHERE matricula=? AND phone=?').get(matriculaNumber(b.matricula),String(b.phone||'').replace(/\D/g,''));if(!user||hash(b.password||'')!==user.pass_hash)return send(res,401,{error:'Matrícula, telefone ou senha inválidos.'});return send(res,200,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user)})}
-  if(req.method==='POST'&&p==='/api/gestao/setup'){const b=await body(req);if(getSet('gestao'))return send(res,409,{error:'Gestão já cadastrada.'});if(String(b.password||'').length<8)return send(res,400,{error:'Senha da Gestão: mínimo 8 caracteres.'});if(b.protection_code&&String(b.protection_code).length<6)return send(res,400,{error:'Código de proteção: mínimo 6 caracteres.'});
-    setSet('gestao',{login:b.login||'gestao',pass_hash:hash(b.password),protection_hash:b.protection_code?hash(b.protection_code):null});return send(res,201,{ok:true,login:b.login||'gestao',token:makeSession('gestao',0,b.device_id)})}
+  if(req.method==='POST'&&p==='/api/driver/login'){const b=await body(req);let user=null;const lid=loginIdentifier(b);
+    if(lid&&(b.login_id||b.id||b.email))user=findByLoginId('drivers',lid);
+    else if(b.matricula&&b.phone)user=db.prepare('SELECT * FROM drivers WHERE matricula=? AND phone=?').get(matriculaNumber(b.matricula),normPhone(b.phone));
+    else user=findByLoginId('drivers',lid||b.matricula);
+    if(!user||hash(b.password||'')!==user.pass_hash)return send(res,401,{error:'Celular/e-mail ou senha inválidos.'});return send(res,200,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user)})}
+  if(req.method==='POST'&&p==='/api/gestao/setup'){const b=await body(req);if(getSet('gestao'))return send(res,409,{error:'Gestão já cadastrada.'});if(String(b.password||'').length<8)return send(res,400,{error:'Senha da Gestão: mínimo 8 caracteres.'});if(b.protection_code&&String(b.protection_code).length<6)return send(res,400,{error:'Código de proteção: mínimo 6 caracteres.'});const email=normEmail(b.email),phone=normPhone(b.phone);if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});
+    setSet('gestao',{login:String(b.login||'gestao').trim()||'gestao',phone:phone||null,email:email||null,pass_hash:hash(b.password),protection_hash:b.protection_code?hash(b.protection_code):null});return send(res,201,{ok:true,login:String(b.login||'gestao').trim()||'gestao',token:makeSession('gestao',0,b.device_id),note:'Primeiro acesso da Gestão feito. Depois entre com celular ou e-mail + senha.'})}
   if(req.method==='POST'&&p==='/api/gestao/login'){const b=await body(req);const g=getSet('gestao');if(!g)return send(res,404,{error:'Gestão ainda não cadastrada. Faça o primeiro cadastro.',needs_setup:true});
-    if(b.login===g.login&&hash(b.password||'')===g.pass_hash)return send(res,200,{token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0}))});
-    const mgr=db.prepare('SELECT * FROM city_managers WHERE login=?').get(String(b.login||'').trim());
+    const lid=loginIdentifier(b);
+    const isAdminId=lid===g.login||(g.email&&normEmail(lid)===g.email)||(g.phone&&normPhone(lid)===g.phone);
+    if(isAdminId&&hash(b.password||'')===g.pass_hash)return send(res,200,{token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0}))});
+    const mgr=findByLoginId('city_managers',lid);
     if(mgr&&hash(b.password||'')===mgr.pass_hash){
       if(mgr.status!=='ativo')return send(res,403,{error:'Acesso de Gestor/Cidade revogado pelo administrador geral.'});
       db.prepare('UPDATE city_managers SET last_login_at=? WHERE id=?').run(now(),mgr.id);
       const actor=gestaoActor({role:'city_manager',uid:mgr.id});
       return send(res,200,{token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor)});
     }
-    return send(res,401,{error:'Login ou senha inválidos.'})}
+    return send(res,401,{error:'Celular/e-mail ou senha inválidos.'})}
+
+  if(req.method==='POST'&&p==='/api/password/forgot'){const b=await body(req);
+    const profile=String(b.profile||'').trim();
+    if(profile==='passageiro'||profile==='cliente')return send(res,400,{error:'Passageiro/cliente Food não tem senha: entre só com CPF ou celular.'});
+    if(!RESET_PROFILE_LABELS[profile])return send(res,400,{error:'Informe o perfil: motorista, restaurante, gestor_cidade ou gestao.'});
+    const acc=resetAccount(profile,loginIdentifier(b)||b.matricula);
+    if(acc){
+      const cityRow=acc.city?db.prepare('SELECT * FROM cities WHERE name_key=? AND uf=?').get(normPlace(acc.city),String(acc.uf||'').toUpperCase()):null;
+      const pending=db.prepare("SELECT * FROM password_reset_requests WHERE profile=? AND account_id=? AND status<>'resolvido' ORDER BY id DESC").get(acc.profile,acc.account_id);
+      if(pending)db.prepare('UPDATE password_reset_requests SET name=?,city=?,uf=?,city_id=?,phone=?,email=?,created_at=? WHERE id=?')
+        .run(acc.name,acc.city,acc.uf,cityRow?cityRow.id:null,acc.phone,acc.email,now(),pending.id);
+      else db.prepare('INSERT INTO password_reset_requests(profile,account_id,name,city,uf,city_id,phone,email,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+        .run(acc.profile,acc.account_id,acc.name,acc.city,acc.uf,cityRow?cityRow.id:null,acc.phone,acc.email,'pendente',now());
+    }
+    return send(res,200,{ok:true,note:'Pedido registrado. Se o cadastro existir, ele cai na Gestão da sua cidade: o gestor entra em contato e manda um link para você criar uma nova senha. A Gestão não vê a sua senha.'})}
+  if(req.method==='GET'&&p==='/api/password/reset'){const token=String(u.searchParams.get('token')||'');
+    const r=token?db.prepare("SELECT * FROM password_reset_requests WHERE token_hash=? AND status<>'resolvido'").get(hash(token)):null;
+    if(!r)return send(res,404,{error:'Link inválido ou já usado. Peça um novo link à Gestão da sua cidade.'});
+    if(r.token_expires_at&&new Date(r.token_expires_at)<new Date())return send(res,410,{error:'Link expirado. Peça um novo link à Gestão da sua cidade.'});
+    return send(res,200,{ok:true,profile:r.profile,profile_label:RESET_PROFILE_LABELS[r.profile]||r.profile,name:r.name,city:r.city,uf:r.uf,expires_at:r.token_expires_at,expires_at_br:fmtBR(r.token_expires_at),note:'Crie sua nova senha. Este link é de uso único.'})}
+  if(req.method==='POST'&&p==='/api/password/reset'){const b=await body(req);const token=String(b.token||'');
+    if(String(b.new_password||b.password||'').length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
+    const r=token?db.prepare("SELECT * FROM password_reset_requests WHERE token_hash=? AND status<>'resolvido'").get(hash(token)):null;
+    if(!r)return send(res,404,{error:'Link inválido ou já usado. Peça um novo link à Gestão da sua cidade.'});
+    if(r.token_expires_at&&new Date(r.token_expires_at)<new Date())return send(res,410,{error:'Link expirado. Peça um novo link à Gestão da sua cidade.'});
+    const newHash=hash(b.new_password||b.password);
+    if(r.profile==='motorista')db.prepare('UPDATE drivers SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
+    else if(r.profile==='restaurante')db.prepare('UPDATE food_restaurants SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
+    else if(r.profile==='gestor_cidade')db.prepare('UPDATE city_managers SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
+    else if(r.profile==='gestao'){const g=getSet('gestao');if(!g)return send(res,404,{error:'Gestão não cadastrada.'});g.pass_hash=newHash;setSet('gestao',g)}
+    const roleMap={motorista:'driver',restaurante:'restaurant',gestor_cidade:'city_manager',gestao:'gestao'};
+    db.prepare('DELETE FROM sessions WHERE role=? AND uid=?').run(roleMap[r.profile],r.account_id);
+    db.prepare("UPDATE password_reset_requests SET status='resolvido',token_hash=NULL,token_expires_at=NULL,resolved_at=? WHERE id=?").run(now(),r.id);
+    return send(res,200,{ok:true,note:'Senha redefinida. Entre com seu celular ou e-mail + a nova senha.'})}
 
   // Parceiro individual da cidade, sem cadastro Up Top dos motoristas:
   // o aplicativo/base dele sincroniza localização, chamadas e gestão da viagem
@@ -252,12 +418,25 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/driver/me'){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);return send(res,200,{...serverTime(),user:pubDriver(d),busy:driverBusy(s.uid),available:driverAvailable(d)})}
   if(req.method==='GET'&&p==='/api/passenger/me'){if(s.role!=='passenger')return send(res,403,{error:'Só passageiro.'});const user=db.prepare('SELECT * FROM passengers WHERE id=?').get(s.uid);return send(res,200,{...serverTime(),user:pubPassenger(user)})}
   if(req.method==='POST'&&p==='/api/driver/availability'){const b=await body(req);if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);
-    if(b.online){if(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)||b.lat===null||b.lng===null)return send(res,400,{error:'Para ficar online, ligue o GPS do celular.'});if(d.status!=='aprovado'||!d.vehicle_approved)return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.',user:pubDriver(d),...serverTime()})}
+    if(b.online){if(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)||b.lat===null||b.lng===null)return send(res,400,{error:'Para ficar online, ligue o GPS do celular.'});if(d.status!=='aprovado'||!d.vehicle_approved)return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.',user:pubDriver(d),...serverTime()});const od=driverOverdueClosing(s.uid);if(od)return send(res,403,{error:'Inadimplente: comissão do dia '+od.day.split('-').reverse().join('/')+' vencida ('+fmtMoneyBR(od.amount_due)+'). Pague o Pix do fechamento para liberar o acesso às corridas.',closing:await pubClosing(od)})}
     const updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),busy:driverBusy(s.uid),available:driverAvailable(updated)})}
   if(req.method==='POST'&&p==='/api/location'){const b=await body(req);
-    if(s.role==='driver'){if(b.online&&(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)))return send(res,400,{error:'Para ficar online, ligue o GPS do celular.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);if(b.online&&(d.status!=='aprovado'||!d.vehicle_approved))return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.'});const updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),available:driverAvailable(updated)})}
+    if(s.role==='driver'){if(b.online&&(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)))return send(res,400,{error:'Para ficar online, ligue o GPS do celular.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);if(b.online&&(d.status!=='aprovado'||!d.vehicle_approved))return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.'});if(b.online&&driverOverdueClosing(s.uid))return send(res,403,{error:'Inadimplente: pague a comissão do fechamento vencido para voltar a receber corridas.'});const updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),available:driverAvailable(updated)})}
     if(s.role==='passenger'){const t=now();if(Number.isFinite(+b.lat)&&Number.isFinite(+b.lng))db.prepare('UPDATE passengers SET lat=?,lng=?,loc_at=?,last_seen_at=? WHERE id=?').run(+b.lat,+b.lng,t,t,s.uid);else db.prepare('UPDATE passengers SET last_seen_at=? WHERE id=?').run(t,s.uid);return send(res,200,{ok:true,...serverTime(),availability:availabilitySummary(b.lat,b.lng)})}
     return send(res,200,{ok:true,...serverTime()})}
+  if(req.method==='GET'&&p==='/api/driver/closings'){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
+    const rows=db.prepare('SELECT * FROM driver_daily_closings WHERE driver_id=? ORDER BY day DESC LIMIT 30').all(s.uid);
+    const closings=[];for(const c of rows)closings.push(await pubClosing(c));
+    return send(res,200,{...serverTime(),closings,inadimplente:closings.some(c=>c.status==='inadimplente'),
+      note:'O dia fecha à 00h. O Pix da comissão da plataforma vence às 10h do dia seguinte. Não pagou: perde o acesso às corridas até pagar. Pagou: libera na hora.'})}
+  const closingPaid=p.match(/^\/api\/driver\/closings\/(\d+)\/paid$/);
+  if(req.method==='POST'&&closingPaid){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
+    const c=db.prepare('SELECT * FROM driver_daily_closings WHERE id=? AND driver_id=?').get(+closingPaid[1],s.uid);
+    if(!c)return send(res,404,{error:'Fechamento não encontrado.'});
+    if(c.status==='pago')return send(res,200,{ok:true,closing:await pubClosing(c),note:'Comissão já estava paga. Acesso liberado.'});
+    db.prepare("UPDATE driver_daily_closings SET status='pago',paid_at=?,paid_by='motorista',updated_at=? WHERE id=?").run(now(),now(),c.id);
+    return send(res,200,{ok:true,closing:await pubClosing(db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(c.id)),
+      note:'Pagamento registrado e acesso às corridas liberado. A Gestão confere o Pix e pode reabrir se não cair.'})}
   if(req.method==='POST'&&p==='/api/driver/pix'){const b=await body(req);if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});if(!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});db.prepare('UPDATE drivers SET pix_key=?,pix_bank=?,pix_name=? WHERE id=?').run(b.pix_key,b.pix_bank||null,b.pix_name||null,s.uid);return send(res,200,{ok:true})}
   const validPhoto=v=>!v||(typeof v==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(v)&&v.length<900000);
   if(req.method==='POST'&&p==='/api/food/menu/bulk'){const b=await body(req);if(s.role!=='restaurant')return send(res,403,{error:'Só restaurante.'});const items=(b.items||[]).filter(i=>i&&String(i.name||'').trim()&&+i.price>0).slice(0,200);if(!items.length)return send(res,400,{error:'Nenhum item válido: confira nome e preço de venda.'});for(const i of items)if(!validPhoto(i.photo))return send(res,400,{error:'Foto ilustrada inválida ou grande demais.'});
@@ -292,6 +471,41 @@ const server=http.createServer(async(req,res)=>{
     const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,partner_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(s.uid,b.category,'buscando',b.origin||'Minha localização',b.dest||'Destino',+b.olat,+b.olng,+b.dlat,+b.dlng,money(km),est,JSON.stringify(drivers.map(d=>d.id)),ridePartner?ridePartner.id:null,now());
     let ride=db.prepare('SELECT * FROM rides WHERE id=?').get(info.lastInsertRowid);ride=nextDriver(ride);return send(res,201,{...serverTime(),availability:availabilitySummary(+b.olat,+b.olng,b.category),ride:pubRide(ride)})}
   if(req.method==='GET'&&p==='/api/rides/mine'){let rows;if(s.role==='passenger')rows=db.prepare('SELECT * FROM rides WHERE passenger_id=? ORDER BY id DESC LIMIT 30').all(s.uid);else if(s.role==='driver')rows=db.prepare('SELECT * FROM rides WHERE driver_id=? ORDER BY id DESC LIMIT 30').all(s.uid);else rows=db.prepare('SELECT * FROM rides ORDER BY id DESC LIMIT 50').all();return send(res,200,{rides:rows.map(pubRide)})}
+  if(req.method==='POST'&&p==='/api/scheduled-rides'){const b=await body(req);if(s.role!=='passenger')return send(res,403,{error:'Só passageiro agenda viagem.'});
+    const when=new Date(b.scheduled_at||'');
+    if(isNaN(when)||when.getTime()<=Date.now())return send(res,400,{error:'Escolha data e hora futuras para agendar a viagem.'});
+    if(![b.olat,b.olng,b.dlat,b.dlng].every(v=>Number.isFinite(+v)))return send(res,400,{error:'Escolha o destino na lista e ligue o GPS para agendar.'});
+    const cat=getSet('fares')[b.category]?b.category:'economico';
+    const km=haversine(+b.olat,+b.olng,+b.dlat,+b.dlng);
+    const info=db.prepare('INSERT INTO scheduled_rides(passenger_id,category,origin,dest,olat,olng,dlat,dlng,est_km,est_price,scheduled_at,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(s.uid,cat,b.origin||'Minha localização GPS',b.dest||'Destino',+b.olat,+b.olng,+b.dlat,+b.dlng,money(km),price(cat,km),when.toISOString(),'agendada',now());
+    const x=db.prepare('SELECT * FROM scheduled_rides WHERE id=?').get(info.lastInsertRowid);
+    return send(res,201,{...serverTime(),scheduled_ride:pubScheduledRide(x),note:'Viagem agendada e guardada no servidor. Na hora, com sua permissão, o aplicativo vibra/chama você; ao aceitar, seu GPS aciona o motorista livre mais próximo.'})}
+  if(req.method==='GET'&&p==='/api/scheduled-rides/mine'){if(s.role!=='passenger')return send(res,403,{error:'Só passageiro.'});processScheduledRides();
+    const rows=db.prepare("SELECT * FROM scheduled_rides WHERE passenger_id=? AND status IN('agendada','aguardando_confirmacao','chamada') ORDER BY scheduled_at").all(s.uid);
+    return send(res,200,{...serverTime(),scheduled_rides:rows.map(pubScheduledRide),due:rows.filter(x=>x.status==='aguardando_confirmacao').map(pubScheduledRide)})}
+  const schedMatch=p.match(/^\/api\/scheduled-rides\/(\d+)\/(accept|cancel)$/);
+  if(req.method==='POST'&&schedMatch){if(s.role!=='passenger')return send(res,403,{error:'Só passageiro.'});processScheduledRides();
+    const x=db.prepare('SELECT * FROM scheduled_rides WHERE id=? AND passenger_id=?').get(+schedMatch[1],s.uid);
+    if(!x)return send(res,404,{error:'Viagem agendada não encontrada.'});
+    const b=await body(req);
+    if(schedMatch[2]==='cancel'){
+      if(!['agendada','aguardando_confirmacao'].includes(x.status))return send(res,409,{error:'Viagem agendada já foi chamada/encerrada.'});
+      db.prepare("UPDATE scheduled_rides SET status='cancelada',cancelled_at=? WHERE id=?").run(now(),x.id);
+      return send(res,200,{ok:true,scheduled_ride:pubScheduledRide(db.prepare('SELECT * FROM scheduled_rides WHERE id=?').get(x.id))})}
+    // aceitar na hora: GPS atual do passageiro + chamada automática ao mais próximo
+    if(x.status==='chamada'&&x.ride_id)return send(res,200,{...serverTime(),scheduled_ride:pubScheduledRide(x),ride:pubRide(db.prepare('SELECT * FROM rides WHERE id=?').get(x.ride_id))});
+    if(x.status!=='aguardando_confirmacao')return send(res,409,{error:'Ainda não chegou a hora da viagem agendada ('+fmtBR(x.scheduled_at)+').',scheduled_ride:pubScheduledRide(x)});
+    const olat=Number.isFinite(+b.lat)?+b.lat:x.olat,olng=Number.isFinite(+b.lng)?+b.lng:x.olng;
+    const km=haversine(olat,olng,x.dlat,x.dlng),est=price(x.category,km);
+    const drivers=availableDrivers(olat,olng,x.category);
+    const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(s.uid,x.category,'buscando',x.origin,x.dest,olat,olng,x.dlat,x.dlng,money(km),est,JSON.stringify(drivers.map(d=>d.id)),now());
+    let ride=db.prepare('SELECT * FROM rides WHERE id=?').get(info.lastInsertRowid);ride=nextDriver(ride);
+    db.prepare("UPDATE scheduled_rides SET status='chamada',ride_id=?,accepted_at=?,olat=?,olng=? WHERE id=?").run(ride.id,now(),olat,olng,x.id);
+    return send(res,201,{...serverTime(),scheduled_ride:pubScheduledRide(db.prepare('SELECT * FROM scheduled_rides WHERE id=?').get(x.id)),
+      availability:availabilitySummary(olat,olng,x.category),ride:pubRide(ride),
+      note:'Chamada automática pelo seu GPS: motorista livre mais próximo acionado no mapeamento.'})}
   const rideGet=p.match(/^\/api\/rides\/(\d+)$/);
   if(req.method==='GET'&&rideGet){const ride=db.prepare('SELECT * FROM rides WHERE id=?').get(+rideGet[1]);if(!ride)return send(res,404,{error:'Corrida não encontrada.'});const mine=(s.role==='passenger'&&ride.passenger_id===s.uid)||(s.role==='driver'&&ride.driver_id===s.uid)||canGestaoRide(s,ride);if(!mine)return send(res,403,{error:'Corrida não é sua.'});return send(res,200,{...serverTime(),ride:pubRide(ride)})}
   const rideMatch=p.match(/^\/api\/rides\/(\d+)\/(accept|reject|start|finish|cancel|rate|messages|pix-confirm)$/);
@@ -391,6 +605,7 @@ function gestaoDashboard(scopeCity=null){
  for(const o of food)if(o.pix_status==='aguardando'&&o.payment_method==='pix'&&['aceito_restaurante','chamando_entregador','aceito_entregador','em_entrega','finalizado'].includes(o.status)){const rest=restaurants.find(x=>x.id===o.restaurant_id);const k='restaurante:'+o.restaurant_id;
   inadMap[k]=inadMap[k]||{tipo:'food',id:o.restaurant_id,nome:rest?rest.name:'Restaurante '+o.restaurant_id,matricula:rest?rest.matricula:null,quantidade:0,valor:0,mais_antigo:o.created_at};
   inadMap[k].quantidade++;inadMap[k].valor=money(inadMap[k].valor+(o.total||0));if(o.created_at<inadMap[k].mais_antigo)inadMap[k].mais_antigo=o.created_at}
+ processDailyClosings();for(const c of db.prepare("SELECT c.*,d.name,d.matricula,d.city,d.uf FROM driver_daily_closings c JOIN drivers d ON d.id=c.driver_id WHERE c.status='inadimplente'").all()){if(scopeCity&&!inCityScope(c,scopeCity))continue;const k='fechamento:'+c.driver_id;inadMap[k]=inadMap[k]||{tipo:'comissao_fechamento',id:c.driver_id,nome:c.name,matricula:c.matricula,quantidade:0,valor:0,mais_antigo:c.due_at};inadMap[k].quantidade++;inadMap[k].valor=money(inadMap[k].valor+c.amount_due);if(c.due_at<inadMap[k].mais_antigo)inadMap[k].mais_antigo=c.due_at}
  const inadimplentes=Object.values(inadMap).map(x=>({...x,mais_antigo_br:fmtBR(x.mais_antigo)})).sort((a,b)=>b.valor-a.valor);
  const topPoints=passengers.map(p=>({matricula:p.matricula,name:p.name,points:p.points||0,cashback:p.cashback||0})).sort((a,b)=>b.points-a.points).slice(0,10);
  return{scope_city:scopeCity?pubCity(scopeCity):null,split_pct:SPLIT,split_parceiro_pct:{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2},parceiros:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>!scopeCity||x.city_id===scopeCity.id).map(pubPartner),
@@ -401,7 +616,7 @@ function gestaoDashboard(scopeCity=null){
   motoristas:{total:gDrivers.length,ativos:gDrivers.filter(d=>d.status==='aprovado').length,pendentes_aprovacao:gDrivers.filter(d=>d.status!=='aprovado').length,
    online:online.length,com_pendencia_documento:gDrivers.filter(d=>d.pendencias_documento.length).length,
    pendencias:gDrivers.filter(d=>d.pendencias_documento.length),lista:gDrivers},
-  inadimplentes,inadimplencia_definicao:'Pix de corrida/pedido aguardando confirmação de recebimento no sistema. Não é dívida inventada: é o que está registrado como aguardando.',
+  inadimplentes,inadimplencia_definicao:'Comissão do fechamento diário vencida (dia fecha à 00h, Pix vence às 10h do dia seguinte; inadimplente perde acesso às corridas até pagar) e Pix de corrida/pedido aguardando confirmação. Não é dívida inventada: é o que está registrado no sistema.',
   fundo_garantia:{retido_total:money(finR.reduce((a,r)=>a+(r.guarantee||0),0)),por_motorista:gDrivers.filter(d=>d.fundo_garantia_retido>0).map(d=>({id:d.id,matricula:d.matricula,name:d.name,retido:d.fundo_garantia_retido,corridas:d.corridas_finalizadas})).sort((a,b)=>b.retido-a.retido)},
   cashback:{saldo_passageiros:money(passengers.reduce((a,p)=>a+(p.cashback||0),0)),gerado_corridas:money(finR.reduce((a,r)=>a+(r.cashback_earned||0),0)),
    usado_corridas:money(finR.reduce((a,r)=>a+(r.cashback_used||0),0)),food_saldo_desconto:money(passengers.reduce((a,p)=>a+(p.food_discount||0),0)),
@@ -436,12 +651,51 @@ const gActor=gestaoActor(s);
     const cities=db.prepare('SELECT * FROM cities ORDER BY uf,name').all().filter(c=>!scope||c.id===scope.id);
     const managers=db.prepare('SELECT * FROM city_managers ORDER BY city_id,status,name').all().filter(m=>!scope||m.city_id===scope.id);
     return send(res,200,{...serverTime(),actor:actorPayload(gActor),scope_city:scope?pubCity(scope):null,
-      cities:cities.map(pubCity),city_managers:managers.map(pubCityManager),partners:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>!scope||x.city_id===scope.id).map(pubPartner),
+      cities:cities.map(pubCity),city_managers:managers.map(pubCityManager),password_reset_requests:scopedResetRequests(gActor),partners:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>!scope||x.city_id===scope.id).map(pubPartner),
       drivers:drivers.map(pubDriver),rides:rides.slice(0,50).map(pubRide),
       restaurants:restaurants.map(pubRestaurant),food_orders:foodOrders.slice(0,50).map(pubFoodOrder),
       fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split'),cashback_pct:getSet('cashback_pct'),
-      dashboard:gestaoDashboard(scope),
+      driver_closings:await (async()=>{processDailyClosings();const rows=db.prepare('SELECT * FROM driver_daily_closings ORDER BY day DESC,id DESC LIMIT 100').all().filter(c=>driverIds.has(c.driver_id));const out=[];for(const c of rows)out.push(await pubClosing(c));return out})(),platform_pix_cadastrado:!!platformPix(),dashboard:gestaoDashboard(scope),
       totals:{rides:finRides.length,revenue:money(finRides.reduce((a,r)=>a+(r.final_price||0),0)),drivers:money(finRides.reduce((a,r)=>a+(r.driver_share||0),0)),guarantee:money(finRides.reduce((a,r)=>a+(r.guarantee||0),0)),platform:money(finRides.reduce((a,r)=>a+(r.platform_share||0),0)),legal:money(finRides.reduce((a,r)=>a+(r.legal_share||0),0)),partner:money(finRides.reduce((a,r)=>a+(r.partner_share||0),0))}})}
+  if(gActor&&req.method==='POST'&&p==='/api/gestao/platform-pix'){const b=await body(req);if(gActor.type!=='admin_geral')return send(res,403,{error:'Só administrador geral cadastra a chave Pix da plataforma.'});
+    const g=getSet('gestao');if(g.protection_hash&&hash(b.protection_code||'')!==g.protection_hash)return send(res,403,{error:'Código de proteção inválido.'});
+    if(!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});
+    setSet('platform_pix',{pix_key:String(b.pix_key).trim(),pix_name:b.pix_name||'Up Top Brasil',pix_city:b.pix_city||'BRASIL'});
+    processDailyClosings();return send(res,200,{ok:true,note:'Chave Pix da plataforma salva. Os fechamentos vencidos/aguardando já geram o Pix da comissão.'})}
+  const closingGestao=p.match(/^\/api\/gestao\/driver-closings\/(\d+)\/(paid|reopen)$/);
+  if(gActor&&req.method==='POST'&&closingGestao){const b=await body(req);processDailyClosings();
+    const c=db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(+closingGestao[1]);
+    if(!c)return send(res,404,{error:'Fechamento não encontrado.'});
+    const drv=db.prepare('SELECT * FROM drivers WHERE id=?').get(c.driver_id);
+    if(gActor.type!=='admin_geral'&&!inCityScope(drv,gActor.city))return send(res,403,{error:'Fechamento de motorista de outra cidade.'});
+    if(closingGestao[2]==='paid')db.prepare("UPDATE driver_daily_closings SET status='pago',paid_at=?,paid_by='gestao',updated_at=? WHERE id=?").run(now(),now(),c.id);
+    else db.prepare("UPDATE driver_daily_closings SET status='aguardando_pagamento',paid_at=NULL,paid_by=NULL,updated_at=? WHERE id=?").run(now(),c.id);
+    processDailyClosings();
+    return send(res,200,{ok:true,closing:await pubClosing(db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(c.id))})}
+  if(gActor&&req.method==='GET'&&p==='/api/gestao/password-resets'){
+    return send(res,200,{...serverTime(),actor:actorPayload(gActor),password_reset_requests:scopedResetRequests(gActor),
+      note:'Pedidos de "esqueci minha senha" da sua cidade. Gere o link e envie para o contato da pessoa; ela cria a nova senha e você não vê a senha.'})}
+  if(gActor&&req.method==='POST'&&p==='/api/gestao/password-resets/link'){
+    const b=await body(req);
+    const r=db.prepare("SELECT * FROM password_reset_requests WHERE id=? AND status<>'resolvido'").get(+b.request_id);
+    if(!r)return send(res,404,{error:'Pedido de redefinição não encontrado ou já resolvido.'});
+    if(!resetScopeOk(gActor,r))return send(res,403,{error:'Este pedido é de outra cidade (ou é o seu próprio acesso). Só a Gestão daquela cidade gera o link.'});
+    const token=crypto.randomBytes(24).toString('hex');
+    const expires=new Date(Date.now()+RESET_TTL_MS).toISOString();
+    db.prepare('UPDATE password_reset_requests SET token_hash=?,token_expires_at=?,link_generated_at=?,link_generated_by=? WHERE id=?')
+      .run(hash(token),expires,now(),gActor.label,r.id);
+    const origin=String(b.origin||'').replace(/\/+$/,'');
+    const resetPath='/redefinir-senha?token='+token;
+    const resetUrl=origin?origin+resetPath:resetPath;
+    const msg='Olá, '+r.name+'! Aqui é a Gestão Up Top'+(r.city?' de '+r.city+(r.uf?'/'+r.uf:''):'')+'. Para criar uma nova senha, abra este link (vale 2 horas e só pode ser usado uma vez): '+resetUrl;
+    const phoneDigits=String(r.phone||'').replace(/\D/g,'');
+    const waPhone=phoneDigits?(phoneDigits.startsWith('55')?phoneDigits:'55'+phoneDigits):null;
+    return send(res,200,{ok:true,request:pubResetRequest(db.prepare('SELECT * FROM password_reset_requests WHERE id=?').get(r.id)),
+      reset_url:resetUrl,reset_path:resetPath,expires_at:expires,expires_at_br:fmtBR(expires),
+      contato:{phone:r.phone||null,email:r.email||null,
+        whatsapp_url:waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg):null,
+        email_url:r.email?'mailto:'+r.email+'?subject='+encodeURIComponent('Up Top Brasil — criar nova senha')+'&body='+encodeURIComponent(msg):null},
+      note:'Envie o link para o contato da pessoa (WhatsApp ou e-mail). Ela cria a nova senha; você não vê a senha. Link de uso único, expira em 2 horas. Gerar outro link invalida o anterior.'})}
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/cities'){
     const b=await body(req);
     if(!requireAdminProtection(b))return send(res,403,{error:'Código de proteção inválido.'});
@@ -472,12 +726,14 @@ const gActor=gestaoActor(s);
     if(String(b.password||'').length<8)return send(res,400,{error:'Senha inicial do Gestor/Cidade: mínimo 8 caracteres.'});
     const g=getSet('gestao');if(g&&login===g.login)return send(res,409,{error:'Este login é do administrador geral. Escolha outro.'});
     if(db.prepare('SELECT id FROM city_managers WHERE login=?').get(login))return send(res,409,{error:'Login já usado por outro Gestor/Cidade.'});
+    const mgrEmail=normEmail(b.email);if(mgrEmail&&!validEmail(mgrEmail))return send(res,400,{error:'E-mail inválido.'});
+    if(emailTaken('city_managers',mgrEmail))return send(res,409,{error:'E-mail já usado por outro Gestor/Cidade.'});
     const max=cityMaxManagers(city);
     if(max!==null&&activeCityManagers(city.id)>=max)
       return send(res,409,{error:city.name+'/'+city.uf+' tem até 100 mil habitantes e já tem 1 diretor ativo. Revogue o atual antes de cadastrar outro.'});
     const role=max===1?'diretor':'gestor';
-    const info=db.prepare('INSERT INTO city_managers(city_id,name,login,phone,pass_hash,role,status,created_at) VALUES(?,?,?,?,?,?,?,?)')
-      .run(city.id,name,login,String(b.phone||'').replace(/\D/g,'')||null,hash(b.password),role,'ativo',now());
+    const info=db.prepare('INSERT INTO city_managers(city_id,name,login,phone,email,pass_hash,role,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+      .run(city.id,name,login,normPhone(b.phone)||null,mgrEmail||null,hash(b.password),role,'ativo',now());
     const manager=db.prepare('SELECT * FROM city_managers WHERE id=?').get(info.lastInsertRowid);
     return send(res,201,{ok:true,manager:pubCityManager(manager),note:(role==='diretor'?'Diretor':'Gestor/Cidade')+' cadastrado para '+city.name+'/'+city.uf+'. Acesso limitado a esta cidade.'});
   }
@@ -533,8 +789,8 @@ const gActor=gestaoActor(s);
     const apiKey='uptop_partner_'+crypto.randomBytes(24).toString('hex');
     const hasPass=String(b.password||'').length>=8;
     const role=max===1?'diretor':'gestor';
-    const minfo=db.prepare('INSERT INTO city_managers(city_id,name,login,phone,pass_hash,role,status,created_at) VALUES(?,?,?,?,?,?,?,?)')
-      .run(city.id,owner,login,String(b.phone||'').replace(/\D/g,'')||null,hash(hasPass?b.password:tok()),role,'ativo',now());
+    const minfo=db.prepare('INSERT INTO city_managers(city_id,name,login,phone,email,pass_hash,role,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)')
+      .run(city.id,owner,login,normPhone(b.phone)||null,normEmail(b.email)||null,hash(hasPass?b.password:tok()),role,'ativo',now());
     const pinfo=db.prepare('INSERT INTO partners(brand_name,owner_name,logo,city_id,city,uf,phone,email,manager_id,invite_hash,invite_expires_at,api_key_hash,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .run(brand,owner,logo,city.id,city.name,city.uf,String(b.phone||'').replace(/\D/g,'')||null,String(b.email||'').trim()||null,minfo.lastInsertRowid,hasPass?null:hash(inviteCode),hasPass?null:new Date(Date.now()+30*864e5).toISOString(),hash(apiKey),'ativo',now(),now());
     db.prepare('UPDATE city_managers SET partner_id=? WHERE id=?').run(pinfo.lastInsertRowid,minfo.lastInsertRowid);
