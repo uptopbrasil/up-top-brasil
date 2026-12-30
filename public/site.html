@@ -3,12 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Up Top Brasil — mobilidade para todo o Brasil</title>
-<meta name="description" content="Up Top Brasil: peça sua corrida ou trabalhe como motorista. Mobilidade urbana para todo o Brasil, direto no navegador, sem instalar nada.">
-<meta property="og:title" content="Up Top Brasil">
-<meta property="og:description" content="Passageiro e motorista no mesmo aplicativo. Abra e use direto no navegador.">
+<title>Up Top Brasil — Mobilidade Urbana no Brasil | Peça sua Corrida</title>
+<meta name="description" content="Up Top Brasil: mobilidade urbana e tecnologia para todo o Brasil. Quer uma viagem particular? Chame a Up Top. Faça já a cotação da sua corrida ou viagem em família, confira motoristas por cidade/estado, entrega e renda extra como motorista. Central para todo o Brasil: (49) 99996-9277.">
+<meta name="keywords" content="mobilidade urbana Brasil, tecnologia de mobilidade, pedir corrida, aplicativo de corrida, viagem particular, cotação de corrida, viagem em família, entrega, renda extra, motorista parceiro, transporte urbano, Up Top Brasil">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Up Top Brasil">
+<meta name="theme-color" content="#000000">
+<meta name="geo.region" content="BR">
+<meta name="geo.placename" content="Brasil">
+<link rel="canonical" href="https://up-top-brasil.onrender.com/site">
+<link rel="alternate" hreflang="pt-BR" href="https://up-top-brasil.onrender.com/site">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Up Top Brasil">
+<meta property="og:title" content="Up Top Brasil — Mobilidade Urbana para Todo o Brasil">
+<meta property="og:description" content="Quer uma viagem particular? Chame a Up Top. Faça já a cotação, confira motoristas por cidade/estado ou ganhe renda extra como motorista.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="/logo.png">
+<meta property="og:url" content="https://up-top-brasil.onrender.com/site">
+<meta property="og:image" content="https://up-top-brasil.onrender.com/logo.png">
+<meta property="og:image:alt" content="Logo oficial Up Top Brasil">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Up Top Brasil — Mobilidade Urbana no Brasil">
+<meta name="twitter:description" content="Peça sua corrida, confira motoristas por cidade/estado ou trabalhe como motorista, direto no navegador.">
+<meta name="twitter:image" content="https://up-top-brasil.onrender.com/logo.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Up Top Brasil","url":"https://up-top-brasil.onrender.com/site","logo":"https://up-top-brasil.onrender.com/logo.png","description":"Mobilidade urbana e tecnologia para todo o Brasil: viagem particular, cotação de corrida, entrega e renda extra como motorista.","areaServed":{"@type":"Country","name":"Brasil"},"contactPoint":{"@type":"ContactPoint","telephone":"+55-49-99996-9277","email":"contatouptopbrasil@gmail.com","contactType":"customer support","areaServed":"BR","availableLanguage":["pt-BR"]}}async function searchCityAvailability(){
+  const input=document.getElementById('citySearchInput'),out=document.getElementById('citySearchResult');
+  const q=(input&&input.value||'').trim();
+  if(!q){out.textContent='Digite uma cidade/UF ou um estado, por exemplo: São Miguel do Oeste/SC.';return}
+  out.textContent='Buscando motoristas em '+q+'…';
+  try{
+    const r=await fetch('/api/public/availability?q='+encodeURIComponent(q));
+    const a=await r.json(); if(!r.ok)throw new Error(a.error||'Não consegui buscar agora.');
+    const place=a.city?(a.city+(a.uf?'/'+a.uf:'')):(a.state||a.uf||q);
+    out.textContent=(a.available_count?'🟢 ':'🔴 ')+a.available_count+' motorista(s) disponível(is) em '+place+(a.city_code?' (código IBGE '+a.city_code+')':'')+'. '+(a.note||'');
+  }catch(e){out.textContent=e.message}
+}
+</script>
 <link rel="icon" href="/logo.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -21,6 +50,8 @@ header{position:sticky;top:0;background:rgba(0,0,0,.92);border-bottom:1px solid 
 .top img{width:64px;height:64px;border-radius:14px;display:block;flex:0 0 auto}
 .brand{font-size:24px;font-weight:800;letter-spacing:.2px}
 .brand small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.urbanTag{display:block;font-size:10px;font-weight:800;letter-spacing:5px;color:#7db8ff;margin-top:1px}
+.heroBrand{font-size:30px;font-weight:900;margin-top:16px}.heroBrand .urbanTag{font-size:11px;letter-spacing:6px}
 .top nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-weight:600}
 .top nav a{text-decoration:none;color:var(--muted)}
 .top nav a:hover{color:#fff}
@@ -82,7 +113,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <header>
   <div class="wrap top">
     <img class="officialLogo officialLogoTop" src="/logo.png" alt="Logo oficial Up Top Brasil">
-    <div class="brand">Up Top Brasil<small>Mobilidade para todo o Brasil</small></div>
+    <div class="brand">Up Top Brasil<span class="urbanTag">URBAN</span><small>Mobilidade para todo o Brasil</small></div>
     <nav>
       <a href="#passageiro">Passageiro</a>
       <a href="#motorista">Motorista</a>
@@ -95,8 +126,9 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <main class="wrap">
   <div class="hero">
     <img class="officialLogo officialLogoHero" src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <div class="heroBrand">Up Top Brasil<span class="urbanTag">URBAN</span></div>
     <h1>Sua corrida, do seu jeito,<br>em qualquer cidade do Brasil</h1>
-    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pede a corrida, o motorista livre mais próximo é acionado e você acompanha tudo no mapa, em tempo real.</p>
+    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, a corrida procura motoristas em até <b>15 km</b> de você — pode ser da cidade vizinha dentro desse raio, nunca além de 15 km nem de região distante.</p>
     <div class="actions">
       <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
       <a class="btn btn-ghost" href="#motorista">Quero ser motorista</a>
@@ -121,7 +153,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <p class="sub">Para viajar com a família, pedir sua corrida pelo celular e ser atendido pelo motorista mais próximo.</p>
     <div class="gallery">
       <figure class="photoCard"><img src="/familia-viajando.webp" alt="Família brasileira saindo para viajar" loading="lazy"><figcaption><b>Viagem em família</b>Saia de casa com praticidade e acompanhe a corrida no mapa.</figcaption></figure>
-      <figure class="photoCard"><img src="/mulher-celular.webp" alt="Mulher segurando o celular e pedindo corrida pelo aplicativo" loading="lazy"><figcaption><b>Peça pelo celular</b>Informe o destino e chame o motorista livre mais próximo.</figcaption></figure>
+      <figure class="photoCard"><img src="/mulher-celular.webp" alt="Mulher segurando o celular e pedindo corrida pelo aplicativo" loading="lazy"><figcaption><b>Peça pelo celular</b>Informe o destino e confira os motoristas disponíveis na sua cidade.</figcaption></figure>
       <figure class="photoCard"><img src="/carro-chegando.webp" alt="Carro chegando perto da passageira que aguarda a corrida" loading="lazy"><img class="sealUpTop" src="/logo.png" alt="Selinho oficial Up Top Brasil no carro" loading="lazy"><figcaption><b>Seu carro chegando</b>Identifique o carro pelo selinho Up Top Brasil e acompanhe a chegada no mapa.</figcaption></figure>
       <figure class="photoCard"><img src="/motorista-cliente.webp" alt="Motorista Up Top atendendo o cliente" loading="lazy"><figcaption><b>Motorista atendendo você</b>Atendimento próximo, do embarque até o destino.</figcaption></figure>
     </div>
@@ -138,7 +170,8 @@ footer .accessLink{font-size:18px;margin:12px auto}
           <li>Mapa de todo o Brasil, com a sua localização</li>
           <li>Up Moto, Up Economic e Up Executive na cidade</li>
           <li>Up Viagem para outra cidade</li>
-          <li>Chamada ao motorista livre mais próximo de você</li>
+          <li>Busque e confira motoristas disponíveis por cidade/estado antes de pedir</li>
+          <li>Chamada em até 15 km — cidade vizinha dentro do raio pode atender; além de 15 km, nunca</li>
           <li>Acompanhe o motorista no mapa e converse pelo chat</li>
           <li>Agende sua viagem com antecedência</li>
         </ul>
@@ -181,10 +214,37 @@ footer .accessLink{font-size:18px;margin:12px auto}
     </div>
   </section>
 
+  <section id="mobilidade">
+    <h2>Quer uma viagem particular? Chame a Up Top.</h2>
+    <p class="sub"><b>Faça já a cotação</b> da sua corrida ou da sua viagem em família, direto no aplicativo: informe o destino, veja as opções e confira os motoristas disponíveis por cidade/estado. Mobilidade urbana com tecnologia, para o dia a dia, para viajar com a família e para quem busca renda extra dirigindo.</p>
+    <div class="grid">
+      <div class="card passenger"><h3>👨‍👩‍👧‍👦 Viagem particular e família</h3><p>Corrida na cidade ou viagem particular para outro destino, com cotação antes de confirmar — para você, para a família e para quem precisa chegar com tranquilidade.</p></div>
+      <div class="card driver"><h3>💰 Renda extra como motorista</h3><p>Tecnologia a favor de quem dirige: cadastre-se como motorista, fique online na sua região e transforme seu carro ou moto em renda extra com mobilidade urbana.</p></div>
+      <div class="card"><h3>📦 Tecnologia e entrega</h3><p>A mesma plataforma de mobilidade urbana prepara também a frente de entrega para comércios e clientes da região. Consulte a disponibilidade na sua cidade pelo aplicativo.</p></div>
+    </div>
+  </section>
+  <section id="cidade">
+    <h2>Peça em qualquer lugar do Brasil e confira a sua cidade</h2>
+    <p class="sub">A Up Top Brasil é liberada para todo o país. Cada cidade tem o seu código de identificação (código do município/IBGE, quando disponível). Busque por cidade/estado para ver quantos motoristas estão disponíveis.</p>
+    <div class="accessBox" aria-label="Buscar motoristas por cidade ou estado">
+      <h3>🔎 Buscar motoristas por cidade/estado</h3>
+      <p>Digite a cidade com a UF ou só o estado. Exemplo: São Miguel do Oeste/SC ou Santa Catarina.</p>
+      <div class="accessRow">
+        <input class="accessInput" id="citySearchInput" type="search" placeholder="Cidade/UF ou estado" aria-label="Buscar motoristas por cidade ou estado" onkeydown="if(event.key==='Enter')searchCityAvailability()">
+        <button class="btn btn-app copyBtn" type="button" onclick="searchCityAvailability()">Buscar</button>
+      </div>
+      <p id="citySearchResult" aria-live="polite">A disponibilidade é por cidade/estado. Para pedir, a chamada procura em até 15 km de você.</p>
+    </div>
+    <div class="grid">
+      <div class="card passenger"><h3>📍 Disponibilidade por cidade/estado</h3><p>Confira antes de pedir quantos motoristas estão livres na cidade ou no estado que você buscou.</p></div>
+      <div class="card driver"><h3>🏙️ Raio máximo de 15 km</h3><p>Quem pede no Norte não chama motorista do Sul. A chamada vai somente para motoristas em até 15 km do passageiro — se a cidade vizinha estiver a 7 km, ela pode atender; além de 15 km, nunca. Se não houver ninguém livre nesse raio, a chamada fica aguardando até alguém ficar disponível.</p></div>
+    </div>
+  </section>
+
   <section id="central">
     <div class="central">
       <h2>Central de Atendimento Up Top</h2>
-      <p>Dúvidas ou problema no sistema? Fale com a nossa central.</p>
+      <p>Dúvidas ou problema no sistema? Fale com a nossa central — atendimento para todo o Brasil.</p>
       <a class="phone" href="tel:+5549999969277">(49) 99996-9277</a>
       <p>E-mail: <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
       <p>Para pedir corrida, use o aplicativo: o motorista livre mais próximo é acionado para você.</p>
@@ -201,7 +261,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <footer>
   <div class="wrap">
     <img class="officialLogo officialLogoFooter" src="/logo.png" alt="Logo oficial Up Top Brasil">
-    <p><b>Up Top Brasil</b> — mobilidade urbana para todo o Brasil.</p>
+    <p><b>Up Top Brasil</b><span class="urbanTag">URBAN</span>mobilidade urbana para todo o Brasil.</p>
     <p>Link público de acesso:</p>
     <a class="accessLink" href="https://up-top-brasil.onrender.com/">https://up-top-brasil.onrender.com/</a>
     <div class="accessRow">
