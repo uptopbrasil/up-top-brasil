@@ -19,7 +19,7 @@ Local: `npm start` → http://localhost:3000/passageiro · /motorista · /gestao
 - Divisão: motorista 83% · fundo de garantia do motorista 5% · empresa/plataforma 10% · jurídico da cidade 2% = 100%.
 - GPS obrigatório com faixa preta “GPS · Ativado” verde ou “GPS · Desativado — toque para ligar” vermelho; destino primeiro abaixo do mapa, depois GPS, Food “Peça sua comida aqui” e “Sou motorista” abaixo do Food. Chamada ao motorista livre mais próximo, rejeitar passa ao próximo, chat após aceite, links Waze (motorista) e Google Maps (passageiro), avaliação 1–5.
 - Passageiro/cliente Food: sem senha e sem e-mail; primeiro cadastro com nome completo + CPF + celular, retorno só com CPF ou celular, matrícula única e aparelho reconhecido continua logado (token salvo no aparelho); motorista/entregador login criterioso matrícula + telefone + senha; restaurante matrícula + senha; Gestão oculta com senha mínimo 8 e código de proteção mínimo 6. Nenhuma senha real neste pacote — o primeiro cadastro da Gestão é feito pelo proprietário na tela `/gestao`.
-- Veículo: seguro + ar-condicionado + até 15 anos = aprovação automática do veículo; motorista aguarda aprovação da Gestão.
+- Veículo/motorista: carro **até 20 anos**, em **boas condições**, seguro e ar-condicionado (**etiqueta de revisão opcional**). Com CNH e documento do carro lidos automaticamente (OCR/IA no aparelho), **vídeo 360° obrigatório do carro intacto** (fotos guiadas frente/lados/traseira/placa são complemento) com **placa lida nas imagens conferindo com o documento** e **cor conferindo com o documento**, a **confirmação do motorista e do veículo é automática**; sem leitura, placa/cor divergente ou outra pendência, fica pendente para a Gestão.
 
 ## Banco
 SQLite (`uptop.db`, via `node:sqlite`) como motor local + **Postgres externo gratuito via `DATABASE_URL`** para persistência real (ver seção abaixo). Espelho Postgres em `schema-postgres.sql`.
@@ -35,7 +35,7 @@ SQLite (`uptop.db`, via `node:sqlite`) como motor local + **Postgres externo gra
 `npm test` — ponta a ponta local: tela inicial Passageiro/Motorista/Food, Sou motorista, GPS nome/status, rotas, Gestão oculta/primeiro cadastro/login, tarifas corridas 2 km e Food fixo, matrícula única, motorista matrícula+telefone+senha, restaurante matrícula+senha, catálogo editável, passageiro/cliente Food sem senha, cadastro nome+CPF+celular e retorno CPF ou celular, motorista mais próximo, rejeitar→próximo, chat, QR Pix + divisão/cashback/pontos, Food Pix/dinheiro/extrato, 15% a partir de R$ 49,90 aplicado na próxima compra, entregador rejeitar→próximo, código de proteção. Todos passando em 28/12/2026.
 
 ## Atualização 30/12/2026 — documentos, mapa real e Food
-- Motorista: leitor de foto/PDF da CNH e do documento do carro com OCR gratuito no navegador (Tesseract.js + pdf.js via CDN, leitura no aparelho, sem enviar documento a terceiros). Preenche nome, CPF, nº/categoria/validade/EAR da CNH, placa, ano e modelo quando reconhecidos; motorista confere/corrige. Sem INSS/antecedentes.
+- Motorista: leitor de foto/PDF da CNH e do documento do carro com OCR gratuito no navegador (Tesseract.js + pdf.js via CDN, leitura no aparelho, sem enviar documento a terceiros). Preenche nome, CPF, nº/categoria/validade/EAR da CNH, placa, ano e modelo quando reconhecidos; motorista confere/corrige. Cadastro tem confirmação de **carro em boas condições** e campo opcional de **etiqueta de revisão em dia**; carro até **20 anos** + seguro + ar-condicionado + documentos lidos/válidos + **vídeo 360° obrigatório com placa e cor conferindo com o documento** (etiqueta de revisão opcional) = **confirmação automática** de motorista e veículo; divergência de placa/cor vira pendência na Gestão. Sem INSS/antecedentes.
 - Mapa real OpenStreetMap (tiles gratuitos, todo o Brasil) centrado no GPS, zoom +/-, ponto azul do usuário e pinos clicáveis de pontos comerciais ao redor (Overpass: restaurantes, mercados, farmácias, postos, bancos, lojas etc.), com filtros e lista; tocar usa como destino. Busca de destino Nominatim vale para todo o Brasil. Limite: dados completos Google Maps/Waze exigem chave/termos e podem cobrar; OSM traz cadastros abertos.
 - Food: destaque visual próprio, busca de restaurante/comida, regras mantidas (taxa fixa, 15% a partir de R$ 49,90 na próxima compra).
 - Central de Atendimento discreta: só a faixa “Central de Atendimento” (sem número exibido na tela); tocar abre Ligar/WhatsApp, para dúvidas/problema no sistema. A chamada da corrida é pelo aplicativo, que aciona o motorista livre mais próximo do passageiro (motorista ocupado em corrida/entrega não entra na fila; rejeitar passa ao próximo livre).
@@ -208,14 +208,14 @@ Opções gratuitas conferidas em 30/12/2026:
 
 ## Foco passageiro e motorista (30/12/2026)
 
-- Por enquanto o foco é **passageiro e motorista**. Ao clicar em **Up Food, Up Shopping, Up Delivery ou Negócios** (tela inicial, tirinha Up Food abaixo do destino do passageiro, perfil/menu de serviços ou rotas `/food`, `/shopping`, `/ecommerce`, `/delivery`, `/negocios`), o aplicativo mostra **“indisponível por enquanto”** e permanece na tela atual.
+- Por enquanto o foco é **passageiro e motorista**. Ao clicar em **Up Food, Up Shopping, Up Delivery ou Negócios** (tela inicial, tirinha Up Food abaixo do destino do passageiro, perfil/menu de serviços ou rotas `/food`, `/shopping`, `/ecommerce`, `/delivery`, `/negocios`), o aplicativo mostra exatamente **“Indisponível por enquanto para essa região.”** e permanece na tela atual. Passageiro e motorista funcionam normalmente.
 - **Nada foi apagado**: código, cadastros, catálogos, pedidos e dados desses serviços continuam salvos no servidor/banco. A trava é só na entrada (`UNAVAILABLE_SERVICES` em `public/index.html`); para reativar os serviços depois, basta esvaziar essa lista.
 
 ## Mapa e chamadas — todo o Brasil (30/12/2026)
 
 - **Mapa liberado para todo o Brasil, todas as regiões**, sem trava de cidade, estado ou região: sem GPS, o mapa abre no Brasil inteiro; com GPS, centra na pessoa. Busca de destino vale para endereços de todo o Brasil (viés apenas pela proximidade do GPS, sem bloquear outras cidades/estados).
 - **Chamadas passageiro/motorista liberadas para todo o Brasil**: a fila considera motoristas online/aprovados/livres de qualquer cidade, estado ou região, ordenados do mais próximo ao mais distante, sem raio máximo — **a chamada vai sempre primeiro ao motorista livre mais próximo do cliente**; se ele rejeitar/silenciar, segue ao próximo mais próximo. A disponibilidade exibida ao passageiro é nacional (`coverage: "brasil"`), com a distância do motorista mais próximo.
-- **Up Food, Up Shopping, Up Delivery e Negócios continuam indisponíveis por enquanto**, com código e dados salvos.
+- **Up Food, Up Shopping, Up Delivery e Negócios** mostram **“Indisponível por enquanto para essa região.”**, com código e dados salvos.
 
 ## Chamada — 15s por motorista, ciclo de 90s, sem limite de km (30/12/2026)
 
