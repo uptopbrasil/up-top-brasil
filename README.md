@@ -214,15 +214,15 @@ Opções gratuitas conferidas em 30/12/2026:
 ## Mapa e chamadas — todo o Brasil (30/12/2026)
 
 - **Mapa liberado para todo o Brasil, todas as regiões**, sem trava de cidade, estado ou região: sem GPS, o mapa abre no Brasil inteiro; com GPS, centra na pessoa. Busca de destino vale para endereços de todo o Brasil (viés apenas pela proximidade do GPS, sem bloquear outras cidades/estados).
-- **Chamadas passageiro/motorista liberadas para todo o Brasil**: a fila considera motoristas online/aprovados/livres de qualquer cidade, estado ou região, ordenados do mais próximo ao mais distante, sem raio máximo — **a chamada vai sempre primeiro ao motorista livre mais próximo do cliente**; se ele rejeitar/silenciar, segue ao próximo mais próximo. A disponibilidade exibida ao passageiro é nacional (`coverage: "brasil"`), com a distância do motorista mais próximo.
+- **Pode pedir em qualquer lugar do Brasil; disponibilidade/busca por cidade/estado e chamada em até 15 km**: cada cidade é identificada pelo **código do município/IBGE quando possível** (sem código, nome do município + UF). Site e aplicativo têm busca por cidade/UF ou estado (`/api/public/availability`, `/api/public/cities`) para conferir motoristas disponíveis. A fila considera somente motoristas online/aprovados/livres **em até 15 km do passageiro**, do mais próximo ao mais distante — cidade vizinha dentro do raio (ex.: 7 km) pode atender; além de 15 km/região distante nunca entra, mesmo sendo o único online. Disponibilidade por GPS retorna `coverage: "raio_15km"`, `max_km: 15`, `city`/`uf`/`city_code`; busca sem GPS retorna `coverage: "cidade"` ou `"estado"`.
 - **Up Food, Up Shopping, Up Delivery e Negócios** mostram **“Indisponível por enquanto para essa região.”**, com código e dados salvos.
 
-## Chamada — 15s por motorista, ciclo de 90s, sem limite de km (30/12/2026)
+## Chamada — 15s por motorista, ciclo de 90s, raio máximo de 15 km (30/12/2026)
 
-- **Sem limite de km para a chamada**: vale o **motorista livre mais próximo do cliente**, em qualquer cidade, estado ou região do Brasil.
+- **Raio máximo de 15 km**: vale o motorista livre mais próximo em até 15 km, inclusive de cidade vizinha dentro do raio. Motorista além de 15 km/região distante nunca entra na fila.
 - Cada motorista tem **15 segundos** para aceitar; não aceitou no tempo, passa ao próximo mais próximo. O ciclo dura **até 90 segundos**; se ninguém aceitar (ou a fila acabar antes), **a fila recomeça** recalculada do mais próximo, até alguém aceitar ou o passageiro cancelar.
 - **Silenciar não é recusar**: passa ao próximo e volta para quem silenciou dentro do ciclo. **Rejeitar** tira o motorista daquela chamada e passa ao próximo.
-- Sem motorista livre, a chamada aguarda e recomeça sozinha quando alguém ficar online/livre. Servidor confere prazos a cada 1s; tela do motorista mostra segundos restantes.
+- Sem motorista livre **em até 15 km**, a chamada fica **aguardando nesse raio** (`sem_motorista`) e recomeça sozinha quando um motorista ficar online/livre dentro de 15 km — nunca é desviada para além do raio. Servidor confere prazos a cada 1s; tela do motorista mostra segundos restantes. Cidade de origem da corrida/agendamento e cidade atual do motorista (pelo GPS) ficam gravadas (`origin_city/origin_uf/origin_city_code`, `current_city/current_uf/current_city_code`).
 
 ## Otimização e sincronização em tempo real (30/12/2026)
 
@@ -233,7 +233,7 @@ Opções gratuitas conferidas em 30/12/2026:
 ## Site institucional — /site (30/12/2026)
 
 - Rota **`/site`** (e `/site/`) serve `public/site.html`: página institucional profissional da **Up Top Brasil**, com a **logo oficial** (`/logo.png`) bem visível no **topo, na abertura e no rodapé**, fundo preto, passageiro em branco e motorista em azul.
-- Galeria com 3 imagens geradas e renomeadas: `public/familia-viajando.webp` (família saindo para viajar), `public/pessoa-celular-ponto.webp` (pessoa pedindo corrida pelo celular no ponto) e `public/motorista-cliente.webp` (motorista atendendo o cliente), servidas pelo servidor como `image/webp`.
-- Foco em **passageiro e motorista** (como funciona, categorias sem valores, mapa de todo o Brasil, motorista livre mais próximo); **Up Food, Up Shopping, Up Delivery e Negócios aparecem como indisponíveis por enquanto**.
+- Galeria com 4 imagens geradas e renomeadas: `public/familia-viajando.webp` (família saindo para viajar), `public/mulher-celular.webp` (mulher segurando o celular, tela não invertida, pedindo corrida), `public/carro-chegando.webp` (carro chegando perto da passageira, com o **selinho oficial** `/logo.png` sobreposto no site, sem redesenho) e `public/motorista-cliente.webp` (motorista atendendo o cliente), servidas pelo servidor como `image/webp`.
+- Foco em **passageiro e motorista** (como funciona, categorias sem valores, mapa de todo o Brasil, pedir em qualquer lugar do Brasil, busca/disponibilidade por cidade/estado, raio máximo de 15 km/código IBGE quando possível, SEO de mobilidade urbana/tecnologia/entrega/renda extra/viagens particulares/família — “Quer uma viagem particular? Chame a Up Top. Faça já a cotação…” — meta description/OpenGraph/canonical/JSON-LD, `/robots.txt`, `/sitemap.xml` e contato para todo o Brasil); **Up Food, Up Shopping, Up Delivery e Negócios aparecem como indisponíveis por enquanto**.
 - **Link público de acesso visível e copiável** na página e no rodapé: **https://up-top-brasil.onrender.com/**, com campo somente leitura para selecionar, botões **Copiar link**, **Compartilhar** e **Abrir o aplicativo**, além de atalhos `/passageiro` e `/motorista`; a raiz continua sendo o aplicativo, sem quebra.
 - **Central de Atendimento (49) 99996-9277** com ligação, WhatsApp e e-mail visível **contatouptopbrasil@gmail.com** (`mailto:`). Sem nome do proprietário, sem menção a IA e sem valores/porcentagens na página.
