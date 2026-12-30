@@ -22,7 +22,7 @@ Local: `npm start` → http://localhost:3000/passageiro · /motorista · /gestao
 - Veículo: seguro + ar-condicionado + até 15 anos = aprovação automática do veículo; motorista aguarda aprovação da Gestão.
 
 ## Banco
-SQLite (`uptop.db`, via `node:sqlite`, sem dependências) para o teste gratuito. Espelho Postgres em `schema-postgres.sql` para produção (Supabase/Neon).
+SQLite (`uptop.db`, via `node:sqlite`) como motor local + **Postgres externo gratuito via `DATABASE_URL`** para persistência real (ver seção abaixo). Espelho Postgres em `schema-postgres.sql`.
 
 ## Publicar grátis (precisa da conta do proprietário)
 1. Criar conta gratuita no **Render** (render.com) com o e-mail do proprietário — ele digita e-mail/senha ou entra com Google/GitHub na tela oficial; nunca passar senha na conversa.
@@ -104,3 +104,62 @@ SQLite (`uptop.db`, via `node:sqlite`, sem dependências) para o teste gratuito.
 - **Mapa em tela mais cheia + localizador com triângulo + ícones sobre o mapa**: mapa do passageiro em largura total da tela e altura de tela cheia (`calc(100dvh - 92px)`, mínimo 560px), mantendo o mapa gratuito OpenStreetMap/Mapa-Satélite-3D e o destino destacado logo abaixo. **Logo oficial pequeno + inicial/nome de quem está logado sempre à esquerda, por cima do mapa** — passageiro e também **motorista/entregador**, que ganhou mapa próprio (68dvh, largura total) com a mesma pílula logo+perfil à esquerda, Mapa/Satélite/3D (no motorista o 3D cai para vista de satélite), zoom/GPS. Localizador igual à referência: **círculo azul/branco com triângulo/seta de direção no meio**, girando conforme o `heading` do GPS (parado ou em movimento; em movimento o anel fica laranja/vermelho piscando), destino continua pino fixo e veículo em movimento na Gestão continua bolinha laranja/vermelha piscando. Ícones redondos próprios Up Top sobre o mapa: **menu** (passageiro vai ao destino; motorista abre o menu), **escudo de segurança/ajuda** e **cone de ocorrência** (abrem a Central de Atendimento recolhida; cone também abre o chat com “Ocorrência no mapa: ”), **camadas** (alterna Mapa → Satélite → 3D). Tela inicial: logo oficial de 56px + “Up Top Brasil” e pergunta “Você quer logar em qual serviço?” menor (19px).
 - **Entrega Food para outra cidade = Viagem**: se a cidade da entrega é diferente da cidade cadastrada do estabelecimento, a entrega entra na categoria **Viagem** com a mesma métrica da corrida Viagem (**R$ 60,00 até 15 km, depois R$ 4,00/km**, lida da tarifa Viagem da Gestão), chamando motorista categoria Viagem/Todos; valor aparece só na confirmação, antes de pagar (“Entrega Viagem (outra cidade)”). Cliente informa **cidade/UF da entrega** no Food (campos novos). Detecção no servidor (`foodDeliveryCategory`), nesta ordem: cidade/UF informada x cidade/UF do estabelecimento; cidade/UF escrita no endereço (ex.: “Chapecó/SC”); sem cidade identificável, distância acima de 20 km trata como intermunicipal e até 20 km mantém a categoria urbana escolhida (conservador). Mesma cidade mantém Moto R$ 10 até 10 km / Econômico R$ 15 até 6 km / Executivo R$ 18 até 6 km + R$ 0,50/km.
 - **Informação resumida em tirinhas/faixas clicáveis**: telas de passageiro/motorista/entregador/Food minimizadas — mapa grande, destino/chamada e pedido visíveis; o resto abre só ao clicar: menu do motorista/entregador (Ganhos, Recompensas, Meus seguros, Indique e ganhe, Central do Entregador, Configurações, Educação, Central de Segurança, Ajuda), fechamento do dia, minhas corridas/entregas, chat, pontos comerciais, agendar viagem e Central de Atendimento. Divisões internas/tabelas/configurações/históricos detalhados ficam na **Gestão** (detalhada); motorista vê só o dele necessário (sem a divisão 83/5/10/2 na tela dele) e cliente só vê valor na confirmação, antes de pagar.
+
+
+## Atualização 30/12/2026 — login salvo naquele aparelho + banco que não zera
+
+**Causa do erro “não fica salvo”:** no Render Free o disco é temporário
+(`DB_PATH=/tmp/uptop.db`). Deploy/reinício apaga o SQLite — e com ele
+cadastros, sessões, cashback, pontos, ganhos, lojas, pedidos e corridas.
+Não é o aparelho que esquece: é o servidor que zerava. **Não há
+persistência garantida no `/tmp`.**
+
+**Sessão por aparelho (corrigido):**
+- Cada aparelho tem um ID próprio (UUID gerado pelo app, guardado só
+  naquele aparelho; sem IMEI/hardware). A sessão fica vinculada a esse
+  aparelho no servidor, com último acesso registrado.
+- Logou uma vez, fica logado **naquele aparelho** (sessão de 365 dias,
+  renovada a cada uso) e reabrir o link restaura só aquele usuário/perfil.
+- Erro de rede/servidor dormindo **não apaga** o login salvo.
+- Outro aparelho exige login/documento de novo; token copiado para outro
+  aparelho é recusado. Sessão não é compartilhada entre aparelhos.
+- Passageiro/cliente Food: volta só com CPF ou celular (sem senha); o
+  aparelho guarda nome+CPF+celular e, se o servidor tiver zerado, o
+  cadastro é restaurado automaticamente pelo documento.
+- Motorista/entregador, loja/comércio, Gestão e Gestor/Cidade/parceiro:
+  sessão salva no aparelho (senha nunca guardada no aparelho); se a sessão
+  não existir mais no servidor, a tela pede login celular/e-mail + senha,
+  sem recadastro — e, por segurança, conta com senha/Gestão **não** é
+  recriada automaticamente se o servidor zerou.
+- Só sai ao tocar **Sair / trocar de conta neste aparelho**. A Gestão vê
+  os aparelhos vinculados (último acesso) e pode **revogar um aparelho**.
+
+**Banco persistente externo gratuito (prioritário):**
+Com `DATABASE_URL` configurada, o servidor restaura **todos os dados** do
+Postgres ao subir e salva de volta após alterações (cadastro, login,
+corrida, pedido, cashback, pontos, ganhos, Gestão, lojas) — atualização
+não apaga clientes. Na Gestão: **💾 Backup e banco de dados** mostra a
+situação, salva agora no banco externo e exporta o backup completo (.db).
+
+Opções gratuitas conferidas em 30/12/2026:
+- **Neon (recomendado):** Free sem expiração, 1 GB de Postgres/projeto,
+  100 CU-horas/mês/projeto, 5 GB de transferência; ao passar da cota,
+  suspende até o mês seguinte (não apaga). https://neon.com/docs/introduction/plans
+- **Supabase:** Free 500 MB/projeto, 2 projetos ativos; pausa após
+  ~1 semana de baixa atividade (precisa retomar no painel).
+- **Render Postgres Free: NÃO usar** — expira em 30 dias, +14 dias de
+  carência e apaga os dados; sem backup. https://render.com/docs/free
+
+**Passo exato (precisa do cadastro/confirmação do proprietário, grátis):**
+1. Criar conta gratuita no Neon (neon.com) com o e-mail/Google do
+   proprietário — ele digita/confirma na tela oficial; nunca passar senha
+   ou a connection string na conversa.
+2. No Neon: **Create project** (nome `up-top-brasil`, região mais próxima,
+   ex.: South America/São Paulo se disponível, senão US East).
+3. Copiar a **connection string** (Postgres, com `sslmode=require`).
+4. No Render → serviço `up-top-brasil` → **Environment** → adicionar
+   `DATABASE_URL` com esse valor → **Save** (o serviço reinicia sozinho).
+5. Conferir em `/api/health`: `persistence.mode: "postgres"` e
+   `persistent: true`. A partir daí, deploy/reinício restaura tudo.
+6. Antes de qualquer atualização grande, na Gestão exportar o backup
+   completo (.db) e guardar o arquivo.
