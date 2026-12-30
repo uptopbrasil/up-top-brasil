@@ -210,3 +210,22 @@ Opções gratuitas conferidas em 30/12/2026:
 
 - Por enquanto o foco é **passageiro e motorista**. Ao clicar em **Up Food, Up Shopping, Up Delivery ou Negócios** (tela inicial, tirinha Up Food abaixo do destino do passageiro, perfil/menu de serviços ou rotas `/food`, `/shopping`, `/ecommerce`, `/delivery`, `/negocios`), o aplicativo mostra **“indisponível por enquanto”** e permanece na tela atual.
 - **Nada foi apagado**: código, cadastros, catálogos, pedidos e dados desses serviços continuam salvos no servidor/banco. A trava é só na entrada (`UNAVAILABLE_SERVICES` em `public/index.html`); para reativar os serviços depois, basta esvaziar essa lista.
+
+## Mapa e chamadas — todo o Brasil (30/12/2026)
+
+- **Mapa liberado para todo o Brasil, todas as regiões**, sem trava de cidade, estado ou região: sem GPS, o mapa abre no Brasil inteiro; com GPS, centra na pessoa. Busca de destino vale para endereços de todo o Brasil (viés apenas pela proximidade do GPS, sem bloquear outras cidades/estados).
+- **Chamadas passageiro/motorista liberadas para todo o Brasil**: a fila considera motoristas online/aprovados/livres de qualquer cidade, estado ou região, ordenados do mais próximo ao mais distante, sem raio máximo — **a chamada vai sempre primeiro ao motorista livre mais próximo do cliente**; se ele rejeitar/silenciar, segue ao próximo mais próximo. A disponibilidade exibida ao passageiro é nacional (`coverage: "brasil"`), com a distância do motorista mais próximo.
+- **Up Food, Up Shopping, Up Delivery e Negócios continuam indisponíveis por enquanto**, com código e dados salvos.
+
+## Chamada — 15s por motorista, ciclo de 90s, sem limite de km (30/12/2026)
+
+- **Sem limite de km para a chamada**: vale o **motorista livre mais próximo do cliente**, em qualquer cidade, estado ou região do Brasil.
+- Cada motorista tem **15 segundos** para aceitar; não aceitou no tempo, passa ao próximo mais próximo. O ciclo dura **até 90 segundos**; se ninguém aceitar (ou a fila acabar antes), **a fila recomeça** recalculada do mais próximo, até alguém aceitar ou o passageiro cancelar.
+- **Silenciar não é recusar**: passa ao próximo e volta para quem silenciou dentro do ciclo. **Rejeitar** tira o motorista daquela chamada e passa ao próximo.
+- Sem motorista livre, a chamada aguarda e recomeça sozinha quando alguém ficar online/livre. Servidor confere prazos a cada 1s; tela do motorista mostra segundos restantes.
+
+## Otimização e sincronização em tempo real (30/12/2026)
+
+- **Data/hora única do servidor/banco**: UTC no banco, exibição **America/Sao_Paulo**; `server_time`, `server_time_ms`, `server_date_br`, `server_time_br`, `timezone` e `db_time` no `/api/health`. Aparelho sincroniza a cada 30s compensando latência e ao voltar à tela/recuperar internet.
+- **Tempo real**: passageiro 1,5s; motorista procura chamada 2s e GPS 10s; acompanhamento 3s; chat 2s; disponibilidade/Gestão/agendamentos 10s; tela oculta pausa e retoma.
+- **Servidor/banco**: SQLite WAL, cache maior, índices; arquivos em memória com ETag/gzip; API `no-store`; backup Neon importante ~800ms e GPS agrupado em 15s.
