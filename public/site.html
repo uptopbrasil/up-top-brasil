@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Up Top Brasil — mobilidade para todo o Brasil</title>
+<meta name="description" content="Up Top Brasil: peça sua corrida ou trabalhe como motorista. Mobilidade urbana para todo o Brasil, direto no navegador, sem instalar nada.">
+<meta property="og:title" content="Up Top Brasil">
+<meta property="og:description" content="Passageiro e motorista no mesmo aplicativo. Abra e use direto no navegador.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/logo.png">
+<link rel="icon" href="/logo.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--driver:#1d6fe0;--driver-dark:#0b2a52;--food:#d92d20;--shop:#7c3aed;--muted:#b8c7da;--card:#10151d;--line:#26303f}
+body{background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+a{color:inherit}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;background:rgba(0,0,0,.92);border-bottom:1px solid var(--line);z-index:10}
+.top{display:flex;align-items:center;gap:14px;padding:12px 0}
+.top img{width:52px;height:52px;border-radius:12px;display:block}
+.brand{font-size:24px;font-weight:800;letter-spacing:.2px}
+.brand small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.top nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-weight:600}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover{color:#fff}
+.btn{display:inline-block;text-decoration:none;font-weight:800;border-radius:999px;padding:14px 26px;font-size:17px;border:2px solid transparent}
+.btn-app{background:#fff;color:#000}
+.btn-driver{background:var(--driver);color:#fff}
+.btn-ghost{border-color:#3a4658;color:#fff;background:transparent}
+.hero{text-align:center;padding:64px 0 44px}
+.hero img{width:132px;height:132px;border-radius:28px}
+.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.12;margin:22px 0 12px}
+.hero p{color:var(--muted);font-size:clamp(17px,2.6vw,21px);max-width:720px;margin:0 auto}
+.hero .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.note{color:var(--muted);font-size:14px;margin-top:16px}
+section{padding:40px 0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+.sub{color:var(--muted);max-width:760px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.card h3{font-size:22px;margin-bottom:10px}
+.card p{color:var(--muted);margin-bottom:14px}
+.card ul{list-style:none;color:var(--muted);margin-bottom:20px}
+.card li{padding:5px 0 5px 26px;position:relative}
+.card li::before{content:"✓";position:absolute;left:0;color:#2ecc71;font-weight:800}
+.card.passenger{background:#fff;color:#111;border-color:#fff}
+.card.passenger p,.card.passenger ul{color:#3c4654}
+.card.driver{background:var(--driver-dark);border-color:#1d4e89}
+.card.driver p,.card.driver ul{color:#c9def8}
+.card .btn{width:100%;text-align:center}
+.card.passenger .btn{background:#000;color:#fff}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.step b.num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#fff;color:#000;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.step h3{margin-bottom:8px}
+.step p{color:var(--muted)}
+.soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.soon div{border:1px dashed #3a4658;border-radius:16px;padding:18px;color:var(--muted)}
+.soon b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
+.soon .tag{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;border:1px solid #3a4658;border-radius:999px;padding:3px 12px}
+.central{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:38px 24px}
+.central .phone{font-size:clamp(28px,5vw,42px);font-weight:800;text-decoration:none;display:block;margin:10px 0 6px}
+.central p{color:var(--muted)}
+.central .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);text-align:center}
+footer img{width:44px;height:44px;border-radius:10px;margin-bottom:10px}
+@media(max-width:640px){.top nav a:not(.btn){display:none}.top .btn{padding:10px 18px;font-size:15px}.hero{padding:44px 0 30px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <img src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <div class="brand">Up Top Brasil<small>Mobilidade para todo o Brasil</small></div>
+    <nav>
+      <a href="#passageiro">Passageiro</a>
+      <a href="#motorista">Motorista</a>
+      <a href="#central">Central de Atendimento</a>
+      <a class="btn btn-app" href="/">Abrir o aplicativo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <img src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <h1>Sua corrida, do seu jeito,<br>em qualquer cidade do Brasil</h1>
+    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pede a corrida, o motorista livre mais próximo é acionado e você acompanha tudo no mapa, em tempo real.</p>
+    <div class="actions">
+      <a class="btn btn-app" href="/">Abrir o aplicativo</a>
+      <a class="btn btn-ghost" href="#motorista">Quero ser motorista</a>
+    </div>
+    <p class="note">Abre direto no navegador do celular ou do computador — sem instalar nada. Se quiser, adicione o atalho na tela inicial.</p>
+  </div>
+
+  <section id="passageiro">
+    <h2>Para o passageiro</h2>
+    <p class="sub">Cadastro simples no primeiro acesso e, depois, você entra direto e fica logado naquele aparelho.</p>
+    <div class="grid">
+      <div class="card passenger">
+        <h3>🧳 Peça sua corrida</h3>
+        <p>Digite para onde você vai e escolha a categoria que combina com a sua viagem.</p>
+        <ul>
+          <li>Mapa de todo o Brasil, com a sua localização</li>
+          <li>Up Moto, Up Economic e Up Executive na cidade</li>
+          <li>Up Viagem para outra cidade</li>
+          <li>Chamada ao motorista livre mais próximo de você</li>
+          <li>Acompanhe o motorista no mapa e converse pelo chat</li>
+          <li>Agende sua viagem com antecedência</li>
+        </ul>
+        <a class="btn" href="/passageiro">Pedir uma corrida</a>
+      </div>
+      <div class="card driver" id="motorista">
+        <h3>🚘 Para o motorista</h3>
+        <p>Trabalhe com o seu veículo, nos seus horários, recebendo as chamadas de quem está perto de você.</p>
+        <ul>
+          <li>Cadastro do motorista e do veículo pelo aplicativo</li>
+          <li>Você escolhe ficar online ou offline</li>
+          <li>Chamada com destino e valor antes de aceitar</li>
+          <li>Aceitar, rejeitar ou silenciar — você decide</li>
+          <li>Área própria com ganhos, histórico e configurações</li>
+          <li>Um serviço por vez, com mapa e rota da corrida</li>
+        </ul>
+        <a class="btn btn-driver" href="/motorista">Entrar como motorista</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Como funciona</h2>
+    <p class="sub">Três passos, sem complicação.</p>
+    <div class="steps">
+      <div class="step"><b class="num">1</b><h3>Abra o aplicativo</h3><p>Toque em “Abrir o aplicativo”, escolha Passageiro ou Motorista e faça o primeiro cadastro. Depois, é só entrar.</p></div>
+      <div class="step"><b class="num">2</b><h3>Peça ou fique online</h3><p>O passageiro informa o destino; o motorista fica online e recebe a chamada de quem está mais perto.</p></div>
+      <div class="step"><b class="num">3</b><h3>Acompanhe no mapa</h3><p>Passageiro e motorista veem a corrida em tempo real, conversam pelo chat e finalizam pelo aplicativo.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Novos serviços a caminho</h2>
+    <p class="sub">Estamos focando agora no passageiro e no motorista. Os serviços abaixo estão <b>indisponíveis por enquanto</b> e serão liberados em breve.</p>
+    <div class="soon">
+      <div><b>🍽️ Up Food</b>Restaurantes da sua cidade.<span class="tag">Indisponível por enquanto</span></div>
+      <div><b>🛍️ Up Shopping</b>Produtos das lojas da região.<span class="tag">Indisponível por enquanto</span></div>
+      <div><b>📦 Up Delivery</b>Entregas e encomendas na cidade.<span class="tag">Indisponível por enquanto</span></div>
+      <div><b>🏪 Negócios</b>Cadastro de lojistas e parceiros.<span class="tag">Indisponível por enquanto</span></div>
+    </div>
+  </section>
+
+  <section id="central">
+    <div class="central">
+      <h2>Central de Atendimento Up Top</h2>
+      <p>Dúvidas ou problema no sistema? Fale com a nossa central.</p>
+      <a class="phone" href="tel:+5549999969277">(49) 99996-9277</a>
+      <p>E-mail: <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
+      <p>Para pedir corrida, use o aplicativo: o motorista livre mais próximo é acionado para você.</p>
+      <div class="actions">
+        <a class="btn btn-app" href="tel:+5549999969277">Ligar para a central</a>
+        <a class="btn btn-ghost" href="https://wa.me/5549999969277?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20na%20Up%20Top" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        <a class="btn btn-ghost" href="mailto:contatouptopbrasil@gmail.com">Enviar e-mail</a>
+        <a class="btn btn-driver" href="/">Abrir o aplicativo</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <p><b>Up Top Brasil</b> — mobilidade urbana para todo o Brasil.</p>
+    <p>Central de Atendimento: <a href="tel:+5549999969277">(49) 99996-9277</a> · <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
+  </div>
+</footer>
+</body>
+</html>
