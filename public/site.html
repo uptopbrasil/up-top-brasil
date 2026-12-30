@@ -18,7 +18,7 @@ a{color:inherit}
 .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;background:rgba(0,0,0,.92);border-bottom:1px solid var(--line);z-index:10}
 .top{display:flex;align-items:center;gap:14px;padding:12px 0}
-.top img{width:52px;height:52px;border-radius:12px;display:block}
+.top img{width:64px;height:64px;border-radius:14px;display:block;flex:0 0 auto}
 .brand{font-size:24px;font-weight:800;letter-spacing:.2px}
 .brand small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
 .top nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-weight:600}
@@ -29,7 +29,7 @@ header{position:sticky;top:0;background:rgba(0,0,0,.92);border-bottom:1px solid 
 .btn-driver{background:var(--driver);color:#fff}
 .btn-ghost{border-color:#3a4658;color:#fff;background:transparent}
 .hero{text-align:center;padding:64px 0 44px}
-.hero img{width:132px;height:132px;border-radius:28px}
+.hero img{width:148px;height:148px;border-radius:32px}
 .hero h1{font-size:clamp(34px,6vw,56px);line-height:1.12;margin:22px 0 12px}
 .hero p{color:var(--muted);font-size:clamp(17px,2.6vw,21px);max-width:720px;margin:0 auto}
 .hero .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
@@ -55,6 +55,7 @@ h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
 .step b.num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#fff;color:#000;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
 .step h3{margin-bottom:8px}
 .step p{color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.photoCard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.photoCard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.photoCard figcaption{padding:18px 20px;color:var(--muted)}.photoCard figcaption b{display:block;color:#fff;font-size:19px;margin-bottom:4px}
 .soon{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .soon div{border:1px dashed #3a4658;border-radius:16px;padding:18px;color:var(--muted)}
 .soon b{display:block;color:#fff;font-size:18px;margin-bottom:4px}
@@ -64,35 +65,66 @@ h2{font-size:clamp(26px,4vw,36px);margin-bottom:8px}
 .central p{color:var(--muted)}
 .central .actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--muted);text-align:center}
-footer img{width:44px;height:44px;border-radius:10px;margin-bottom:10px}
+footer img{width:76px;height:76px;border-radius:18px;margin-bottom:12px}
+.accessBox{max-width:760px;margin:28px auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center}
+.accessBox h2{font-size:24px;margin-bottom:6px}
+.accessBox p{color:var(--muted);font-size:16px}
+.accessLink{display:block;margin:14px auto 16px;font-size:clamp(17px,3.4vw,24px);font-weight:800;color:#7db8ff;overflow-wrap:anywhere}
+.accessRow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.accessInput{width:min(100%,520px);background:#000;color:#fff;border:1px solid #3a4658;border-radius:999px;padding:13px 18px;font-size:15px;text-align:center}
+.copyBtn{cursor:pointer;font-family:inherit}
+.copyFeedback{display:block;min-height:22px;margin-top:10px;color:#2ecc71;font-weight:700}
+footer .accessLink{font-size:18px;margin:12px auto}
 @media(max-width:640px){.top nav a:not(.btn){display:none}.top .btn{padding:10px 18px;font-size:15px}.hero{padding:44px 0 30px}}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap top">
-    <img src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <img class="officialLogo officialLogoTop" src="/logo.png" alt="Logo oficial Up Top Brasil">
     <div class="brand">Up Top Brasil<small>Mobilidade para todo o Brasil</small></div>
     <nav>
       <a href="#passageiro">Passageiro</a>
       <a href="#motorista">Motorista</a>
       <a href="#central">Central de Atendimento</a>
-      <a class="btn btn-app" href="/">Abrir o aplicativo</a>
+      <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
   <div class="hero">
-    <img src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <img class="officialLogo officialLogoHero" src="/logo.png" alt="Logo oficial Up Top Brasil">
     <h1>Sua corrida, do seu jeito,<br>em qualquer cidade do Brasil</h1>
     <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pede a corrida, o motorista livre mais próximo é acionado e você acompanha tudo no mapa, em tempo real.</p>
     <div class="actions">
-      <a class="btn btn-app" href="/">Abrir o aplicativo</a>
+      <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
       <a class="btn btn-ghost" href="#motorista">Quero ser motorista</a>
     </div>
     <p class="note">Abre direto no navegador do celular ou do computador — sem instalar nada. Se quiser, adicione o atalho na tela inicial.</p>
+    <div class="accessBox" aria-label="Link público de acesso Up Top Brasil">
+      <h2>Link público de acesso</h2>
+      <p>Copie e cole para compartilhar o aplicativo Up Top Brasil:</p>
+      <a class="accessLink" href="https://up-top-brasil.onrender.com/">https://up-top-brasil.onrender.com/</a>
+      <div class="accessRow">
+        <input class="accessInput" type="text" readonly value="https://up-top-brasil.onrender.com/" aria-label="Link público de acesso Up Top Brasil" onclick="this.select()">
+        <button class="btn btn-app copyBtn" type="button" onclick="copyAccessLink(this)">Copiar link</button>
+        <button class="btn btn-ghost copyBtn" type="button" onclick="shareAccessLink(this)">Compartilhar</button>
+        <a class="btn btn-driver" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
+      </div>
+      <span class="copyFeedback" aria-live="polite"></span>
+    </div>
   </div>
+
+  <section aria-label="Up Top Brasil no seu dia a dia">
+    <h2>Up Top no seu dia a dia</h2>
+    <p class="sub">Para viajar com a família, pedir sua corrida pelo celular e ser atendido pelo motorista mais próximo.</p>
+    <div class="gallery">
+      <figure class="photoCard"><img src="/familia-viajando.webp" alt="Família brasileira saindo para viajar" loading="lazy"><figcaption><b>Viagem em família</b>Saia de casa com praticidade e acompanhe a corrida no mapa.</figcaption></figure>
+      <figure class="photoCard"><img src="/pessoa-celular-ponto.webp" alt="Pessoa pedindo corrida pelo celular em um ponto da cidade" loading="lazy"><figcaption><b>Peça pelo celular</b>Informe o destino e chame o motorista livre mais próximo.</figcaption></figure>
+      <figure class="photoCard"><img src="/motorista-cliente.webp" alt="Motorista Up Top atendendo o cliente" loading="lazy"><figcaption><b>Motorista atendendo você</b>Atendimento próximo, do embarque até o destino.</figcaption></figure>
+    </div>
+  </section>
 
   <section id="passageiro">
     <h2>Para o passageiro</h2>
@@ -159,7 +191,7 @@ footer img{width:44px;height:44px;border-radius:10px;margin-bottom:10px}
         <a class="btn btn-app" href="tel:+5549999969277">Ligar para a central</a>
         <a class="btn btn-ghost" href="https://wa.me/5549999969277?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20na%20Up%20Top" target="_blank" rel="noopener">Chamar no WhatsApp</a>
         <a class="btn btn-ghost" href="mailto:contatouptopbrasil@gmail.com">Enviar e-mail</a>
-        <a class="btn btn-driver" href="/">Abrir o aplicativo</a>
+        <a class="btn btn-driver" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
       </div>
     </div>
   </section>
@@ -167,10 +199,30 @@ footer img{width:44px;height:44px;border-radius:10px;margin-bottom:10px}
 
 <footer>
   <div class="wrap">
-    <img src="/logo.png" alt="Logo oficial Up Top Brasil">
+    <img class="officialLogo officialLogoFooter" src="/logo.png" alt="Logo oficial Up Top Brasil">
     <p><b>Up Top Brasil</b> — mobilidade urbana para todo o Brasil.</p>
+    <p>Link público de acesso:</p>
+    <a class="accessLink" href="https://up-top-brasil.onrender.com/">https://up-top-brasil.onrender.com/</a>
+    <div class="accessRow">
+      <button class="btn btn-app copyBtn" type="button" onclick="copyAccessLink(this)">Copiar link</button>
+      <button class="btn btn-ghost copyBtn" type="button" onclick="shareAccessLink(this)">Compartilhar</button>
+      <a class="btn btn-driver" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
+    </div>
+    <span class="copyFeedback" aria-live="polite"></span>
     <p>Central de Atendimento: <a href="tel:+5549999969277">(49) 99996-9277</a> · <a href="mailto:contatouptopbrasil@gmail.com">contatouptopbrasil@gmail.com</a></p>
   </div>
 </footer>
+<script>
+const ACCESS_LINK='https://up-top-brasil.onrender.com/';
+function accessFeedback(btn,text){const box=btn.closest('.accessBox,footer');const el=box&&box.querySelector('.copyFeedback');if(el)el.textContent=text}
+async function copyAccessLink(btn){
+  try{await navigator.clipboard.writeText(ACCESS_LINK);accessFeedback(btn,'Link copiado!')}
+  catch(e){const input=document.querySelector('.accessInput');if(input){input.focus();input.select();document.execCommand('copy');accessFeedback(btn,'Link copiado!')}else accessFeedback(btn,'Toque no link para abrir.')}
+}
+async function shareAccessLink(btn){
+  if(navigator.share){try{await navigator.share({title:'Up Top Brasil',text:'Up Top Brasil — peça sua corrida aqui:',url:ACCESS_LINK});return}catch(e){if(e&&e.name==='AbortError')return}}
+  copyAccessLink(btn);
+}
+</script>
 </body>
 </html>
