@@ -232,7 +232,8 @@ Opções gratuitas conferidas em 30/12/2026:
 
 ## Site institucional — /site (30/12/2026)
 
-- Rota **`/site`** (e `/site/`) serve `public/site.html`: página institucional profissional da **Up Top Brasil**, com a **logo oficial** (`/logo.png`), fundo preto, passageiro em branco e motorista em azul.
+- Rota **`/site`** (e `/site/`) serve `public/site.html`: página institucional profissional da **Up Top Brasil**, com a **logo oficial** (`/logo.png`) bem visível no **topo, na abertura e no rodapé**, fundo preto, passageiro em branco e motorista em azul.
+- Galeria com 3 imagens geradas e renomeadas: `public/familia-viajando.webp` (família saindo para viajar), `public/pessoa-celular-ponto.webp` (pessoa pedindo corrida pelo celular no ponto) e `public/motorista-cliente.webp` (motorista atendendo o cliente), servidas pelo servidor como `image/webp`.
 - Foco em **passageiro e motorista** (como funciona, categorias sem valores, mapa de todo o Brasil, motorista livre mais próximo); **Up Food, Up Shopping, Up Delivery e Negócios aparecem como indisponíveis por enquanto**.
-- Botões **“Abrir o aplicativo”** apontam para a raiz do mesmo link (`/`), além de atalhos `/passageiro` e `/motorista`; a raiz continua sendo o aplicativo, sem quebra.
+- **Link público de acesso visível e copiável** na página e no rodapé: **https://up-top-brasil.onrender.com/**, com campo somente leitura para selecionar, botões **Copiar link**, **Compartilhar** e **Abrir o aplicativo**, além de atalhos `/passageiro` e `/motorista`; a raiz continua sendo o aplicativo, sem quebra.
 - **Central de Atendimento (49) 99996-9277** com ligação, WhatsApp e e-mail visível **contatouptopbrasil@gmail.com** (`mailto:`). Sem nome do proprietário, sem menção a IA e sem valores/porcentagens na página.

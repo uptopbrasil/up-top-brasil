@@ -474,7 +474,7 @@ function setDriverAvailability(uid,online,lat,lng,speedKmh,heading){const d=db.p
  return db.prepare('SELECT * FROM drivers WHERE id=?').get(uid)}
 async function body(req){let s='';for await(const c of req)s+=c;return s?JSON.parse(s):{}}
 function send(res,code,obj){const body=JSON.stringify(obj);res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Server-Time':now(),'Content-Length':Buffer.byteLength(body)});res.end(body)}
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.json':'application/json','.svg':'image/svg+xml'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.json':'application/json','.svg':'image/svg+xml'};
 // ===== Gestor/Cidade: diretores/gestores limitados à própria cidade =====
 // Regra: cidade até 100 mil habitantes (e não capital) = 1 diretor ativo.
 // Capital ou cidade com mais de 100 mil = vários gestores ativos.
