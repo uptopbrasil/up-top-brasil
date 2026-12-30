@@ -130,7 +130,7 @@ button{background:var(--up-driver)}
 #passengerLogin{background:#000}
 #passengerApp .card{background:#070707;border-color:#2b2b2b}
 #passengerApp .map,#driverApp .map,#gestao .map{background:#fff;color:#111}
-/* Mapa claro de dia; modo noturno automático à noite (horário local), só no modo Mapa */
+/* Mapa claro de dia; modo noturno automático conforme pôr/nascer do sol da localização GPS (fallback horário local sem GPS), só no modo Mapa */
 .map.night{background:#0b1220!important;color:#e5eefc}
 .map.night .mapInfo{background:#0f1c30f0;color:#e5eefc}
 .map.night .mapCredit{background:#0f1c30cc;color:#c7d6ea}
@@ -1086,11 +1086,34 @@ function lat2y(lat,z){const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/M
 function locatorSizePx(z){const zz=(z==null?mapZ:z);return Math.round(Math.max(26,Math.min(62,30+(zz-12)*4)))}
 function locatorStyle(){return '--loc-size:'+locatorSizePx()+'px'}
 function mapZoom(d){mapZ=Math.max(5,Math.min(19,mapZ+d));drawMap()}
-function mapNightNow(d){const h=(d||new Date()).getHours();return h>=18||h<6} // sensível ao horário local do aparelho: claro de dia, noturno das 18h às 6h
+function sunAltitudeDeg(date,lat,lng){ // posição do Sol calculada no aparelho (aproximação NOAA), sem API/chave
+ const rad=Math.PI/180,deg=180/Math.PI,jd=date.getTime()/86400000+2440587.5,t=(jd-2451545)/36525;
+ const meanLong=(280.46646+t*(36000.76983+0.0003032*t))%360;
+ const meanAnom=357.52911+t*(35999.05029-0.0001537*t);
+ const ecc=0.016708634-t*(0.000042037+0.0000001267*t);
+ const eqCenter=Math.sin(meanAnom*rad)*(1.914602-t*(0.004817+0.000014*t))+Math.sin(2*meanAnom*rad)*(0.019993-0.000101*t)+Math.sin(3*meanAnom*rad)*0.000289;
+ const omega=125.04-1934.136*t,lambda=meanLong+eqCenter-0.00569-0.00478*Math.sin(omega*rad);
+ const meanObliq=23+(26+((21.448-t*(46.815+t*(0.00059-t*0.001813))))/60)/60;
+ const obliq=meanObliq+0.00256*Math.cos(omega*rad);
+ const decl=Math.asin(Math.sin(obliq*rad)*Math.sin(lambda*rad));
+ const varY=Math.pow(Math.tan(obliq*rad/2),2);
+ const eqTime=4*deg*(varY*Math.sin(2*meanLong*rad)-2*ecc*Math.sin(meanAnom*rad)+4*ecc*varY*Math.sin(meanAnom*rad)*Math.cos(2*meanLong*rad)-.5*varY*varY*Math.sin(4*meanLong*rad)-1.25*ecc*ecc*Math.sin(2*meanAnom*rad));
+ const utcMinutes=date.getUTCHours()*60+date.getUTCMinutes()+date.getUTCSeconds()/60;
+ let solarMinutes=(utcMinutes+eqTime+4*lng)%1440;if(solarMinutes<0)solarMinutes+=1440;
+ const hourAngle=solarMinutes/4-180;
+ const cosZenith=Math.sin(lat*rad)*Math.sin(decl)+Math.cos(lat*rad)*Math.cos(decl)*Math.cos(hourAngle*rad);
+ return 90-Math.acos(Math.max(-1,Math.min(1,cosZenith)))*deg;
+}
+function mapNightNow(d,coords){
+ const date=d instanceof Date?d:new Date(),c=coords||pos;
+ // Com GPS: noite declarada pela localização — Sol abaixo de -0,833° (pôr/nascer do sol) nas coordenadas do aparelho.
+ if(c&&Number.isFinite(c.lat)&&Number.isFinite(c.lng)&&Math.abs(c.lat)<=90&&Math.abs(c.lng)<=180)return sunAltitudeDeg(date,c.lat,c.lng)<-0.833;
+ const h=date.getHours();return h>=18||h<6; // sem GPS: fallback pelo horário local
+}
 function mapNightActive(){return mapMode==='mapa'&&mapNightNow()} // escolha manual Satélite/3D é respeitada: noturno só no modo Mapa
 function mapTileUrl(mode,z,x,y){
  if(mode==='satelite'||mode==='3d')return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
- if(mapNightNow())return 'https://basemaps.cartocdn.com/dark_all/'+z+'/'+x+'/'+y+'.png';
+ if(mode==='mapa'&&mapNightActive())return 'https://basemaps.cartocdn.com/dark_all/'+z+'/'+x+'/'+y+'.png';
  return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
 }
 function mapLabelUrl(z,x,y){return 'https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+z+'/'+y+'/'+x}
@@ -1113,7 +1136,7 @@ function setMapMode(mode){
  if(!['mapa','satelite','3d'].includes(mode))return;
  mapMode=mode;localStorage.uptop_map_mode=mode;updateMapModeUi();drawMap();
 }
-let mapNightState=mapNightActive();setInterval(()=>{const n=mapNightActive();if(n!==mapNightState){mapNightState=n;updateMapModeUi();drawMap()}},60000); // vira claro/noturno sozinho ao cruzar 18h/6h locais
+let mapNightState=mapNightActive();setInterval(()=>{const n=mapNightActive();if(n!==mapNightState){mapNightState=n;updateMapModeUi();drawMap()}},60000); // vira claro/noturno sozinho ao cruzar o pôr/nascer do sol da localização (ou 18h/6h locais sem GPS)
 function loadCssOnce(href){if(document.querySelector('link[href="'+href+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
 function withTimeout(promise,ms){return Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))])}
 async function initMap3d(){
