@@ -1,11 +1,23 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><link rel="icon" href="/logo.png"><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#07111f;color:#fff}header{text-align:center;padding:18px;background:#000}header img{width:84px;height:84px;border-radius:16px;cursor:pointer}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#00a651,#d92d20);width:100%;padding:18px}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:linear-gradient(90deg,transparent 48%,#dbeafe 49%,#dbeafe 51%,transparent 52%),linear-gradient(transparent 48%,#dbeafe 49%,#dbeafe 51%,transparent 52%),#b9d6c5;color:#123;display:flex;align-items:center;justify-content:center;font-weight:800;text-align:center;padding:16px}.suggest{background:#fff;color:#123;border-radius:10px;overflow:hidden}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}
-.map{position:relative;overflow:hidden;background:#dbeafe;color:#123;padding:0;display:block}
-.mapTiles{position:absolute;inset:0}.mapTiles img{position:absolute;width:256px;height:256px}
-.mapPin{position:absolute;transform:translate(-50%,-100%);background:#fff;border:2px solid #1683ff;color:#123;border-radius:999px;padding:3px 7px;font-size:12px;box-shadow:0 2px 8px #0005;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.map{position:relative;overflow:hidden;background:#dbeafe;color:#123;padding:0;display:block;perspective:900px}
+.mapTiles{position:absolute;inset:0;transition:transform .35s ease}.mapTiles img{position:absolute;width:256px;height:256px}
+#mapPins{position:absolute;inset:0;transition:transform .35s ease;pointer-events:none}#mapPins button{pointer-events:auto}
+#map3d{position:absolute;inset:0;display:none;z-index:2}.map.mode-3d #map3d{display:block}
+.map.mode-3d:not(.fallback-3d) .mapTiles,.map.mode-3d:not(.fallback-3d) #mapPins{display:none}
+.map.fallback-3d .mapTiles,.map.fallback-3d #mapPins{transform:rotateX(48deg) scale(1.65);transform-origin:50% 62%}
+.mapPin{position:absolute;z-index:4;transform:translate(-50%,-100%);background:#fff;border:2px solid #1683ff;color:#123;border-radius:999px;padding:3px 7px;font-size:12px;box-shadow:0 2px 8px #0005;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.mapDestPin{border-color:#d92d20;font-weight:800}
 .mapMe{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;border-radius:50%;background:#1683ff;border:3px solid #fff;box-shadow:0 0 0 6px #1683ff55;z-index:5}
-.mapTools{position:absolute;right:8px;top:8px;z-index:6;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
-.mapInfo{position:absolute;left:8px;bottom:8px;z-index:6;background:#fffffff0;color:#123;border-radius:10px;padding:8px 10px;font-size:13px;max-width:85%}
+.mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
+.mapModes{position:absolute;left:8px;top:8px;z-index:7;display:flex;background:#fffffff2;border-radius:999px;padding:3px;box-shadow:0 2px 8px #0005}
+.mapModes button{background:transparent;color:#123;padding:7px 10px;border-radius:999px;font-size:13px}
+.mapModes button.active{background:#1683ff;color:#fff}
+.mapInfo{position:absolute;left:8px;bottom:24px;z-index:7;background:#fffffff0;color:#123;border-radius:10px;padding:8px 10px;font-size:13px;max-width:82%}
+.mapCredit{position:absolute;right:6px;bottom:4px;z-index:7;background:#ffffffcc;color:#333;border-radius:6px;padding:2px 5px;font-size:10px;line-height:1.2;max-width:72%;text-align:right}
+.mapPin3d{background:#fff;border:2px solid #1683ff;color:#123;border-radius:999px;padding:3px 7px;font-size:12px;font-weight:700;box-shadow:0 2px 8px #0005;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.mapDest3d{border-color:#d92d20}.mapMe3d{width:18px;height:18px;border-radius:50%;background:#1683ff;border:3px solid #fff;box-shadow:0 0 0 6px #1683ff55}
+.suggest button small{display:block;color:#52657a;font-size:13px;margin-top:2px}.suggest button.activeSuggest{background:#dbeafe}.suggestStatus{padding:9px 12px;color:#52657a;font-size:14px}
 .docBox{border:2px dashed #4da3ff;border-radius:14px;padding:14px;margin:10px 0;background:#0b1b30;text-align:left}
 .foodHero{background:linear-gradient(120deg,#00a651,#f59e0b,#d92d20);border-radius:18px;padding:20px;margin:12px 0;text-align:left}
 .foodHero h2{font-size:30px;margin:0}.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{padding:9px 12px;border-radius:999px;background:#22344d}
@@ -43,9 +55,9 @@ table.gtab{width:100%;border-collapse:collapse;font-size:14px}table.gtab td,tabl
 
 <section id="passengerLogin" class="card center hidden"><h2>Passageiro</h2><p class="muted">Sem senha e sem e-mail. Primeiro acesso: nome completo, CPF e celular. Depois, entre só com CPF ou celular. Neste aparelho você fica logado.</p><h3>Primeiro cadastro</h3><input id="pname" autocomplete="name" placeholder="Nome completo"><input id="pcpf" inputmode="numeric" autocomplete="off" placeholder="CPF"><input id="pphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Celular com DDD"><button class="choice green" onclick="pRegister()">Cadastrar e entrar</button><h3>Já tenho cadastro</h3><input id="pid" inputmode="numeric" autocomplete="off" placeholder="CPF ou celular"><button class="choice" onclick="pLogin()">Entrar sem senha</button><div id="pinfo" class="muted"></div><button class="ghost" onclick="showInitial()">Trocar serviço</button></section>
 
-<section id="passengerApp" class="hidden"><div class="map" id="realMap" aria-label="Mapa real do Brasil com ruas e pontos comerciais"><div class="mapTiles" id="mapTiles"></div><div id="mapPins"></div><div class="mapTools"><button onclick="mapZoom(1)">+</button><button onclick="mapZoom(-1)">−</button><button onclick="gps().then(()=>{drawMap();loadPois()})">◎ GPS</button></div><div class="mapInfo" id="mapInfo">Mapa real do Brasil (OpenStreetMap). Ligue o GPS para ver ruas e pontos comerciais ao seu redor. Toque num ponto para usar como destino.</div></div>
+<section id="passengerApp" class="hidden"><div class="map" id="realMap" aria-label="Mapa real do Brasil com ruas e pontos comerciais"><div class="mapTiles" id="mapTiles"></div><div id="map3d" aria-label="Mapa 3D com prédios"></div><div id="mapPins"></div><div class="mapModes" role="group" aria-label="Tipo de mapa"><button type="button" id="mapModeMapa" onclick="setMapMode('mapa')">Mapa</button><button type="button" id="mapModeSatelite" onclick="setMapMode('satelite')">Satélite</button><button type="button" id="mapMode3d" onclick="setMapMode('3d')">3D</button></div><div class="mapTools"><button onclick="mapZoom(1)" aria-label="Aproximar mapa">+</button><button onclick="mapZoom(-1)" aria-label="Afastar mapa">−</button><button onclick="gps().then(()=>{drawMap();loadPois()})">◎ GPS</button></div><div class="mapInfo" id="mapInfo">Mapa real do Brasil (OpenStreetMap). Ligue o GPS para ver ruas e pontos comerciais ao seu redor. Toque num ponto para usar como destino.</div><div class="mapCredit" id="mapCredit">© OpenStreetMap contributors</div></div>
 <div class="card"><h3>Pontos comerciais perto de você</h3><div class="chips"><button onclick="loadPois('')">Todos</button><button onclick="loadPois('restaurant')">Restaurantes</button><button onclick="loadPois('supermarket')">Mercados</button><button onclick="loadPois('pharmacy')">Farmácias</button><button onclick="loadPois('fuel')">Postos</button><button onclick="loadPois('bank')">Bancos</button></div><div id="poiList" class="poiList"><p class="muted">Ative o GPS para carregar restaurantes, lojas, mercados, farmácias e outros pontos cadastrados no mapa aberto.</p></div><p class="muted">Fonte gratuita e atualizada: OpenStreetMap. Google Maps/Waze completos exigem chave, termos e podem cobrar; aqui usamos os cadastros abertos, para todo o Brasil.</p></div>
-<div class="card"><h2>Destino</h2><p class="muted"><b>A chamada da corrida é pelo aplicativo.</b> Ao pedir, acionamos o <b>motorista livre mais próximo</b> de você — não precisa ligar para a central para pedir corrida.</p><div id="availBox" class="avail muted">Motoristas online perto de você: ligue o GPS para sincronizar.</div><div class="muted serverClock">Horário do servidor (Brasília): --:--:--</div><input id="dest" autocomplete="off" placeholder="Digite o nome do local, rua ou endereço"><div id="destSuggest" class="suggest"></div><div id="originText" class="muted">Origem: localização automática pelo GPS</div><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><p class="muted">Escolha a categoria:</p><select id="cat"><option value="moto">Up Moto — R$ 9,89 até 2 km</option><option value="economico">Up Econômico — R$ 14,89 até 2 km</option><option value="executivo">Up Executivo — R$ 17,98 até 2 km</option><option value="viagem">Up Viagem — R$ 60,00 até 15 km</option></select><div id="availByCat" class="muted"></div><div class="row"><button class="ghost" onclick="estimate()">Ver valor estimado</button><button class="green" onclick="requestRide()">Chamar motorista pelo aplicativo</button></div><div id="estimate"></div></div></div>
+<div class="card"><h2>Destino</h2><p class="muted"><b>A chamada da corrida é pelo aplicativo.</b> Ao pedir, acionamos o <b>motorista livre mais próximo</b> de você — não precisa ligar para a central para pedir corrida.</p><div id="availBox" class="avail muted">Motoristas online perto de você: ligue o GPS para sincronizar.</div><div class="muted serverClock">Horário do servidor (Brasília): --:--:--</div><input id="dest" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" placeholder="Digite o nome do local, rua ou endereço"><div id="destSuggest" class="suggest" role="listbox" aria-label="Sugestões de destino"></div><div id="originText" class="muted">Origem: localização automática pelo GPS</div><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><p class="muted">Escolha a categoria:</p><select id="cat"><option value="moto">Up Moto — R$ 9,89 até 2 km</option><option value="economico">Up Econômico — R$ 14,89 até 2 km</option><option value="executivo">Up Executivo — R$ 17,98 até 2 km</option><option value="viagem">Up Viagem — R$ 60,00 até 15 km</option></select><div id="availByCat" class="muted"></div><div class="row"><button class="ghost" onclick="estimate()">Ver valor estimado</button><button class="green" onclick="requestRide()">Chamar motorista pelo aplicativo</button></div><div id="estimate"></div></div></div>
 <button id="gpsStrip" class="gpsStrip" onclick="gps()">◎ <b>GPS</b> · <span style="color:#ff5a4e">Desativado — toque para ligar</span></button>
 <div class="card"><button class="foodStrip" onclick="choose('food')">Food · Peça sua comida aqui</button><button class="choice ghost" onclick="choose('driver')">Sou motorista</button></div></section>
 
@@ -54,13 +66,13 @@ table.gtab{width:100%;border-collapse:collapse;font-size:14px}table.gtab td,tabl
 <label>CNH — foto ou PDF<input id="docCnh" type="file" accept="image/*,application/pdf" capture="environment" onchange="readDoc(this,'cnh')"></label>
 <label>Documento do carro — foto ou PDF<input id="docCar" type="file" accept="image/*,application/pdf" capture="environment" onchange="readDoc(this,'car')"></label>
 <progress id="docProg" value="0" max="100" class="hidden"></progress><div id="docStatus" class="muted">Nenhum documento lido ainda.</div>
-<input id="dcnh" placeholder="Número da CNH (lido automaticamente)"><input id="dcnhcat" placeholder="Categoria da CNH (ex.: AB)"><input id="dcnhvalid" placeholder="Validade da CNH (dd/mm/aaaa)"><input id="dcnhEar" placeholder="EAR — exerce atividade remunerada? (sim/não)"></div><input id="dname" placeholder="Nome completo"><input id="dcpf" placeholder="CPF"><input id="dcity" placeholder="Cidade"><input id="dpixkey" placeholder="Chave Pix da sua conta bancária"><input id="dpixbank" placeholder="Banco da conta Pix"><input id="dpixname" placeholder="Nome na conta Pix"><select id="dcat"><option value="todos">Todos (Moto/Econômico/Executivo/Viagem)</option><option value="moto">Up Moto</option><option value="economico">Up Econômico</option><option value="executivo">Up Executivo</option><option value="viagem">Up Viagem</option></select><input id="dvehicle" placeholder="Veículo"><input id="dplate" placeholder="Placa"><input id="dyear" type="number" placeholder="Ano do veículo"><label><input type="checkbox" id="dinsurance" style="width:auto"> Seguro do veículo</label><br><label><input type="checkbox" id="dac" style="width:auto"> Ar-condicionado</label><button class="choice green" onclick="dRegister()">Cadastrar motorista</button></details><div id="dinfo" class="muted"></div><button class="ghost" onclick="showInitial()">Trocar serviço</button></section>
+<input id="dcnh" placeholder="Número da CNH (lido automaticamente)"><input id="dcnhcat" placeholder="Categoria da CNH (ex.: AB)"><input id="dcnhvalid" placeholder="Validade da CNH (dd/mm/aaaa)"><input id="dcnhEar" placeholder="EAR — exerce atividade remunerada? (sim/não)"></div><input id="dname" placeholder="Nome completo"><input id="dcpf" placeholder="CPF"><input id="dcity" placeholder="Cidade"><input id="duf" maxlength="2" placeholder="UF (ex.: SC)" style="text-transform:uppercase"><input id="dpixkey" placeholder="Chave Pix da sua conta bancária"><input id="dpixbank" placeholder="Banco da conta Pix"><input id="dpixname" placeholder="Nome na conta Pix"><select id="dcat"><option value="todos">Todos (Moto/Econômico/Executivo/Viagem)</option><option value="moto">Up Moto</option><option value="economico">Up Econômico</option><option value="executivo">Up Executivo</option><option value="viagem">Up Viagem</option></select><input id="dvehicle" placeholder="Veículo"><input id="dplate" placeholder="Placa"><input id="dyear" type="number" placeholder="Ano do veículo"><label><input type="checkbox" id="dinsurance" style="width:auto"> Seguro do veículo</label><br><label><input type="checkbox" id="dac" style="width:auto"> Ar-condicionado</label><button class="choice green" onclick="dRegister()">Cadastrar motorista</button></details><div id="dinfo" class="muted"></div><button class="ghost" onclick="showInitial()">Trocar serviço</button></section>
 
 <section id="driverApp" class="hidden"><div class="card"><h2>Up Top Motorista</h2><div id="driverStatus" class="statusBadge">🔴 Offline — você não recebe chamadas</div><div class="muted serverClock">Horário do servidor (Brasília): --:--:--</div><div id="driverSync" class="muted">Mesmo servidor do passageiro: disponibilidade e horário sincronizados.</div><p class="muted">Você recebe <b>83%</b>, <b>5%</b> fundo de garantia do motorista, <b>10%</b> empresa/plataforma e <b>2%</b> jurídico da cidade. Informações internas só após login e aprovação da Gestão. As chamadas chegam pelo aplicativo: estando online e livre, o motorista mais próximo do passageiro é acionado primeiro.</p><button id="dGpsStrip" class="gpsStrip" onclick="gps()">◎ <b>GPS</b> · <span style="color:#ff5a4e">Desativado — toque para ligar</span></button><div class="row"><button id="btnOnline" class="green" onclick="driverOnline(true)">🟢 Ficar online (GPS)</button><button id="btnOffline" class="red" onclick="driverOnline(false)">🔴 Ficar offline</button></div></div></section>
 
 <section id="foodLogin" class="card center hidden"><h2>Food</h2><p class="muted">Mesmo cadastro e matrícula única da plataforma. Compra acima de R$ 50,00 gera 15% de desconto do restaurante para a próxima compra, sem acumular e sem afetar o entregador.</p>
 <h3>Cliente — sem senha</h3><p class="muted">Mesmo cadastro do passageiro: nome, CPF e celular. Depois, entre só com CPF ou celular e fique logado neste aparelho.</p><input id="fname" autocomplete="name" placeholder="Nome completo (primeiro cadastro)"><input id="fcpf" inputmode="numeric" placeholder="CPF (primeiro cadastro)"><input id="fphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Celular com DDD (primeiro cadastro)"><button class="choice green" onclick="foodClientRegister()">Cadastrar e entrar</button><input id="fid" inputmode="numeric" placeholder="CPF ou celular (já tenho cadastro)"><button class="choice" onclick="foodClientLogin()">Entrar sem senha</button>
-<details><summary>Restaurante / Conveniência / Farmácia — matrícula + senha</summary><input id="rmatricula" placeholder="Matrícula do restaurante"><span class="passWrap"><input id="rpass" type="password" placeholder="Senha"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('rpass',this)">👁️</button></span><button class="choice" onclick="rLogin()">Entrar estabelecimento</button><select id="rtype"><option value="restaurante">Restaurante</option><option value="conveniencia">Conveniência</option><option value="farmacia">Farmácia</option></select><input id="rname" placeholder="Nome do estabelecimento (cadastro)"><input id="raddress" placeholder="Endereço do restaurante (rua, número, bairro)"><input id="rcity" placeholder="Cidade"><input id="rphone" placeholder="Celular (cadastro)"><input id="rpixkey" placeholder="Chave Pix do estabelecimento"><input id="rpixbank" placeholder="Banco"><button class="choice green" onclick="rRegister()">Cadastrar estabelecimento</button><p class="muted">Restaurante, conveniência e farmácia: mesmas regras Food — plataforma só 5%, pedido mínimo R$ 19,90 em produtos, catálogo digital por foto/OCR e entrega pela distância.</p><div id="rinfo" class="muted"></div></details>
+<details><summary>Restaurante / Conveniência / Farmácia — matrícula + senha</summary><input id="rmatricula" placeholder="Matrícula do restaurante"><span class="passWrap"><input id="rpass" type="password" placeholder="Senha"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('rpass',this)">👁️</button></span><button class="choice" onclick="rLogin()">Entrar estabelecimento</button><select id="rtype"><option value="restaurante">Restaurante</option><option value="conveniencia">Conveniência</option><option value="farmacia">Farmácia</option></select><input id="rname" placeholder="Nome do estabelecimento (cadastro)"><input id="raddress" placeholder="Endereço do restaurante (rua, número, bairro)"><input id="rcity" placeholder="Cidade"><input id="ruf" maxlength="2" placeholder="UF (ex.: SC)" style="text-transform:uppercase"><input id="rphone" placeholder="Celular (cadastro)"><input id="rpixkey" placeholder="Chave Pix do estabelecimento"><input id="rpixbank" placeholder="Banco"><button class="choice green" onclick="rRegister()">Cadastrar estabelecimento</button><p class="muted">Restaurante, conveniência e farmácia: mesmas regras Food — plataforma só 5%, pedido mínimo R$ 19,90 em produtos, catálogo digital por foto/OCR e entrega pela distância.</p><div id="rinfo" class="muted"></div></details>
 <details><summary>Entregador — matrícula + telefone + senha</summary><input id="ematricula" placeholder="Matrícula"><input id="ephone" placeholder="Telefone"><span class="passWrap"><input id="epass" type="password" placeholder="Senha"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('epass',this)">👁️</button></span><button class="choice" onclick="deliveryLogin()">Entrar entregador</button></details>
 <button class="ghost" onclick="showInitial()">Trocar serviço</button></section>
 
@@ -80,7 +92,23 @@ table.gtab{width:100%;border-collapse:collapse;font-size:14px}table.gtab td,tabl
 <div id="mphotoPreview"></div><div id="mnet" class="muted"></div>
 <button onclick="addMenu()">Adicionar item</button><p class="muted">Editar nome/preço/foto pelo botão Editar no cardápio abaixo.</p></div></section>
 
-<section id="gestao" class="card hidden"><h2>Gestão Up Top Brasil — administrador</h2><p class="muted">Painel completo com dados reais do servidor: carros online no mapa, faturamento, fundo de garantia, motoristas, pendências, cashback, pontos, corridas e Food. Atualiza sozinho a cada 15 segundos enquanto estiver aberto.</p><input id="glogin" value="gestao"><span class="passWrap"><input id="gpass" type="password" placeholder="Senha mínimo 8 caracteres"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('gpass',this)">👁️</button></span><span class="passWrap"><input id="gcode" type="password" placeholder="Código de proteção mínimo 6"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('gcode',this)">👁️</button></span><div class="row"><button onclick="gSetup()">Primeiro cadastro</button><button class="ghost" onclick="gLogin()">Entrar</button></div><button onclick="gOverview()">Atualizar painel</button><div id="ginfo"></div><button class="ghost" onclick="showInitial()">Ocultar</button></section>
+<section id="gestao" class="card hidden"><h2>Gestão Up Top Brasil — Gestor/Cidade</h2><p class="muted">Administrador geral vê tudo e cadastra cidades/diretores. <b>Gestor/Cidade</b> entra com login próprio e vê só a sua cidade: cidade até 100 mil habitantes tem <b>1 diretor</b>; capitais e cidades grandes têm <b>vários gestores</b>. Painel completo com dados reais do servidor: carros online no mapa, faturamento, fundo de garantia, motoristas, pendências, cashback, pontos, corridas e Food. Atualiza sozinho a cada 15 segundos enquanto estiver aberto.</p><input id="glogin" value="gestao"><span class="passWrap"><input id="gpass" type="password" placeholder="Senha mínimo 8 caracteres"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('gpass',this)">👁️</button></span><span class="passWrap"><input id="gcode" type="password" placeholder="Código de proteção mínimo 6"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('gcode',this)">👁️</button></span><div class="row"><button onclick="gSetup()">Primeiro cadastro</button><button class="ghost" onclick="gLogin()">Entrar</button></div><div id="cityAdmin" class="gsec hidden"><h3>🏙️ Gestor/Cidade — cidades, diretores e gestores</h3>
+<p class="muted">Só o <b>administrador geral</b> cadastra cidade e diretor/gestor, e pode revogar o acesso. Use o <b>código de proteção</b> acima ao salvar/revogar. Cidade até <b>100 mil habitantes</b>: <b>1 diretor ativo</b>. Capital ou cidade com mais de 100 mil: <b>vários gestores</b>.</p>
+<div class="row"><input id="cityName" placeholder="Cidade (ex.: São Miguel do Oeste)"><input id="cityUf" maxlength="2" placeholder="UF" style="text-transform:uppercase;max-width:90px"><input id="cityPop" type="number" min="1" placeholder="População"></div>
+<label><input id="cityCapital" type="checkbox" style="width:auto"> É capital (capitais conhecidas são marcadas automaticamente)</label>
+<button class="choice" onclick="saveCity()">Salvar cidade</button>
+<h4>Cadastrar diretor/gestor da cidade</h4>
+<select id="managerCity"><option value="">Selecione a cidade cadastrada</option></select>
+<input id="managerName" placeholder="Nome do diretor/gestor">
+<div class="row"><input id="managerLogin" placeholder="Login do Gestor/Cidade"><input id="managerPhone" type="tel" placeholder="Celular (opcional)"></div>
+<span class="passWrap"><input id="managerPass" type="password" placeholder="Senha inicial (mínimo 8 caracteres)"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('managerPass',this)">👁️</button></span>
+<button class="choice green" onclick="saveCityManager()">Cadastrar Gestor/Cidade</button>
+<p class="muted">Entregue login e senha inicial só à pessoa cadastrada; ela pode trocar a senha ao entrar. Revogar encerra o acesso na hora.</p></div>
+<div id="managerPasswordBox" class="gsec hidden"><h3>🔐 Minha senha de Gestor/Cidade</h3>
+<span class="passWrap"><input id="managerCurrentPass" type="password" placeholder="Senha atual"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('managerCurrentPass',this)">👁️</button></span>
+<span class="passWrap"><input id="managerNewPass" type="password" placeholder="Nova senha (mínimo 8 caracteres)"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('managerNewPass',this)">👁️</button></span>
+<button onclick="changeManagerPassword()">Trocar minha senha</button></div>
+<button onclick="gOverview()">Atualizar painel</button><div id="ginfo"></div><button class="ghost" onclick="showInitial()">Ocultar</button></section>
 
 <div id="common" class="hidden"><div class="card"><h2>Minhas corridas</h2><button class="ghost" onclick="myRides()">Atualizar</button><div id="rides"></div></div><div class="card"><h2>Chat da corrida</h2><input id="chatRide" placeholder="Número da corrida"><div id="chat"></div><input id="chatText" placeholder="Mensagem"><button onclick="sendChat()">Enviar</button> <button class="ghost" onclick="loadChat()">Ler mensagens</button></div></div>
 <section id="passengerCall" class="callScreen hidden" aria-live="polite"><div class="callBox"><button class="callX" aria-label="Cancelar chamada" onclick="cancelPassengerCall()">✕</button><div class="callPulse">📞</div><h2 id="pCallTitle">Procurando motorista…</h2><p class="muted" id="pCallStatus">Chamando o motorista livre mais próximo pelo aplicativo.</p><div id="pCallMsg" class="callMsg"></div><p class="muted">Tempo de chamada: <b id="pCallTimer">0:00</b></p><button id="pCallCancel" class="callBtn red" onclick="cancelPassengerCall()">Cancelar chamada</button><button id="pCallClose" class="callBtn ghost hidden" onclick="closePassengerCall()">Fechar</button></div></section>
@@ -95,22 +123,125 @@ let pendingFood=false,logoTaps=0;
 function togglePass(id,btn){const e=$(id);if(!e)return;const show=e.type==='password';e.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha')}
 function hideAll(){for(const x of['initial','passengerLogin','passengerApp','driverLogin','driverApp','foodLogin','foodApp','gestao','common'])$(x).classList.add('hidden')}
 function showInitial(){hideAll();$('initial').classList.remove('hidden')}
-function choose(m){hideAll();localStorage.mode=m;pendingFood=(m==='food');if(m==='passenger'){if(localStorage.tok_passenger){$('passengerApp').classList.remove('hidden');$('common').classList.remove('hidden');syncClock();gps().then(()=>loadAvailability()).catch(()=>loadAvailability())}else $('passengerLogin').classList.remove('hidden')}else if(m==='driver'){if(localStorage.tok_driver){$('driverApp').classList.remove('hidden');$('common').classList.remove('hidden');syncClock();refreshDriverStatus();startDriverCallPoll();myRides()}else $('driverLogin').classList.remove('hidden')}else if(m==='food'){if(localStorage.tok_passenger||localStorage.tok_restaurant||localStorage.tok_driver){$('foodApp').classList.remove('hidden');loadFood();if(localStorage.tok_driver)startDriverCallPoll();myFoodOrders()}else $('foodLogin').classList.remove('hidden')}}
+function choose(m){hideAll();localStorage.mode=m;pendingFood=(m==='food');if(m==='passenger'){if(localStorage.tok_passenger){$('passengerApp').classList.remove('hidden');$('common').classList.remove('hidden');syncClock();drawMap();gps().then(()=>loadAvailability()).catch(()=>loadAvailability())}else $('passengerLogin').classList.remove('hidden')}else if(m==='driver'){if(localStorage.tok_driver){$('driverApp').classList.remove('hidden');$('common').classList.remove('hidden');syncClock();refreshDriverStatus();startDriverCallPoll();myRides()}else $('driverLogin').classList.remove('hidden')}else if(m==='food'){if(localStorage.tok_passenger||localStorage.tok_restaurant||localStorage.tok_driver){$('foodApp').classList.remove('hidden');loadFood();if(localStorage.tok_driver)startDriverCallPoll();myFoodOrders()}else $('foodLogin').classList.remove('hidden')}}
 function logoTap(){if(!$('driverLogin').classList.contains('hidden')){logoTaps++;if(logoTaps>=5){logoTaps=0;hideAll();$('gestao').classList.remove('hidden')}}}
 const route=location.pathname; if(route.includes('motorista'))choose('driver');else if(route.includes('food'))choose('food');else if(route.includes('passageiro'))choose('passenger');else showInitial();
 async function api(path,method='GET',data,role){const r=await fetch(path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(localStorage['tok_'+role]||'')},body:data?JSON.stringify(data):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||'Erro');return j}
-function gps(){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};$('origin').value='Minha localização GPS';for(const id of['gpsStrip','dGpsStrip']){const e=$(id);if(e){e.innerHTML='◎ <b>GPS</b> · <span style="color:#35e065">Ativado</span>';e.classList.add('gpsOn')}}drawMap();loadPois();if(localStorage.tok_passenger&&localStorage.mode==='passenger')loadAvailability();ok(pos)},e=>{for(const id of['gpsStrip','dGpsStrip']){const e=$(id);if(e)e.innerHTML='◎ <b>GPS</b> · <span style="color:#ff5a4e">Desativado — toque para ligar</span>'}alert('Ligue o GPS/localização para continuar.');no(e)},{enableHighAccuracy:true,timeout:15000}))}
+function gps(){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};mapFocus={lat:pos.lat,lng:pos.lng};$('origin').value='Minha localização GPS';for(const id of['gpsStrip','dGpsStrip']){const e=$(id);if(e){e.innerHTML='◎ <b>GPS</b> · <span style="color:#35e065">Ativado</span>';e.classList.add('gpsOn')}}drawMap();loadPois();if(localStorage.tok_passenger&&localStorage.mode==='passenger')loadAvailability();ok(pos)},e=>{for(const id of['gpsStrip','dGpsStrip']){const e=$(id);if(e)e.innerHTML='◎ <b>GPS</b> · <span style="color:#ff5a4e">Desativado — toque para ligar</span>'}alert('Ligue o GPS/localização para continuar.');no(e)},{enableHighAccuracy:true,timeout:15000}))}
 async function pRegister(){try{const j=await api('/api/passenger/register','POST',{name:$('pname').value,cpf:$('pcpf').value,phone:$('pphone').value,device_id:device});localStorage.tok_passenger=j.token;choose(pendingFood?'food':'passenger');$('pinfo').textContent='Olá, '+j.user.name+' · matrícula '+j.user.matricula+' · cashback '+money(j.user.cashback)+' · '+j.user.points+' pontos'}catch(e){alert(e.message)}}
 async function pLogin(){try{const j=await api('/api/passenger/login','POST',{id:$('pid').value,device_id:device});localStorage.tok_passenger=j.token;choose(pendingFood?'food':'passenger');$('pinfo').textContent='Olá, '+j.user.name+' · cashback '+money(j.user.cashback)+' · '+j.user.points+' pontos';myRides()}catch(e){alert(e.message)}}
 async function estimate(){try{if(!pos)await gps();if(!$('dlat').value||!$('dlng').value){$('estimate').innerHTML='<p class="muted">Escolha o destino na lista que aparece ao digitar.</p>';return}const j=await api('/api/estimate','POST',{olat:pos.lat,olng:pos.lng,dlat:+$('dlat').value,dlng:+$('dlng').value});renderAvailability(j.availability);const labels={moto:'Up Moto',economico:'Up Econômico',executivo:'Up Executivo',viagem:'Up Viagem'};$('estimate').innerHTML=Object.keys(labels).map(c=>'<p class="'+(c===$('cat').value?'price':'')+'">'+labels[c]+': '+money(j[c].price)+' <span class="muted">('+kmFmt(j[c].km)+')</span></p>').join('')}catch(e){alert(e.message)}}
-let destTimer=null,destAbort=null;
-function showRideOptions(){$('rideOptions').classList.remove('hidden');loadAvailability()}
-function hideRideOptions(){$('rideOptions').classList.add('hidden');$('estimate').innerHTML='';$('availByCat').innerHTML=''}
-function destSearch(){clearTimeout(destTimer);const q=$('dest').value.trim();$('dlat').value='';$('dlng').value='';hideRideOptions();if(q.length<3){$('destSuggest').innerHTML='';return}destTimer=setTimeout(async()=>{try{if(destAbort)destAbort.abort();destAbort=new AbortController();const view=pos?('&viewbox='+(pos.lng-0.5)+','+(pos.lat+0.5)+','+(pos.lng+0.5)+','+(pos.lat-0.5)+'&bounded=0'):'';const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=br&accept-language=pt-BR&q='+encodeURIComponent(q)+view,{signal:destAbort.signal,headers:{'Accept-Language':'pt-BR'}});const list=await r.json();$('destSuggest').innerHTML=list.map((x,i)=>'<button type="button" onclick="pickDest('+i+')">'+esc(x.display_name)+'</button>').join('')||'<p class="muted">Nenhum local encontrado. Continue digitando.</p>';window._destList=list}catch(e){if(e.name!=='AbortError')$('destSuggest').innerHTML='<p class="muted">Busca de endereço indisponível agora. Tente de novo.</p>'}},450)}
-function pickDest(i){const x=window._destList[i];if(!x)return;$('dest').value=x.display_name;$('dlat').value=x.lat;$('dlng').value=x.lon;$('destSuggest').innerHTML='';showRideOptions();estimate()}
-document.addEventListener('DOMContentLoaded',()=>{const d=$('dest');if(d)d.addEventListener('input',destSearch);const c=$('cat');if(c)c.addEventListener('change',estimate)});
+// ===== Autocomplete instantâneo de destino (Photon/OpenStreetMap, Brasil, perto do GPS) =====
+let destTimer=null,destAbort=null,destSeq=0,destActive=-1;
+const destCache=new Map();
+const DEST_CACHE_KEY='uptop_dest_cache_v1',DEST_RECENT_KEY='uptop_dest_recent_v1';
+function normTxt(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function destCacheArea(){return pos?(Math.round(pos.lat*20)/20)+','+(Math.round(pos.lng*20)/20):'br'}
+function destCacheKey(q){return normTxt(q)+'@'+destCacheArea()}
+function loadDestCache(){try{const raw=JSON.parse(localStorage[DEST_CACHE_KEY]||'{}');const now=Date.now();for(const [k,v] of Object.entries(raw))if(v&&now-v.t<7*24*3600*1000&&Array.isArray(v.list))destCache.set(k,v)}catch(e){}}
+function saveDestCache(){try{const entries=[...destCache.entries()].slice(-80);localStorage[DEST_CACHE_KEY]=JSON.stringify(Object.fromEntries(entries))}catch(e){}}
+loadDestCache();
+function cacheDest(q,list){destCache.delete(destCacheKey(q));destCache.set(destCacheKey(q),{t:Date.now(),list});while(destCache.size>80)destCache.delete(destCache.keys().next().value);saveDestCache()}
+function cachedDest(q){
+ const exact=destCache.get(destCacheKey(q));if(exact)return exact.list;
+ // Reaproveita na hora uma busca mais curta já feita e filtra enquanto a nova chega.
+ const nq=normTxt(q),area='@'+destCacheArea();let best=null;
+ for(const [k,v] of destCache){if(!k.endsWith(area))continue;const prefix=k.slice(0,-area.length);if(prefix&&nq.startsWith(prefix)&&(!best||prefix.length>best.prefix.length))best={prefix,list:v.list}}
+ if(!best)return null;
+ const tokens=nq.split(' ').filter(Boolean);
+ return best.list.filter(x=>{const hay=normTxt(x.display_name+' '+(x.title||''));return tokens.every(t=>hay.includes(t))});
+}
+function recentDest(){try{return JSON.parse(localStorage[DEST_RECENT_KEY]||'[]')}catch(e){return[]}}
+function saveRecentDest(item){try{const list=[item,...recentDest().filter(x=>x.display_name!==item.display_name)].slice(0,8);localStorage[DEST_RECENT_KEY]=JSON.stringify(list)}catch(e){}}
+function destDistanceKm(x){if(!pos||!isFinite(+x.lat)||!isFinite(+x.lon))return null;const R=6371,a=(+x.lat-pos.lat)*Math.PI/180,b=(+x.lon-pos.lng)*Math.PI/180,c=Math.sin(a/2)**2+Math.cos(pos.lat*Math.PI/180)*Math.cos(+x.lat*Math.PI/180)*Math.sin(b/2)**2;return 2*R*Math.asin(Math.sqrt(c))}
+function destIcon(x){const k=String(x.kind||'');if(/restaurant|fast_food|cafe|bakery/.test(k))return '🍽️';if(/pharmacy/.test(k))return '💊';if(/fuel/.test(k))return '⛽';if(/supermarket|convenience|shop/.test(k))return '🛒';if(/hospital/.test(k))return '🏥';if(/school/.test(k))return '🏫';if(/hotel/.test(k))return '🏨';if(/bank/.test(k))return '🏦';if(/highway|street|road|residential/.test(k))return '🛣️';if(x.recent)return '🕘';return '📍'}
+function renderDestSuggest(list,status){
+ window._destList=list||[];destActive=-1;
+ const box=$('destSuggest'),input=$('dest');
+ if(status&&!window._destList.length){box.innerHTML='<div class="suggestStatus">'+esc(status)+'</div>';input.setAttribute('aria-expanded','true');return}
+ box.innerHTML=window._destList.map((x,i)=>{const d=destDistanceKm(x);const sub=[x.subtitle,d!==null?kmFmt(d)+' de você':''].filter(Boolean).join(' · ');
+  return '<button type="button" role="option" aria-selected="false" onclick="pickDest('+i+')"><b>'+esc(destIcon(x)+' '+(x.title||x.display_name))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}).join('')
+  ||(status?'<div class="suggestStatus">'+esc(status)+'</div>':'');
+ input.setAttribute('aria-expanded',box.innerHTML?'true':'false');
+}
+function localDestMatches(q){
+ const nq=normTxt(q),tokens=nq.split(' ').filter(Boolean),out=[],seen=new Set();
+ const add=(x,recent)=>{const key=normTxt(x.display_name)+'|'+(+x.lat).toFixed(5)+'|'+(+x.lon).toFixed(5);if(seen.has(key))return;seen.add(key);out.push({...x,recent:!!recent})};
+ for(const x of recentDest())if(tokens.every(t=>normTxt(x.display_name).includes(t)))add(x,true);
+ for(const poi of (typeof pois!=='undefined'?pois:[])){
+  const display=poi.name+(poi.addr?', '+poi.addr:'');
+  if(tokens.every(t=>normTxt(display).includes(t)))add({title:poi.name,subtitle:poi.addr||'Ponto comercial perto de você',display_name:display,lat:poi.lat,lon:poi.lng,kind:poi.kind});
+ }
+ return out.slice(0,8);
+}
+function mergeDest(primary,secondary){
+ const out=[],seen=new Set();
+ for(const x of [...(primary||[]),...(secondary||[])]){
+  const key=normTxt(x.display_name)+'|'+(+x.lat).toFixed(5)+'|'+(+x.lon).toFixed(5);
+  if(seen.has(key))continue;seen.add(key);out.push(x);if(out.length>=8)break;
+ }
+ return out;
+}
+function photonItem(f){
+ const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[];
+ if(p.countrycode&&String(p.countrycode).toUpperCase()!=='BR')return null;
+ const street=[p.street,p.housenumber].filter(Boolean).join(', ');
+ const title=p.name||street||p.city||p.district||'Local';
+ const parts=[p.name?street:'',p.district,p.city,p.state,p.postcode].filter(Boolean);
+ const display=[title,...parts].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
+ return {title,subtitle:parts.join(', '),display_name:display,lat:c[1],lon:c[0],kind:p.osm_value||p.type||p.osm_key||''};
+}
+async function fetchDestSuggest(q,signal){
+ const params=new URLSearchParams({q,limit:'12',lang:'pt'});
+ if(pos){params.set('lat',pos.lat);params.set('lon',pos.lng);params.set('zoom','16');params.set('location_bias_scale','0.1')}
+ const r=await fetch('https://photon.komoot.io/api/?'+params.toString(),{signal,headers:{Accept:'application/json'}});
+ if(!r.ok)throw new Error('sugestões indisponíveis');
+ const j=await r.json();
+ return (j.features||[]).map(photonItem).filter(x=>x&&isFinite(+x.lat)&&isFinite(+x.lon)).slice(0,8);
+}
+function destSearch(){
+ clearTimeout(destTimer);
+ if(destAbort)destAbort.abort(); // cancela já a busca antiga a cada letra
+ const seq=++destSeq,q=$('dest').value.trim(),hadDest=!!($('dlat').value&&$('dlng').value);
+ $('dlat').value='';$('dlng').value='';hideRideOptions();if(hadDest)drawMap();
+ if(q.length<1){renderDestSuggest([]);return}
+ const local=localDestMatches(q),cached=cachedDest(q);
+ const instant=mergeDest(local,cached||[]);
+ renderDestSuggest(instant,instant.length?'':'Buscando endereços perto de você…');
+ // Debounce mínimo: só agrupa teclas quase simultâneas; 1 letra já busca.
+ destTimer=setTimeout(async()=>{
+  if(seq!==destSeq)return;
+  const controller=new AbortController();destAbort=controller;
+  try{
+   const remote=await fetchDestSuggest(q,controller.signal);
+   if(seq!==destSeq||controller.signal.aborted)return; // resposta velha nunca sobrescreve a nova
+   cacheDest(q,remote);
+   const merged=mergeDest(localDestMatches(q),remote);
+   renderDestSuggest(merged,merged.length?'':'Nenhum endereço encontrado. Continue digitando ou confira a rua/cidade.');
+  }catch(e){
+   if(seq!==destSeq||e.name==='AbortError')return;
+   if(!instant.length)renderDestSuggest([],'Busca de endereço indisponível agora. Continue digitando para tentar de novo.');
+  }
+ },110);
+}
+function pickDest(i){
+ const x=(window._destList||[])[i];if(!x)return;
+ clearTimeout(destTimer);if(destAbort)destAbort.abort();destSeq++;
+ $('dest').value=x.display_name;$('dlat').value=x.lat;$('dlng').value=x.lon;
+ renderDestSuggest([]);saveRecentDest({title:x.title,subtitle:x.subtitle,display_name:x.display_name,lat:+x.lat,lon:+x.lon,kind:x.kind||''});
+ mapFocus={lat:+x.lat,lng:+x.lon};drawMap();showRideOptions();estimate();
+}
+function destKeydown(e){
+ const list=window._destList||[];if(!list.length)return;
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+  e.preventDefault();destActive=(destActive+(e.key==='ArrowDown'?1:-1)+list.length)%list.length;
+  [...$('destSuggest').querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('activeSuggest',i===destActive);b.setAttribute('aria-selected',i===destActive?'true':'false')});
+ }else if(e.key==='Enter'&&destActive>=0){e.preventDefault();pickDest(destActive)}
+ else if(e.key==='Escape'){renderDestSuggest([])}
+}
+document.addEventListener('DOMContentLoaded',()=>{const d=$('dest');if(d){d.addEventListener('input',destSearch);d.addEventListener('keydown',destKeydown)}const c=$('cat');if(c)c.addEventListener('change',estimate)});
 async function requestRide(){try{if(!$('dlat').value||!$('dlng').value){alert('Primeiro coloque o destino e escolha na lista.');return}ensureAudio();if(!pos)await gps();const j=await api('/api/rides','POST',{category:$('cat').value,origin:$('origin').value,dest:$('dest').value,olat:pos.lat,olng:pos.lng,dlat:+$('dlat').value,dlng:+$('dlng').value},'passenger');$('chatRide').value=j.ride.id;showPassengerCall(j.ride);myRides()}catch(e){alert(e.message)}}
-async function dRegister(){try{const j=await api('/api/driver/register','POST',{name:$('dname').value,cpf:$('dcpf').value,phone:$('dphone').value,password:$('dpass').value,city:$('dcity').value,category:$('dcat').value,vehicle:$('dvehicle').value,plate:$('dplate').value,vehicle_year:+$('dyear').value,insurance:$('dinsurance').checked,ac:$('dac').checked,pix_key:$('dpixkey').value,pix_bank:$('dpixbank').value,pix_name:$('dpixname').value,cnh_number:$('dcnh').value,cnh_category:$('dcnhcat').value,cnh_validity:$('dcnhvalid').value,cnh_ear:$('dcnhEar').value,device_id:device});localStorage.tok_driver=j.token;$('dmatricula').value=j.user.matricula;$('dinfo').textContent=j.note+' Matrícula '+j.user.matricula}catch(e){alert(e.message)}}
+async function dRegister(){try{const j=await api('/api/driver/register','POST',{name:$('dname').value,cpf:$('dcpf').value,phone:$('dphone').value,password:$('dpass').value,city:$('dcity').value,uf:$('duf').value,category:$('dcat').value,vehicle:$('dvehicle').value,plate:$('dplate').value,vehicle_year:+$('dyear').value,insurance:$('dinsurance').checked,ac:$('dac').checked,pix_key:$('dpixkey').value,pix_bank:$('dpixbank').value,pix_name:$('dpixname').value,cnh_number:$('dcnh').value,cnh_category:$('dcnhcat').value,cnh_validity:$('dcnhvalid').value,cnh_ear:$('dcnhEar').value,device_id:device});localStorage.tok_driver=j.token;$('dmatricula').value=j.user.matricula;$('dinfo').textContent=j.note+' Matrícula '+j.user.matricula}catch(e){alert(e.message)}}
 async function dLogin(){try{const j=await api('/api/driver/login','POST',{matricula:$('dmatricula').value,phone:$('dphone').value,password:$('dpass').value,device_id:device});localStorage.tok_driver=j.token;choose('driver');$('dinfo').textContent='Olá, '+j.user.name+' · matrícula '+j.user.matricula+' · '+j.user.status;renderDriverStatus(j.user,false,false);refreshDriverStatus();myRides()}catch(e){alert(e.message)}}
 let driverTimer=null,availTimer=null,clockOffset=0;
 async function syncClock(){try{const j=await api('/api/health');clockOffset=new Date(j.server_time).getTime()-Date.now();tickClock()}catch(e){}}
@@ -134,6 +265,21 @@ async function driverOnline(on){try{localStorage.driver_online_pref=on?'on':'off
  else{clearInterval(driverTimer);driverTimer=null;const j=await api('/api/driver/availability','POST',{online:false},'driver');renderDriverStatus(j.user,false,j.busy,j.server_time_br)}}catch(e){alert(e.message);refreshDriverStatus()}}
 async function gSetup(){try{const j=await api('/api/gestao/setup','POST',{login:$('glogin').value,password:$('gpass').value,protection_code:$('gcode').value,device_id:device});localStorage.tok_gestao=j.token;alert('Gestão cadastrada e já entrou.');gOverview()}catch(e){alert(e.message)}}
 async function gLogin(){try{const j=await api('/api/gestao/login','POST',{login:$('glogin').value,password:$('gpass').value,device_id:device});localStorage.tok_gestao=j.token;gOverview()}catch(e){alert(e.message)}}
+async function saveCity(){try{const j=await api('/api/gestao/cities','POST',{name:$('cityName').value,uf:$('cityUf').value,population:+$('cityPop').value,is_capital:$('cityCapital').checked,protection_code:$('gcode').value},'gestao');alert(j.note+' '+j.city.name+'/'+j.city.uf+' · população '+j.city.population.toLocaleString('pt-BR'));gOverview()}catch(e){alert(e.message)}}
+async function saveCityManager(){try{const j=await api('/api/gestao/city-managers','POST',{city_id:+$('managerCity').value,name:$('managerName').value,login:$('managerLogin').value,phone:$('managerPhone').value,password:$('managerPass').value,protection_code:$('gcode').value},'gestao');$('managerPass').value='';alert(j.note+' Login: '+j.manager.login);gOverview()}catch(e){alert(e.message)}}
+async function revokeCityManager(id,name){if(!confirm('Revogar o acesso de '+name+'? As sessões dele serão encerradas na hora.'))return;try{const j=await api('/api/gestao/city-managers/revoke','POST',{manager_id:id,protection_code:$('gcode').value},'gestao');alert(j.note);gOverview()}catch(e){alert(e.message)}}
+async function reactivateCityManager(id){try{const j=await api('/api/gestao/city-managers/reactivate','POST',{manager_id:id,protection_code:$('gcode').value},'gestao');alert(j.note);gOverview()}catch(e){alert(e.message)}}
+async function changeManagerPassword(){try{const j=await api('/api/gestao/city-managers/change-password','POST',{current_password:$('managerCurrentPass').value,new_password:$('managerNewPass').value},'gestao');$('managerCurrentPass').value='';$('managerNewPass').value='';alert(j.note)}catch(e){alert(e.message)}}
+function gCitySection(j){
+ const actor=j.actor||{},isAdmin=actor.type==='admin_geral';
+ let h='<div class="gsec"><h3>🏙️ Gestor/Cidade</h3>';
+ if(actor.city)h+='<p><b>Seu acesso é limitado a '+esc(actor.city.name)+'/'+esc(actor.city.uf)+'</b> · população '+Number(actor.city.population).toLocaleString('pt-BR')+(actor.city.is_capital?' · capital':'')+' · '+esc(actor.city.limit_label)+'. Motoristas, estabelecimentos, corridas, pedidos e valores de outras cidades não aparecem aqui.</p>';
+ else h+='<p><b>Administrador geral:</b> você cadastra cidades, diretores/gestores e pode revogar acessos. Cidade até 100 mil habitantes: 1 diretor ativo. Capital ou cidade grande: vários gestores.</p>';
+ h+=(j.cities&&j.cities.length?j.cities.map(c=>'<div class="msg"><b>'+esc(c.name)+'/'+esc(c.uf)+'</b>'+(c.is_capital?' · capital':'')+' · população '+Number(c.population).toLocaleString('pt-BR')+' · '+esc(c.limit_label)+' · ativos: '+c.active_managers+(c.max_managers?' de '+c.max_managers:'')+'</div>').join(''):'<p class="muted">Nenhuma cidade cadastrada ainda.</p>');
+ h+='<h4>Diretores/gestores</h4>'+(j.city_managers&&j.city_managers.length?j.city_managers.map(m=>'<div class="msg"><b>'+esc(m.name)+'</b> · '+esc(m.role_label)+' · '+esc(m.city.name)+'/'+esc(m.city.uf)+' · login '+esc(m.login)+' · '+(m.status==='ativo'?'🟢 ativo':'🔴 revogado')+(m.last_login_at_br?' · último acesso '+esc(m.last_login_at_br):'')
+   +(isAdmin?(m.status==='ativo'?' <button class="red" onclick="revokeCityManager('+m.id+',\''+esc(m.name).replace(/'/g,'')+'\')">Revogar acesso</button>':' <button onclick="reactivateCityManager('+m.id+')">Reativar</button>'):'')+'</div>').join(''):'<p class="muted">Nenhum diretor/gestor cadastrado.</p>');
+ return h+'</div>';
+}
 let gData=null,gChartMode='semana',gTimer=null;
 function kpi(v,label){return '<div class="kpi"><b>'+v+'</b><span>'+label+'</span></div>'}
 function gChart(){if(!gData)return'';const rows=gData.dashboard.graficos[gChartMode];const max=Math.max(1,...rows.map(r=>r.total));
@@ -151,7 +297,7 @@ function gMapHtml(){const cars=gData.dashboard.online.carros.filter(c=>c.lat!=nu
  return '<div class="map gmap"><div class="mapTiles">'+tiles+'</div>'+pins+'<div class="mapInfo">🟢 livre · 🟠 ocupado · 🔴 GPS desatualizado — mapa OpenStreetMap</div></div>'}
 function gRender(){if(!gData)return;const j=gData,d=j.dashboard,per=d.periodos;
  const statusPill=c=>c.ocupado?'<span class="pill warn">ocupado</span>':(c.disponivel?'<span class="pill on">online livre</span>':(c.online?'<span class="pill warn">online sem GPS atual</span>':'<span class="pill off">offline</span>'));
- let h='<p class="muted">Horário do servidor (Brasília): '+esc(j.server_time_br||'')+' · divisão das corridas: motorista '+d.split_pct.motorista+'% · fundo de garantia '+d.split_pct.fundo_garantia+'% · empresa '+d.split_pct.empresa+'% · jurídico '+d.split_pct.juridico+'% · Food: plataforma só '+d.food.plataforma_pct+'% sobre a comida, taxa de entrega separada ao entregador</p>';
+ let h='<p><b>'+esc((j.actor||{}).label||'Gestão')+'</b></p>'+gCitySection(j)+'<p class="muted">Horário do servidor (Brasília): '+esc(j.server_time_br||'')+' · divisão das corridas: motorista '+d.split_pct.motorista+'% · fundo de garantia '+d.split_pct.fundo_garantia+'% · empresa '+d.split_pct.empresa+'% · jurídico '+d.split_pct.juridico+'% · Food: plataforma só '+d.food.plataforma_pct+'% sobre a comida, taxa de entrega separada ao entregador</p>';
  h+='<div class="kpis">'+kpi(d.online.total,'carros online agora')+kpi(d.online.disponiveis,'livres para chamada')+kpi(d.online.ocupados,'ocupados em corrida/entrega')
   +kpi(money(per.dia.faturamento_total),'faturamento de hoje')+kpi(money(per.semana.faturamento_total),'faturamento da semana')+kpi(money(per.mes.faturamento_total),'faturamento do mês')
   +kpi(money(d.fundo_garantia.retido_total),'retido no fundo de garantia (5%)')+kpi(d.motoristas.ativos,'motoristas ativos (aprovados)')
@@ -181,7 +327,7 @@ function gRender(){if(!gData)return;const j=gData,d=j.dashboard,per=d.periodos;
   +kpi(money(d.cashback.food_gerado),'cashback Food gerado')+kpi(money(d.cashback.food_usado),'desconto Food usado')
   +kpi(d.pontos.total_passageiros,'pontos em saldo')+kpi(d.pontos.emitidos,'pontos emitidos (1 por km)')+kpi(kmFmt(d.pontos.km_total),'km rodados em corridas')+'</div>'
   +(d.pontos.top.length?'<p><b>Passageiros com mais pontos:</b></p>'+d.pontos.top.map(t=>'<div class="msg">'+esc(t.name)+' · matrícula '+t.matricula+' · '+t.points+' pontos · cashback '+money(t.cashback)+'</div>').join(''):'')+'</div>';
- h+='<div class="gsec"><h3>🍔 Food — plataforma só 5%</h3><p>Regra: plataforma fica com <b>só 5% do valor da comida</b> (após desconto/cashback do restaurante); restaurante recebe <b>95% líquido da comida</b>; a <b>taxa de entrega é separada e vai ao entregador</b>; cashback de 15% acima de R$ 50,00 é do restaurante, sem acumular, e não mexe no entregador.<br><b>Pedido mínimo: '+money(d.food.pedido_minimo??j.food_min_order??19.9)+' em comida</b> (antes da entrega; abaixo disso o pedido é bloqueado mostrando quanto falta).<br><b>Entrega pela distância restaurante → cliente:</b> moto '+money(((j.food_fees||{}).moto||{}).base??10)+' até '+(((j.food_fees||{}).moto||{}).included_km??10)+' km · econômico '+money(((j.food_fees||{}).economico||{}).base??15)+' até '+(((j.food_fees||{}).economico||{}).included_km??6)+' km · executivo '+money(((j.food_fees||{}).executivo||{}).base??18)+' até '+(((j.food_fees||{}).executivo||{}).included_km??6)+' km · depois R$ 0,50/km em todas — vai ao entregador.<br>Até '+((j.food_fees||{}).included_items??3)+' itens: mesma entrega. Acima disso, acréscimo por item extra: <b>'+((j.food_fees||{}).extra_item_pct??0)+'%</b> (0% = porcentagem ainda não definida, sem acréscimo).</p><div class="row"><input id="gExtraItemPct" type="number" step="0.1" min="0" value="'+((j.food_fees||{}).extra_item_pct??0)+'" placeholder="% por item acima de 3"><button onclick="saveExtraItemPct()">Salvar % itens extras</button></div><div class="kpis">'
+ h+='<div class="gsec"><h3>🍔 Food — plataforma só 5%</h3><p>Regra: plataforma fica com <b>só 5% do valor da comida</b> (após desconto/cashback do restaurante); restaurante recebe <b>95% líquido da comida</b>; a <b>taxa de entrega é separada e vai ao entregador</b>; cashback de 15% acima de R$ 50,00 é do restaurante, sem acumular, e não mexe no entregador.<br><b>Pedido mínimo: '+money(d.food.pedido_minimo??j.food_min_order??19.9)+' em comida</b> (antes da entrega; abaixo disso o pedido é bloqueado mostrando quanto falta).<br><b>Entrega pela distância restaurante → cliente:</b> moto '+money(((j.food_fees||{}).moto||{}).base??10)+' até '+(((j.food_fees||{}).moto||{}).included_km??10)+' km · econômico '+money(((j.food_fees||{}).economico||{}).base??15)+' até '+(((j.food_fees||{}).economico||{}).included_km??6)+' km · executivo '+money(((j.food_fees||{}).executivo||{}).base??18)+' até '+(((j.food_fees||{}).executivo||{}).included_km??6)+' km · depois R$ 0,50/km em todas — vai ao entregador.<br>Até '+((j.food_fees||{}).included_items??3)+' itens: mesma entrega. Acima disso, acréscimo por item extra: <b>'+((j.food_fees||{}).extra_item_pct??0)+'%</b> (0% = porcentagem ainda não definida, sem acréscimo).</p>'+(((j.actor||{}).type==='admin_geral')?'<div class="row"><input id="gExtraItemPct" type="number" step="0.1" min="0" value="'+((j.food_fees||{}).extra_item_pct??0)+'" placeholder="% por item acima de 3"><button onclick="saveExtraItemPct()">Salvar % itens extras</button></div>':'<p class="muted">Tarifas gerais só o administrador geral altera.</p>')+'<div class="kpis">'
   +kpi(money(d.food.comida_total),'comida vendida (finalizados)')+kpi(money(d.food.plataforma_5_total),'plataforma 5%')
   +kpi(money(d.food.restaurante_liquido_total),'líquido restaurantes 95%')+kpi(money(d.food.taxas_entrega_total),'taxas de entrega aos entregadores')
   +kpi(money(d.food.descontos_total),'descontos/cashback usados')+'</div>'
@@ -196,9 +342,13 @@ function gRender(){if(!gData)return;const j=gData,d=j.dashboard,per=d.periodos;
   +'<h4>Últimas corridas</h4>'+(j.rides.slice(0,10).map(r=>'<div class="msg">#'+r.id+' '+esc(r.category_label||r.category)+' · '+esc(r.status)+' · '+esc(r.origin||'')+' → '+esc(r.dest||'')+' · '+money(r.final_price??r.est_price)+' · '+(r.created_at_br||'')+'</div>').join('')||'<p class="muted">Sem corridas.</p>')
   +'<h4>Últimos pedidos Food</h4>'+(j.food_orders.slice(0,10).map(o=>'<div class="msg">#'+o.id+' '+esc(o.status)+' · total '+money(o.total)+' · comida '+money(o.items_total)+' · plataforma 5%: '+money(o.platform_share??0)+' · líquido restaurante '+money(o.restaurant_net??0)+' · taxa entregador '+money(o.delivery_fee)+' · distância '+kmFmt(o.delivery_km||0)+' · entregar em '+esc(o.address||'-')+' · '+(o.created_at_br||'')+'</div>').join('')||'<p class="muted">Sem pedidos.</p>')+'</div>';
  $('ginfo').innerHTML=h}
-async function gOverview(){try{gData=await api('/api/gestao/overview','GET',null,'gestao');gRender();
+function gApplyActor(){const actor=(gData&&gData.actor)||{};const isAdmin=actor.type==='admin_geral';
+ $('cityAdmin').classList.toggle('hidden',!isAdmin);
+ $('managerPasswordBox').classList.toggle('hidden',actor.type!=='gestor_cidade');
+ const sel=$('managerCity');if(sel&&gData){const cur=sel.value;sel.innerHTML='<option value="">Selecione a cidade cadastrada</option>'+(gData.cities||[]).map(c=>'<option value="'+c.id+'">'+esc(c.name)+'/'+esc(c.uf)+' · pop. '+Number(c.population).toLocaleString('pt-BR')+' · '+esc(c.limit_label)+' · ativos '+c.active_managers+'</option>').join('');if(cur)sel.value=cur}}
+async function gOverview(){try{gData=await api('/api/gestao/overview','GET',null,'gestao');gApplyActor();gRender();
  clearInterval(gTimer);gTimer=setInterval(()=>{if(!$('gestao').classList.contains('hidden')&&localStorage.tok_gestao)gOverviewSilent()},15000)}catch(e){alert(e.message)}}
-async function gOverviewSilent(){try{gData=await api('/api/gestao/overview','GET',null,'gestao');gRender()}catch(e){}}
+async function gOverviewSilent(){try{gData=await api('/api/gestao/overview','GET',null,'gestao');gApplyActor();gRender()}catch(e){}}
 async function approve(id){await api('/api/gestao/approve-driver','POST',{driver_id:id},'gestao');gOverview()}
 async function approveRest(id){await api('/api/gestao/approve-restaurant','POST',{restaurant_id:id},'gestao');gOverview()}
 
@@ -261,7 +411,7 @@ function addCart(rest,id,price){if(cartRest&&cartRest!==rest)cart=[];cartRest=re
 async function foodOrder(){try{const t=cartTotals();if(t.total<19.9){alert('Pedido mínimo de R$ 19,90 em comida (antes da entrega). Faltam '+money(19.9-t.total)+' para fechar o pedido.');renderCart();return}if(!pos)await gps();const j=await api('/api/food/orders','POST',{restaurant_id:cartRest,items:cart,category:$('foodCat').value,address:$('foodAddress').value,payment_method:$('foodPayment').value,lat:pos.lat,lng:pos.lng},'passenger');const o=j.order;$('foodPix').innerHTML='<p class="price">Total '+money(o.total)+'</p><p>Extrato: comida '+money(o.items_total)+' · desconto '+money(o.discount||0)+' · plataforma só 5%: '+money(o.extrato.plataforma_5)+' · líquido restaurante: '+money(o.extrato.liquido_restaurante)+'<br><b>Entrega: '+money(o.delivery_fee)+'</b> · distância restaurante → você: '+kmFmt(o.delivery_km||0)+' · entregar em: '+esc(o.address||'-')+'<br>Matrículas cliente '+o.extrato.cliente_matricula+' · restaurante '+o.extrato.restaurante_matricula+'</p>'+(j.pix_payload?pixHtml(JSON.stringify({pix_payload:j.pix_payload,qr:j.pix_qr})):'<p class="muted">Restaurante sem chave Pix.</p>');cart=[];cartRest=null;renderCart();myFoodOrders()}catch(e){alert(e.message)}}
 async function myFoodOrders(){const role=localStorage.tok_restaurant&&localStorage.mode==='food'?'restaurant':(localStorage.mode==='food'?'passenger':localStorage.mode);try{const j=await api('/api/food/orders/mine','GET',null,role);$('foodOrders').innerHTML=j.orders.map(o=>'<div class="msg"><b>Pedido '+o.id+'</b> · '+esc(o.status)+' · '+money(o.total)+'<br>'+o.items.map(i=>esc(i.name)+' x'+i.qty).join(', ')+' ('+(o.items_count??o.items.reduce((a,i)=>a+i.qty,0))+' itens)<br>Retirar em: '+esc((o.restaurant&&o.restaurant.name)||'Restaurante')+((o.restaurant&&o.restaurant.address)?' — '+esc(o.restaurant.address):'')+'<br><b>Entregar em: '+esc(o.address||'-')+'</b> · distância '+kmFmt(o.delivery_km||0)+' · <b>entrega '+money(o.delivery_fee)+'</b><br>Extrato: comida '+money(o.items_total)+' · desconto '+money(o.discount||0)+' · plataforma 5%: '+money(o.extrato.plataforma_5)+' · líquido restaurante '+money(o.extrato.liquido_restaurante)+' · taxa entregador '+money(o.delivery_fee)+' · '+esc(o.payment_method||'pix')+' · matrículas '+o.extrato.cliente_matricula+'/'+o.extrato.restaurante_matricula+'/'+(o.extrato.entregador_matricula||'-')+(o.food_cashback_earned?'<br>Cashback próxima compra: '+money(o.food_cashback_earned):'')+'<div class="row"><button class="green" onclick="foodAct('+o.id+',\'accept-restaurant\',\'restaurant\')">Restaurante aceita</button><button onclick="foodAct('+o.id+',\'accept-delivery\',\'driver\')">Entregador aceita</button></div><div class="row"><button class="red" onclick="foodAct('+o.id+',\'reject-delivery\',\'driver\')">Entregador rejeita</button><button onclick="foodAct('+o.id+',\'finish\',\'driver\')">Finalizar entrega</button></div></div>').join('')||'<p class="muted">Nenhum pedido.</p>';if(localStorage.tok_driver)checkFoodCall()}catch(e){$('foodOrders').textContent=e.message}}
 async function foodAct(id,a,role){try{await api('/api/food/orders/'+id+'/'+a,'POST',{},role);myFoodOrders()}catch(e){alert(e.message)}}
-async function rRegister(){try{try{if(!pos)await gps()}catch(e){}const j=await api('/api/food/restaurants/register','POST',{name:$('rname').value,business_type:$('rtype').value,address:$('raddress').value,city:$('rcity').value,lat:pos?pos.lat:null,lng:pos?pos.lng:null,phone:$('rphone').value,password:$('rpass').value,pix_key:$('rpixkey').value,pix_bank:$('rpixbank').value,device_id:device});localStorage.tok_restaurant=j.token;$('rmatricula').value=j.restaurant.matricula;$('rinfo').textContent=j.note+' Matrícula '+j.restaurant.matricula+(j.restaurant.lat==null?' Salve o endereço/GPS do restaurante no Food para calcular a entrega.':'');choose('food')}catch(e){alert(e.message)}}
+async function rRegister(){try{try{if(!pos)await gps()}catch(e){}const j=await api('/api/food/restaurants/register','POST',{name:$('rname').value,business_type:$('rtype').value,address:$('raddress').value,city:$('rcity').value,uf:$('ruf').value,lat:pos?pos.lat:null,lng:pos?pos.lng:null,phone:$('rphone').value,password:$('rpass').value,pix_key:$('rpixkey').value,pix_bank:$('rpixbank').value,device_id:device});localStorage.tok_restaurant=j.token;$('rmatricula').value=j.restaurant.matricula;$('rinfo').textContent=j.note+' Matrícula '+j.restaurant.matricula+(j.restaurant.lat==null?' Salve o endereço/GPS do restaurante no Food para calcular a entrega.':'');choose('food')}catch(e){alert(e.message)}}
 async function saveRestaurantLocation(){try{if(!pos)await gps();const j=await api('/api/food/restaurant/location','POST',{address:$('restAddress').value,lat:pos.lat,lng:pos.lng},'restaurant');$('restLocInfo').textContent=j.note+' '+j.restaurant.name+' — '+(j.restaurant.address||'');loadFood()}catch(e){alert(e.message)}}
 async function saveExtraItemPct(){try{const v=+$('gExtraItemPct').value||0;await api('/api/gestao/fares','POST',{food_fees:{extra_item_pct:v},protection_code:$('gcode').value},'gestao');alert('Acréscimo por item acima de 3 salvo: '+v+'% por item extra.');gOverview()}catch(e){alert(e.message)}}
 async function rLogin(){try{const j=await api('/api/food/restaurants/login','POST',{matricula:$('rmatricula').value,password:$('rpass').value,device_id:device});localStorage.tok_restaurant=j.token;choose('food');$('rinfo').textContent='Olá, '+j.restaurant.name+' · matrícula '+j.restaurant.matricula+' · '+j.restaurant.status;myFoodOrders()}catch(e){alert(e.message)}}
@@ -298,17 +448,154 @@ async function deliveryLogin(){$('dmatricula').value=$('ematricula').value;$('dp
 
 async function editMenu(id,name,price){const n=prompt('Nome do item',name);if(!n)return;const v=prompt('Preço',price);if(!v)return;try{await api('/api/food/menu','PUT',{id,name:n,price:+v},'restaurant');loadFood()}catch(e){alert(e.message)}}
 
-// ===== Mapa real OpenStreetMap (gratuito, todo o Brasil) + POIs comerciais =====
-let mapZ=16,mapCenter=null,pois=[];
+// ===== Mapa GPS: Mapa (OSM), Satélite (Esri) e 3D (MapLibre/OpenFreeMap) + POIs =====
+let mapZ=16,mapCenter=null,mapFocus=null,pois=[];
+let mapMode=['mapa','satelite','3d'].includes(localStorage.uptop_map_mode)?localStorage.uptop_map_mode:'mapa';
+let map3d=null,map3dMarkers=[],map3dReady=false,map3dFailed=false,map3dLoading=null,map3dSyncing=false;
 function lon2x(lon,z){return (lon+180)/360*Math.pow(2,z)}
 function lat2y(lat,z){const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)}
 function mapZoom(d){mapZ=Math.max(5,Math.min(19,mapZ+d));drawMap()}
-function drawMap(){const el=$('realMap');if(!el||el.offsetParent===null&&!pos)return;mapCenter=pos||mapCenter||{lat:-26.7226,lng:-53.5186};const w=el.clientWidth||360,h=el.clientHeight||300,cx=lon2x(mapCenter.lng,mapZ),cy=lat2y(mapCenter.lat,mapZ);let html='';for(let tx=Math.floor(cx-w/512)-1;tx<=Math.floor(cx+w/512)+1;tx++)for(let ty=Math.floor(cy-h/512)-1;ty<=Math.floor(cy+h/512)+1;ty++){const max=Math.pow(2,mapZ);if(ty<0||ty>=max)continue;const x=((tx%max)+max)%max;html+='<img alt="" src="https://tile.openstreetmap.org/'+mapZ+'/'+x+'/'+ty+'.png" style="left:'+(w/2+(tx-cx)*256)+'px;top:'+(h/2+(ty-cy)*256)+'px">'}
-$('mapTiles').innerHTML=html;
-let pins=pos?'<div class="mapMe" style="left:50%;top:50%" title="Você está aqui"></div>':'';
-pois.slice(0,40).forEach((poi,i)=>{const x=w/2+(lon2x(poi.lng,mapZ)-cx)*256,y=h/2+(lat2y(poi.lat,mapZ)-cy)*256;if(x<-40||y<-20||x>w+40||y>h+20)return;pins+='<button class="mapPin" style="left:'+x+'px;top:'+y+'px" onclick="pickPoi('+i+')">'+esc(poi.icon+' '+poi.name)+'</button>'});
-$('mapPins').innerHTML=pins;
-if(pos)$('mapInfo').textContent='Você está aqui · mapa real com ruas e pontos comerciais ao redor. Toque num ponto para destino.';}
+function mapTileUrl(mode,z,x,y){
+ if(mode==='satelite'||mode==='3d')return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x;
+ return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
+}
+function mapLabelUrl(z,x,y){return 'https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+z+'/'+y+'/'+x}
+function mapCreditText(){
+ if(mapMode==='satelite')return 'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+ if(mapMode==='3d')return map3dFailed?'3D inclinado · Imagens © Esri, Maxar, Earthstar Geographics':'3D © OpenFreeMap · © OpenStreetMap contributors';
+ return '© OpenStreetMap contributors';
+}
+function updateMapModeUi(){
+ const el=$('realMap');if(!el)return;
+ el.classList.toggle('mode-3d',mapMode==='3d');
+ el.classList.toggle('fallback-3d',mapMode==='3d'&&map3dFailed);
+ for(const [mode,id] of [['mapa','mapModeMapa'],['satelite','mapModeSatelite'],['3d','mapMode3d']]){
+  const b=$(id);if(b){b.classList.toggle('active',mapMode===mode);b.setAttribute('aria-pressed',mapMode===mode?'true':'false')}
+ }
+ const credit=$('mapCredit');if(credit)credit.textContent=mapCreditText();
+}
+function setMapMode(mode){
+ if(!['mapa','satelite','3d'].includes(mode))return;
+ mapMode=mode;localStorage.uptop_map_mode=mode;updateMapModeUi();drawMap();
+}
+function loadCssOnce(href){if(document.querySelector('link[href="'+href+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
+function withTimeout(promise,ms){return Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))])}
+async function initMap3d(){
+ if(map3d||map3dFailed)return;
+ if(map3dLoading)return map3dLoading;
+ map3dLoading=(async()=>{
+  const info=$('mapInfo');if(info)info.textContent='Carregando mapa 3D com prédios…';
+  const canvas=document.createElement('canvas');
+  if(!(canvas.getContext('webgl2')||canvas.getContext('webgl')))throw new Error('WebGL indisponível');
+  loadCssOnce('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');
+  await withTimeout(loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'),12000);
+  if(!window.maplibregl)throw new Error('MapLibre indisponível');
+  const center=mapFocus||pos||mapCenter||{lat:-26.7226,lng:-53.5186};
+  map3d=new maplibregl.Map({
+   container:'map3d',style:'https://tiles.openfreemap.org/styles/liberty',
+   center:[center.lng,center.lat],zoom:Math.max(4,mapZ-1),pitch:55,bearing:-18,
+   attributionControl:{compact:true},maxPitch:70
+  });
+  map3d.on('moveend',()=>{
+   if(map3dSyncing||mapMode!=='3d')return;
+   const c=map3d.getCenter();mapFocus={lat:c.lat,lng:c.lng};mapCenter={...mapFocus};
+   mapZ=Math.max(5,Math.min(19,Math.round(map3d.getZoom()+1)));
+  });
+  await withTimeout(new Promise((ok,no)=>{map3d.once('load',ok);map3d.once('error',e=>no(e.error||new Error('erro no mapa 3D')))}),15000);
+  // Prédios levantados: usa a camada building aberta do OpenFreeMap/OSM.
+  try{
+   const style=map3d.getStyle(),layers=style.layers||[],sources=style.sources||{};
+   const hasExtrusion=layers.some(l=>l.type==='fill-extrusion');
+   const sourceId=sources.openmaptiles?'openmaptiles':Object.keys(sources).find(id=>sources[id].type==='vector');
+   if(!hasExtrusion&&sourceId&&!map3d.getLayer('uptop-3d-buildings')){
+    const firstSymbol=(layers.find(l=>l.type==='symbol')||{}).id;
+    map3d.addLayer({
+     id:'uptop-3d-buildings',type:'fill-extrusion',source:sourceId,'source-layer':'building',minzoom:14,
+     paint:{
+      'fill-extrusion-color':'#c7d2e0',
+      'fill-extrusion-height':['coalesce',['get','render_height'],['get','height'],8],
+      'fill-extrusion-base':['coalesce',['get','render_min_height'],['get','min_height'],0],
+      'fill-extrusion-opacity':0.88
+     }
+    },firstSymbol);
+   }
+  }catch(e){/* O estilo Liberty pode já trazer prédios 3D. */}
+  map3dReady=true;updateMapModeUi();syncMap3d();
+ })().catch(e=>{
+  map3dFailed=true;
+  if(map3d){try{map3d.remove()}catch(_){}map3d=null}
+  updateMapModeUi();
+  const info=$('mapInfo');if(info)info.textContent='3D inclinado por satélite neste aparelho. GPS, pontos comerciais e destino continuam funcionando.';
+  drawMap();
+ }).finally(()=>{map3dLoading=null});
+ return map3dLoading;
+}
+function syncMap3d(){
+ if(mapMode!=='3d'||map3dFailed)return;
+ if(!map3d){initMap3d();return}
+ if(!map3dReady)return;
+ const center=mapFocus||pos||mapCenter||{lat:-26.7226,lng:-53.5186};
+ mapCenter={...center};
+ map3dSyncing=true;
+ map3d.jumpTo({center:[center.lng,center.lat],zoom:Math.max(4,mapZ-1),pitch:55,bearing:map3d.getBearing()||-18});
+ map3d.resize();
+ setTimeout(()=>{map3dSyncing=false},0);
+ for(const m of map3dMarkers)m.remove();map3dMarkers=[];
+ if(pos){
+  const me=document.createElement('div');me.className='mapMe3d';me.title='Você está aqui';
+  map3dMarkers.push(new maplibregl.Marker({element:me}).setLngLat([pos.lng,pos.lat]).addTo(map3d));
+ }
+ pois.slice(0,40).forEach((poi,i)=>{
+  const b=document.createElement('button');b.type='button';b.className='mapPin3d';b.textContent=poi.icon+' '+poi.name;b.title='Usar como destino';
+  b.onclick=()=>pickPoi(i);
+  map3dMarkers.push(new maplibregl.Marker({element:b,anchor:'bottom'}).setLngLat([poi.lng,poi.lat]).addTo(map3d));
+ });
+ const dlat=parseFloat($('dlat')&&$('dlat').value),dlng=parseFloat($('dlng')&&$('dlng').value);
+ if(isFinite(dlat)&&isFinite(dlng)){
+  const b=document.createElement('button');b.type='button';b.className='mapPin3d mapDest3d';b.textContent='📍 Destino';
+  map3dMarkers.push(new maplibregl.Marker({element:b,anchor:'bottom'}).setLngLat([dlng,dlat]).addTo(map3d));
+ }
+ const info=$('mapInfo');
+ if(info)info.textContent=pos?'Você está aqui · mapa 3D com prédios e pontos comerciais. Arraste para girar; toque num ponto para destino.':'Mapa 3D com prédios. Ligue o GPS para ver sua posição e pontos comerciais.';
+ updateMapModeUi();
+}
+function drawMap(){
+ const el=$('realMap');if(!el)return;
+ updateMapModeUi();
+ if(el.offsetParent===null&&!pos&&mapMode!=='3d')return;
+ mapCenter=mapFocus||pos||mapCenter||{lat:-26.7226,lng:-53.5186};
+ if(mapMode==='3d'&&!map3dFailed){syncMap3d();return}
+ const w=el.clientWidth||360,h=el.clientHeight||300,cx=lon2x(mapCenter.lng,mapZ),cy=lat2y(mapCenter.lat,mapZ);
+ const extra=mapMode==='3d'?2:1; // cobre as bordas na vista inclinada
+ let html='';
+ for(let tx=Math.floor(cx-w/512)-extra;tx<=Math.floor(cx+w/512)+extra;tx++)
+  for(let ty=Math.floor(cy-h/512)-extra;ty<=Math.floor(cy+h/512)+extra;ty++){
+   const max=Math.pow(2,mapZ);if(ty<0||ty>=max)continue;
+   const x=((tx%max)+max)%max,left=w/2+(tx-cx)*256,top=h/2+(ty-cy)*256;
+   html+='<img alt="" loading="lazy" src="'+mapTileUrl(mapMode,mapZ,x,ty)+'" style="left:'+left+'px;top:'+top+'px">';
+   if(mapMode==='satelite'||mapMode==='3d')html+='<img alt="" loading="lazy" src="'+mapLabelUrl(mapZ,x,ty)+'" style="left:'+left+'px;top:'+top+'px">';
+  }
+ $('mapTiles').innerHTML=html;
+ const px=(lat,lng)=>({x:w/2+(lon2x(lng,mapZ)-cx)*256,y:h/2+(lat2y(lat,mapZ)-cy)*256});
+ let pins='';
+ if(pos){const p=px(pos.lat,pos.lng);pins+='<div class="mapMe" style="left:'+p.x+'px;top:'+p.y+'px" title="Você está aqui"></div>'}
+ pois.slice(0,40).forEach((poi,i)=>{
+  const p=px(poi.lat,poi.lng);
+  if(p.x<-80||p.y<-30||p.x>w+80||p.y>h+30)return;
+  pins+='<button class="mapPin" style="left:'+p.x+'px;top:'+p.y+'px" onclick="pickPoi('+i+')">'+esc(poi.icon+' '+poi.name)+'</button>';
+ });
+ const dlat=parseFloat($('dlat')&&$('dlat').value),dlng=parseFloat($('dlng')&&$('dlng').value);
+ if(isFinite(dlat)&&isFinite(dlng)){
+  const p=px(dlat,dlng);
+  pins+='<button class="mapPin mapDestPin" style="left:'+p.x+'px;top:'+p.y+'px">📍 Destino</button>';
+ }
+ $('mapPins').innerHTML=pins;
+ const info=$('mapInfo');
+ if(info&&pos&&!map3dFailed)info.textContent=mapMode==='satelite'
+  ?'Você está aqui · vista de satélite com pontos comerciais ao redor. Toque num ponto para destino.'
+  :'Você está aqui · mapa real com ruas e pontos comerciais ao redor. Toque num ponto para destino.';
+ updateMapModeUi();
+}
 async function loadPois(kind=''){if(!pos)return;const list=$('poiList');if(list)list.innerHTML='<p class="muted">Carregando pontos comerciais ao redor…</p>';
 const filters=kind?('node["amenity"="'+kind+'"]'):'(node["amenity"~"restaurant|fast_food|cafe|pharmacy|fuel|bank|hospital|school|marketplace"];node["shop"];node["tourism"~"hotel|attraction"];)';
 const q='[out:json][timeout:20];'+(kind?filters+`(around:3000,${pos.lat},${pos.lng});`:'('+filters.replace(/;/g,`(around:3000,${pos.lat},${pos.lng});`)+');')+'out body 60;';
@@ -318,8 +605,9 @@ pois=(j.elements||[]).filter(e=>e.tags&&e.tags.name).map(e=>({name:e.tags.name,l
 drawMap();
 if(list)list.innerHTML=pois.length?pois.slice(0,30).map((poi,i)=>'<button onclick="pickPoi('+i+')">'+esc(poi.icon+' '+poi.name)+(poi.addr?' · '+esc(poi.addr):'')+'</button>').join(''):'<p class="muted">Nenhum ponto comercial cadastrado no mapa aberto num raio de 3 km. Você ainda pode digitar o destino acima — a busca vale para todo o Brasil.</p>';
 }catch(e){if(list)list.innerHTML='<p class="muted">Pontos comerciais indisponíveis agora. O mapa e a busca de destino continuam funcionando.</p>'}}
-function pickPoi(i){const poi=pois[i];if(!poi)return;$('dest').value=poi.name+(poi.addr?', '+poi.addr:'');$('dlat').value=poi.lat;$('dlng').value=poi.lng;mapCenter={lat:poi.lat,lng:poi.lng};drawMap();showRideOptions();estimate();window.scrollTo({top:0,behavior:'smooth'})}
+function pickPoi(i){const poi=pois[i];if(!poi)return;$('dest').value=poi.name+(poi.addr?', '+poi.addr:'');$('dlat').value=poi.lat;$('dlng').value=poi.lng;mapFocus={lat:poi.lat,lng:poi.lng};mapCenter={...mapFocus};drawMap();showRideOptions();estimate();window.scrollTo({top:0,behavior:'smooth'})}
 window.addEventListener('resize',drawMap);
+updateMapModeUi();
 
 // ===== Leitor de documentos do motorista: OCR gratuito no navegador =====
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
