@@ -50,3 +50,29 @@ ALTER TABLE sessions ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
 ALTER TABLE sessions ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
 ALTER TABLE devices ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ;
 ALTER TABLE devices ADD COLUMN IF NOT EXISTS last_seen_at TIMESTAMPTZ;
+
+-- Cidade da chamada (mesma cidade/código IBGE quando possível)
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS city_code TEXT;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS current_city TEXT;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS current_uf TEXT;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS current_city_code TEXT;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS current_city_lat DOUBLE PRECISION;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS current_city_lng DOUBLE PRECISION;
+ALTER TABLE drivers ADD COLUMN IF NOT EXISTS current_city_at TIMESTAMPTZ;
+ALTER TABLE passengers ADD COLUMN IF NOT EXISTS current_city TEXT;
+ALTER TABLE passengers ADD COLUMN IF NOT EXISTS current_uf TEXT;
+ALTER TABLE passengers ADD COLUMN IF NOT EXISTS current_city_code TEXT;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS origin_city TEXT;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS origin_uf TEXT;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS origin_city_code TEXT;
+ALTER TABLE scheduled_rides ADD COLUMN IF NOT EXISTS origin_city TEXT;
+ALTER TABLE scheduled_rides ADD COLUMN IF NOT EXISTS origin_uf TEXT;
+ALTER TABLE scheduled_rides ADD COLUMN IF NOT EXISTS origin_city_code TEXT;
+ALTER TABLE cities ADD COLUMN IF NOT EXISTS ibge_code TEXT;
+
+-- Chamada por GPS em rodadas: 1ª até 15 km, 2ª até 20 km; ordem pelas vias (OSRM)
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS call_round INTEGER DEFAULT 1;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS call_queue_meta TEXT;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS call_distance_source TEXT;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS call_driver_distance_km DOUBLE PRECISION;
+ALTER TABLE rides ADD COLUMN IF NOT EXISTS call_driver_straight_km DOUBLE PRECISION;
