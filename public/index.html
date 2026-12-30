@@ -1454,44 +1454,487 @@ function pickPoi(i){const poi=pois[i];if(!poi)return;$('dest').value=poi.name+(p
 window.addEventListener('resize',drawMap);
 updateMapModeUi();
 
-// ===== Leitor de documentos do motorista: OCR gratuito no navegador =====
+// ===== Leitor de documentos do motorista: OCR forte e gratuito no navegador =====
+// Foto nítida não deve pedir outra foto: antes de desistir, o aparelho amplia,
+// recorta, endireita (deskew), gira, ajusta contraste/brilho/nitidez, gera
+// variantes em cinza/limiar adaptativo/Otsu/invertida e roda várias passadas
+// de OCR (Tesseract.js por+eng, gratuito e sem chave), combinando os campos
+// por votação ponderada pela confiança. Só pede nova foto se, depois de tudo,
+// o documento estiver realmente ilegível.
 let docOcrRead={cnh:false,car:false}; // leitura automática p/ confirmação do cadastro (servidor confere os campos)
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-async function ocrImage(file,progId){await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');const r=await Tesseract.recognize(file,'por',{logger:m=>{const e=$(progId||'docProg');if(e&&m.status==='recognizing text')e.value=Math.round((m.progress||0)*100)}});return r.data.text||''}
-async function pdfText(file,maxPages){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:buf}).promise;let text='';for(let i=1;i<=Math.min(pdf.numPages,maxPages||3);i++){const page=await pdf.getPage(i);const tc=await page.getTextContent();text+=' '+tc.items.map(x=>x.str).join(' ');
-if(text.trim().length<40){const vp=page.getViewport({scale:2});const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;text+=' '+await ocrImage(cv.toDataURL('image/png'))}}
-return text}
-function fillIf(id,val){if(val&&$(id)&&!$(id).value)$(id).value=val}
-function parseDoc(text,kind){const t=' '+text.replace(/\s+/g,' ')+' ',up=t.toUpperCase();const found=[];
-const cpf=t.match(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/);if(cpf){fillIf('dcpf',cpf[0]);found.push('CPF')}
-const dates=t.match(/\b\d{2}\/\d{2}\/\d{4}\b/g)||[];
-if(kind==='cnh'){const num=t.match(/\b\d{11}\b/)||t.match(/REGISTRO\D{0,20}(\d{9,11})/i);if(num){fillIf('dcnh',num[1]||num[0]);found.push('nº CNH')}
-const cat=up.match(/CAT(?:EGORIA)?\.?\s*[:\-]?\s*(ACC|AB|AC|AD|AE|A|B|C|D|E)\b/);if(cat){fillIf('dcnhcat',cat[1]);found.push('categoria')}
-if(dates.length){fillIf('dcnhvalid',dates[dates.length-1]);found.push('validade')}
-if(/EXERCE ATIVIDADE REMUNERADA|EAR/.test(up)){fillIf('dcnhEar','sim');found.push('EAR')}
-const nome=t.match(/NOME\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ ]{8,60}?)(?:\s+CPF|\s+DATA|\s+DOC|\s+FILIAC|\s+REGISTRO)/i);if(nome){fillIf('dname',nome[1].trim());fillIf('dpixname',nome[1].trim());found.push('nome')}}
-else{const placa=up.match(/\b[A-Z]{3}[-\s]?\d[A-Z0-9]\d{2}\b/);if(placa){fillIf('dplate',placa[0].replace(/[\s-]/g,''));found.push('placa')}
-const ano=t.match(/\b(19|20)\d{2}\s*\/\s*((?:19|20)\d{2})\b/)||t.match(/ANO\D{0,15}((?:19|20)\d{2})/i);if(ano){fillIf('dyear',ano[2]||ano[1]||ano[0]);found.push('ano')}
-const cor=up.match(/COR\s*[:\-]?\s*(PRETO|PRETA|BRANCO|BRANCA|PRATA|CINZA|GRAFITE|VERMELHO|VERMELHA|AZUL|VERDE|AMARELO|AMARELA|MARROM|BEGE|DOURADO|DOURADA|LARANJA|ROXO|ROXA|ROSA|VINHO)\b/);if(cor){fillIf('ddoccolor',cor[1].toLowerCase());fillIf('dcolor',cor[1].toLowerCase());found.push('cor')}
-const modelo=t.match(/(?:MARCA|MODELO|VE[IÍ]CULO)\s*[:\-]?\s*([A-Z0-9][A-Z0-9 \-\/]{3,40}?)(?:\s+ANO|\s+PLACA|\s+CHASSI|\s+COR|\s+COMBUST)/i);if(modelo){fillIf('dvehicle',modelo[1].trim());found.push('veículo/modelo')}}
-return found}
-async function readDoc(input,kind){const file=input.files&&input.files[0];if(!file)return;const st=$('docStatus'),bar=$('docProg');bar.classList.remove('hidden');bar.value=5;st.textContent='Lendo '+(kind==='cnh'?'a CNH':'o documento do carro')+' no seu celular… pode demorar um pouco na primeira vez.';
-try{const text=file.type==='application/pdf'||/\.pdf$/i.test(file.name)?await pdfText(file):await ocrImage(file);bar.value=100;const found=parseDoc(text,kind);docOcrRead[kind]=found.length>0;
-st.innerHTML=found.length?('✅ Lido automaticamente: <b>'+esc(found.join(', '))+'</b>. Confira os campos abaixo; com CNH e documento do carro em dia, carro até 20 anos em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional), a confirmação é automática ao cadastrar.'):'⚠️ Não consegui reconhecer os campos. Tente foto mais nítida, com boa luz e documento inteiro — ou preencha manualmente.';
-}catch(e){st.textContent='⚠️ Leitura indisponível agora (sem internet para baixar o leitor gratuito?). Preencha manualmente e tente de novo depois.'}
-setTimeout(()=>bar.classList.add('hidden'),1500)}
-
+let ocrWorkerPromise=null,ocrProgressCb=null;
+async function getOcrWorker(){
+ await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+ if(!ocrWorkerPromise){
+  ocrWorkerPromise=(async()=>{
+   const logger=m=>{if(ocrProgressCb&&m.status==='recognizing text')ocrProgressCb(m.progress||0)};
+   if(Tesseract.createWorker){
+    try{const w=await Tesseract.createWorker('por+eng',1,{logger});return w}catch(e){}
+    try{const w=await Tesseract.createWorker('por',1,{logger});return w}catch(e){}
+   }
+   return null;
+  })();
+ }
+ return ocrWorkerPromise;
+}
+async function ocrRecognize(image,opts){
+ opts=opts||{};
+ const worker=await getOcrWorker();
+ const params={'tessedit_pageseg_mode':String(opts.psm||'6'),'preserve_interword_spaces':'1','user_defined_dpi':'300'};
+ if(opts.whitelist)params.tessedit_char_whitelist=opts.whitelist;
+ ocrProgressCb=opts.onProgress||null;
+ try{
+  if(worker){
+   try{await worker.setParameters(params)}catch(e){}
+   const r=await worker.recognize(image);
+   return{text:(r.data&&r.data.text)||'',confidence:(r.data&&r.data.confidence)||0};
+  }
+  const r=await Tesseract.recognize(image,'por+eng',{logger:m=>{if(ocrProgressCb&&m.status==='recognizing text')ocrProgressCb(m.progress||0)}});
+  return{text:(r.data&&r.data.text)||'',confidence:(r.data&&r.data.confidence)||0};
+ }finally{ocrProgressCb=null}
+}
+// ---------- imagem: carregar respeitando a orientação da foto (EXIF) ----------
+async function ocrLoadSource(src){
+ if(src&&src.getContext)return src; // já é canvas
+ if(typeof createImageBitmap==='function'&&src&&typeof src!=='string'){
+  try{return await createImageBitmap(src,{imageOrientation:'from-image'})}catch(e){}
+  try{return await createImageBitmap(src)}catch(e){}
+ }
+ const url=typeof src==='string'?src:URL.createObjectURL(src);
+ try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  return img;
+ }finally{if(url!==src)URL.revokeObjectURL(url)}
+}
+function ocrCanvas(w,h){const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w));cv.height=Math.max(1,Math.round(h));return cv}
+function ocrDrawScaled(src,targetLong){
+ const sw=src.width||src.naturalWidth,sh=src.height||src.naturalHeight;
+ const long=Math.max(sw,sh),scale=targetLong/long;
+ const cv=ocrCanvas(sw*scale,sh*scale),ctx=cv.getContext('2d');
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.drawImage(src,0,0,cv.width,cv.height);
+ return cv;
+}
+function ocrRotate(src,deg){
+ if(!deg)return src;
+ const rad=deg*Math.PI/180,swap=Math.abs(Math.round(deg))%180===90;
+ const cv=ocrCanvas(swap?src.height:src.width,swap?src.width:src.height),ctx=cv.getContext('2d');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.translate(cv.width/2,cv.height/2);ctx.rotate(rad);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(src,-src.width/2,-src.height/2);
+ return cv;
+}
+function ocrCrop(src,box){
+ const cv=ocrCanvas(box.w,box.h);
+ cv.getContext('2d').drawImage(src,box.x,box.y,box.w,box.h,0,0,box.w,box.h);
+ return cv;
+}
+function ocrGrayData(cv){
+ const ctx=cv.getContext('2d'),img=ctx.getImageData(0,0,cv.width,cv.height),d=img.data,g=new Uint8ClampedArray(cv.width*cv.height);
+ for(let i=0,j=0;i<d.length;i+=4,j++)g[j]=Math.round(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);
+ return{g,w:cv.width,h:cv.height};
+}
+function ocrCanvasFromGray(g,w,h){
+ const cv=ocrCanvas(w,h),ctx=cv.getContext('2d'),img=ctx.createImageData(w,h),d=img.data;
+ for(let j=0,i=0;j<g.length;j++,i+=4){d[i]=d[i+1]=d[i+2]=g[j];d[i+3]=255}
+ ctx.putImageData(img,0,0);return cv;
+}
+// Recorte automático no documento: caixa do conteúdo diferente do fundo.
+function ocrAutoCrop(cv){
+ try{
+  const small=ocrDrawScaled(cv,700),{g,w,h}=ocrGrayData(small);
+  const corners=[g[0],g[w-1],g[(h-1)*w],g[h*w-1]].sort((a,b)=>a-b);
+  const bg=(corners[1]+corners[2])/2;
+  const rows=new Float64Array(h),cols=new Float64Array(w);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(Math.abs(g[y*w+x]-bg)>30){rows[y]++;cols[x]++}
+  const trim=(arr,total)=>{let a=0,b=arr.length-1;const min=Math.max(2,total*0.002);
+   while(a<b&&arr[a]<min)a++;while(b>a&&arr[b]<min)b++;return[a,b]};
+  const[y0,y1]=trim(rows,w),[x0,x1]=trim(cols,h);
+  const bw=x1-x0+1,bh=y1-y0+1;
+  if(bw<w*0.35||bh<h*0.3||(bw>w*0.97&&bh>h*0.97))return cv;
+  const sx=cv.width/w,sy=cv.height/h,mx=bw*sx*0.02,my=bh*sy*0.02;
+  return ocrCrop(cv,{x:Math.max(0,x0*sx-mx),y:Math.max(0,y0*sy-my),
+   w:Math.min(cv.width,bw*sx+2*mx),h:Math.min(cv.height,bh*sy+2*my)});
+ }catch(e){return cv}
+}
+// Endireitar: procura o ângulo (-8°..8°) que maximiza a variância das linhas de texto.
+function ocrDeskewAngle(cv){
+ try{
+  const small=ocrDrawScaled(cv,640),{g,w,h}=ocrGrayData(small);
+  const pts=[];
+  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(g[y*w+x]<140)pts.push([x,y]);
+  if(pts.length<300)return 0;
+  const score=deg=>{const rad=deg*Math.PI/180,s=Math.sin(rad),c=Math.cos(rad);
+   const bins=new Float64Array(h+w);
+   for(const[x,y]of pts){const yy=Math.round(-x*s+y*c)+w;if(yy>=0&&yy<bins.length)bins[yy]++}
+   let m=0;for(const v of bins)m+=v; m/=bins.length;
+   let v2=0;for(const v of bins)v2+=(v-m)*(v-m);return v2};
+  let best=0,bestScore=score(0);
+  for(let d=-8;d<=8;d+=1){if(!d)continue;const s=score(d);if(s>bestScore){bestScore=s;best=d}}
+  for(const d of[best-0.5,best+0.5]){const s=score(d);if(s>bestScore){bestScore=s;best=d}}
+  return Math.abs(best)>=0.7?best:0;
+ }catch(e){return 0}
+}
+// Contraste por percentil + brilho/gama + nitidez (unsharp) — o "Photoshop" do aparelho.
+function ocrEnhanceGray(g,w,h){
+ const hist=new Float64Array(256);
+ for(const v of g)hist[v]++;
+ const total=g.length;let acc=0,lo=0,hi=255;
+ for(let i=0;i<256;i++){acc+=hist[i];if(acc>=total*0.01){lo=i;break}}
+ acc=0;for(let i=255;i>=0;i--){acc+=hist[i];if(acc>=total*0.01){hi=i;break}}
+ if(hi-lo<40){lo=Math.max(0,lo-20);hi=Math.min(255,hi+20)}
+ const lut=new Uint8ClampedArray(256);
+ for(let i=0;i<256;i++){let v=(i-lo)*255/Math.max(1,hi-lo);v=Math.pow(Math.min(255,Math.max(0,v))/255,0.92)*255;lut[i]=v}
+ const base=new Uint8ClampedArray(g.length);
+ for(let i=0;i<g.length;i++)base[i]=lut[g[i]];
+ // nitidez: original + 0.9*(original - borrado 3x3)
+ const out=new Uint8ClampedArray(base.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x;let sum=0,n=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=w||yy>=h)continue;sum+=base[yy*w+xx];n++}
+  out[i]=base[i]+0.9*(base[i]-sum/n);
+ }
+ return out;
+}
+function ocrOtsu(g,w,h,invert){
+ const hist=new Float64Array(256);for(const v of g)hist[v]++;
+ const total=g.length;let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+ let sumB=0,wB=0,max=0,thr=127;
+ for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=total-wB;if(!wF)break;
+  sumB+=i*hist[i];const mB=sumB/wB,mF=(sum-sumB)/wF,between=wB*wF*(mB-mF)*(mB-mF);
+  if(between>max){max=between;thr=i}}
+ const out=new Uint8ClampedArray(g.length);
+ for(let i=0;i<g.length;i++){const dark=g[i]<=thr;out[i]=(dark!==!!invert)?0:255}
+ return ocrCanvasFromGray(out,w,h);
+}
+function ocrAdaptive(g,w,h){
+ // limiar local (média da vizinhança via imagem integral): salva foto com sombra/reflexo
+ const integral=new Float64Array((w+1)*(h+1));
+ for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=g[y*w+x];
+  integral[(y+1)*(w+1)+x+1]=integral[y*(w+1)+x+1]+row}}
+ const win=Math.max(21,Math.round(Math.min(w,h)/18)|1),half=win>>1;
+ const out=new Uint8ClampedArray(g.length);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const x0=Math.max(0,x-half),x1=Math.min(w,x+half+1),y0=Math.max(0,y-half),y1=Math.min(h,y+half+1);
+  const s=integral[y1*(w+1)+x1]-integral[y0*(w+1)+x1]-integral[y1*(w+1)+x0]+integral[y0*(w+1)+x0];
+  const mean=s/((x1-x0)*(y1-y0));
+  out[y*w+x]=g[y*w+x]<mean-10?0:255;
+ }
+ return ocrCanvasFromGray(out,w,h);
+}
+function ocrSharpness(g,w,h){
+ // variância do laplaciano em miniatura: só mede, nunca barra foto boa
+ let mean=0,n=0;const vals=[];
+ for(let y=1;y<h-1;y+=2)for(let x=1;x<w-1;x+=2){
+  const v=g[(y-1)*w+x]+g[(y+1)*w+x]+g[y*w+x-1]+g[y*w+x+1]-4*g[y*w+x];
+  vals.push(v);mean+=v;n++}
+ if(!n)return 0;mean/=n;let v2=0;for(const v of vals)v2+=(v-mean)*(v-mean);
+ return v2/n;
+}
+// Prepara a imagem: orientação EXIF, recorte, endireitar e ampliar p/ ~2600px.
+async function ocrPrepare(src){
+ const bitmap=await ocrLoadSource(src);
+ const sw=bitmap.width||bitmap.naturalWidth,sh=bitmap.height||bitmap.naturalHeight;
+ let cv=ocrDrawScaled(bitmap,Math.min(3000,Math.max(1600,Math.max(sw,sh))));
+ cv=ocrAutoCrop(cv);
+ const angle=ocrDeskewAngle(cv);
+ if(angle)cv=ocrRotate(cv,angle);
+ const long=Math.max(cv.width,cv.height);
+ const target=long<2400?2600:Math.min(3000,long);
+ const color=ocrDrawScaled(cv,target);
+ const{g,w,h}=ocrGrayData(color);
+ const enhancedGray=ocrEnhanceGray(g,w,h);
+ return{color,w,h,angle,sharpness:ocrSharpness(g,w,h),
+  enhanced:()=>ocrCanvasFromGray(enhancedGray,w,h),
+  adaptive:()=>ocrAdaptive(enhancedGray,w,h),
+  otsu:()=>ocrOtsu(enhancedGray,w,h,false),
+  inverted:()=>ocrOtsu(enhancedGray,w,h,true)};
+}
+// ---------- campos: extração tolerante a confusão de OCR + validação ----------
+const OCR_COLORS=['PRETO','PRETA','BRANCO','BRANCA','PRATA','CINZA','GRAFITE','VERMELHO','VERMELHA','AZUL','VERDE','AMARELO','AMARELA','MARROM','BEGE','DOURADO','DOURADA','LARANJA','ROXO','ROXA','ROSA','VINHO','CHUMBO','FUME','FUMÊ'];
+function ocrNoAccent(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function ocrDigitize(s){return String(s||'').toUpperCase().replace(/[OQDC]/g,'0').replace(/[IL|]/g,'1').replace(/Z/g,'2').replace(/S/g,'5').replace(/G/g,'6').replace(/B/g,'8')}
+// Só converte letra->dígito em token que já tem dígito (não destrói REGISTRO/ANO/CPF)
+function ocrDigitizeText(s){return String(s||'').replace(/[A-Z0-9]+/g,tok=>/\d/.test(tok)?ocrDigitize(tok):tok)}
+function ocrValidCpf(d){
+ if(!/^\d{11}$/.test(d)||/^(\d)\1{10}$/.test(d))return false;
+ for(const len of[9,10]){let sum=0;for(let i=0;i<len;i++)sum+=+d[i]*(len+1-i);
+  let dig=(sum*10)%11;if(dig===10)dig=0;if(dig!==+d[len])return false}
+ return true;
+}
+function ocrFixPlate(raw){
+ const t=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(t.length!==7)return'';
+ const letter=c=>({'0':'O','1':'I','5':'S','8':'B','2':'Z','6':'G'}[c]||c);
+ const digit=c=>({'O':'0','Q':'0','D':'0','I':'1','L':'1','Z':'2','S':'5','G':'6','B':'8'}[c]||c);
+ const plate=letter(t[0])+letter(t[1])+letter(t[2])+digit(t[3])+t[4]+digit(t[5])+digit(t[6]);
+ return/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(plate)?plate:'';
+}
+function plateFromText(text){
+ const up=String(text||'').toUpperCase();
+ const direct=up.match(/\b[A-Z]{3}[-\s]?\d[A-Z0-9]\d{2}\b/);
+ if(direct)return ocrFixPlate(direct[0]);
+ for(const tok of up.split(/[^A-Z0-9]+/)){
+  if(tok.length===7){const p=ocrFixPlate(tok);if(p)return p}
+ }
+ const joined=up.replace(/[^A-Z0-9]/g,' ');
+ const m=joined.match(/\b[A-Z0-9]{3}\s[A-Z0-9]\s?[A-Z0-9]\s?\d{2}\b/);
+ return m?ocrFixPlate(m[0]):'';
+}
+function ocrExtractFields(text,kind){
+ const raw=String(text||''),up=ocrNoAccent(raw).toUpperCase().replace(/\s+/g,' ');
+ const digitUp=ocrDigitizeText(up),fields={};
+ const put=(field,value,score,label)=>{if(value&&(!fields[field]||score>fields[field].score))fields[field]={value,score,label}};
+ // CPF (com dígito verificador: foto boa entra mesmo se uma letra confundiu)
+ for(const m of digitUp.matchAll(/\b(\d{3})\.?(\d{3})\.?(\d{3})-?(\d{2})\b/g)){
+  const cpf=m[1]+m[2]+m[3]+m[4];
+  if(ocrValidCpf(cpf))put('cpf',cpf,10,'CPF');
+ }
+ const cpfLabel=digitUp.match(/CPF\D{0,12}(\d{11})/);
+ if(cpfLabel&&ocrValidCpf(cpfLabel[1]))put('cpf',cpfLabel[1],11,'CPF');
+ // datas válidas; validade = a rotulada ou a futura mais distante
+ const dates=[];
+ for(const m of digitUp.matchAll(/\b([0-3]\d)[\/.\-]([01]\d)[\/.\-]((?:19|20)\d{2})\b/g)){
+  const d=+m[1],mo=+m[2],y=+m[3];
+  if(d>=1&&d<=31&&mo>=1&&mo<=12)dates.push({str:m[1]+'/'+m[2]+'/'+m[3],time:Date.UTC(y,mo-1,d),idx:m.index});
+ }
+ if(kind==='cnh'){
+  const reg=digitUp.match(/(?:REGISTRO|NUMERO|N[º°O.]?)\D{0,16}(\d{11})\b/);
+  if(reg&&!/^(\d)\1{10}$/.test(reg[1]))put('cnh',reg[1],10,'nº CNH');
+  if(!fields.cnh)for(const m of digitUp.matchAll(/\b(\d{11})\b/g)){
+   if(!fields.cpf||m[1]!==fields.cpf.value){put('cnh',m[1],6,'nº CNH');break}
+  }
+  const cat=up.match(/CAT(?:EGORIA)?\.?\s*[:\-]?\s*(ACC|AB|AC|AD|AE|A|B|C|D|E)\b/);
+  if(cat)put('cnhcat',cat[1],9,'categoria');
+  const valIdx=up.search(/VALIDADE|VALIDO ATE|VENCIMENTO/);
+  let validity=null;
+  if(valIdx>=0)validity=dates.filter(d=>Math.abs(d.idx-valIdx)<90).sort((a,b)=>Math.abs(a.idx-valIdx)-Math.abs(b.idx-valIdx))[0];
+  if(!validity){const future=dates.filter(d=>d.time>Date.now()-86400000*365).sort((a,b)=>b.time-a.time);validity=future[0]}
+  if(validity)put('cnhvalid',validity.str,9,'validade');
+  if(/NAO EXERCE|SEM ATIVIDADE REMUNERADA/.test(up))put('cnhEar','não',8,'EAR');
+  else if(/EXERCE ATIVIDADE REMUNERADA|ATIVIDADE REMUNERADA|\bEAR\b/.test(up))put('cnhEar','sim',9,'EAR');
+ }
+ // nome (CNH ou proprietário do CRLV)
+ const nome=up.match(/(?:NOME|PROPRIETARIO|CONDUTOR)\s*[:\-]?\s+([A-Z]{2,}(?: [A-Z]{2,}){1,6}?)(?=\s+(?:CPF|DATA|DOC|FILIACAO|REGISTRO|NASCIMENTO|VALIDADE|CATEGORIA|PLACA|RENAVAM|CHASSI)\b|$)/);
+ if(nome&&!/REPUBLICA|FEDERATIVA|HABILITACAO|TRANSITO|DETRAN|LICENCIAMENTO/.test(nome[1]))
+  put('name',nome[1].trim().toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()),8,'nome');
+ if(kind==='car'){
+  const plate=plateFromText(raw);
+  if(plate)put('plate',plate,/PLACA/.test(up)?10:8,'placa');
+  const anoFabMod=digitUp.match(/\b((?:19|20)\d{2})\s*\/\s*((?:19|20)\d{2})\b/);
+  const anoLabel=digitUp.match(/ANO(?:\s*(?:FAB|MODELO|MOD))?\D{0,14}((?:19|20)\d{2})\b/);
+  const maxYear=new Date().getFullYear()+1;
+  if(anoFabMod&&+anoFabMod[2]>=1980&&+anoFabMod[2]<=maxYear)put('year',anoFabMod[2],10,'ano');
+  else if(anoLabel&&+anoLabel[1]>=1980&&+anoLabel[1]<=maxYear)put('year',anoLabel[1],9,'ano');
+  const corLabel=up.match(new RegExp('COR\\s*[:\\-]?\\s*('+OCR_COLORS.join('|')+')\\b'));
+  if(corLabel)put('color',corLabel[1].toLowerCase(),10,'cor');
+  else{const corAny=up.match(new RegExp('\\b('+OCR_COLORS.join('|')+')\\b'));
+   if(corAny)put('color',corAny[1].toLowerCase(),5,'cor')}
+  const modelo=up.match(/(?:MARCA\s*\/?\s*MODELO|MARCA|MODELO|VEICULO)\s*[:\-]?\s*([A-Z0-9][A-Z0-9 \-\/]{3,42}?)(?=\s+(?:ANO|PLACA|CHASSI|COR|COMBUSTIVEL|RENAVAM|ESPECIE|TIPO|CATEGORIA)\b|$)/);
+  if(modelo&&/[A-Z]{3,}/.test(modelo[1]))put('vehicle',modelo[1].trim(),9,'veículo/modelo');
+  if(!fields.vehicle){
+   const brand=up.match(/\b(FIAT|VOLKSWAGEN|VW|CHEVROLET|GM|FORD|TOYOTA|HONDA|HYUNDAI|RENAULT|NISSAN|JEEP|PEUGEOT|CITROEN|MITSUBISHI|KIA|MERCEDES(?:-BENZ)?|BMW|AUDI|YAMAHA|SUZUKI|KASINSKI|SHINERAY)\s+([A-Z0-9][A-Z0-9\-]{1,20}(?: [A-Z0-9][A-Z0-9\-]{1,20})?)/);
+   if(brand)put('vehicle',(brand[1]+' '+brand[2]).trim(),7,'veículo/modelo');
+  }
+ }
+ return fields;
+}
+function ocrVoteFields(passes){
+ const votes={};
+ for(const pass of passes){
+  const weight=0.35+Math.min(100,Math.max(0,pass.confidence||0))/100;
+  for(const[field,info]of Object.entries(pass.fields||{})){
+   votes[field]=votes[field]||{};
+   const cur=votes[field][info.value]||{value:info.value,label:info.label,score:0,count:0};
+   cur.score+=info.score*weight;cur.count++;
+   if(cur.count>1)cur.score+=2; // concordância entre passadas vale mais
+   votes[field][info.value]=cur;
+  }
+ }
+ const chosen={};
+ for(const[field,options]of Object.entries(votes)){
+  const best=Object.values(options).sort((a,b)=>b.score-a.score)[0];
+  if(best&&best.score>=4)chosen[field]=best;
+ }
+ return chosen;
+}
+function fillOcr(id,val){
+ const el=$(id);if(!el||!val)return;
+ if(!el.value||el.dataset.ocrFilled==='1'){el.value=val;el.dataset.ocrFilled='1'}
+}
+function fillIf(id,val){fillOcr(id,val)}
+function applyDocFields(chosen,kind){
+ const found=[];
+ const apply=(field,ids)=>{const info=chosen[field];if(!info)return;
+  for(const id of ids)fillOcr(id,info.value);found.push(info.label)};
+ apply('name',['dname','dpixname']);
+ apply('cpf',['dcpf']);
+ if(kind==='cnh'){apply('cnh',['dcnh']);apply('cnhcat',['dcnhcat']);
+  apply('cnhvalid',['dcnhvalid']);apply('cnhEar',['dcnhEar'])}
+ else{apply('plate',['dplate']);apply('year',['dyear']);
+  apply('color',['ddoccolor','dcolor']);apply('vehicle',['dvehicle'])}
+ return found;
+}
+function parseDoc(text,kind){
+ const chosen=ocrVoteFields([{text,confidence:80,fields:ocrExtractFields(text,kind)}]);
+ return applyDocFields(chosen,kind);
+}
+function ocrDocStrong(kind,chosen){
+ if(kind==='cnh')return!!(chosen.cnh&&(chosen.cnhvalid||chosen.cnhcat||chosen.cpf));
+ return!!(chosen.plate&&(chosen.year||chosen.color||chosen.vehicle));
+}
+// Várias passadas com variantes/configurações; para cedo quando já leu bem.
+async function ocrStrong(src,opts){
+ opts=opts||{};
+ const prep=await ocrPrepare(src);
+ const kind=opts.kind||'';
+ const plan=[
+  {name:'ampliada, contraste e nitidez',make:()=>prep.enhanced(),psm:'6'},
+  {name:'limiar adaptativo (sombra/reflexo)',make:()=>prep.adaptive(),psm:'6'},
+  {name:'original recortada e ampliada',make:()=>prep.color,psm:'4'},
+  {name:'limiar de Otsu',make:()=>prep.otsu(),psm:'11'},
+  {name:'girada 90°',make:()=>ocrRotate(prep.enhanced(),90),psm:'6'},
+  {name:'girada 270°',make:()=>ocrRotate(prep.enhanced(),270),psm:'6'},
+  {name:'invertida',make:()=>prep.inverted(),psm:'6'},
+  {name:'de cabeça para baixo',make:()=>ocrRotate(prep.enhanced(),180),psm:'6'},
+ ];
+ const maxPasses=opts.maxPasses||(kind?plan.length:3);
+ const passes=[];let bestText='',bestConfidence=0;
+ for(let i=0;i<Math.min(maxPasses,plan.length);i++){
+  const step=plan[i];
+  if(opts.onStatus)opts.onStatus('Lendo com qualidade reforçada — passada '+(i+1)+': '+step.name+'…');
+  let result;
+  try{
+   result=await ocrRecognize(step.make(),{psm:step.psm,whitelist:opts.whitelist,
+    onProgress:p=>{if(opts.onProgress)opts.onProgress((i+p)/Math.min(maxPasses,plan.length))}});
+  }catch(e){continue}
+  const fields=kind?ocrExtractFields(result.text,kind):{};
+  passes.push({text:result.text,confidence:result.confidence,fields,variant:step.name});
+  if((result.confidence||0)>bestConfidence||result.text.length>bestText.length*1.4){
+   bestConfidence=result.confidence||0;bestText=result.text}
+  if(kind&&passes.length>=2){
+   const chosen=ocrVoteFields(passes);
+   const count=Object.keys(chosen).length;
+   if(ocrDocStrong(kind,chosen)&&(count>=(kind==='cnh'?4:3)||bestConfidence>=72))break;
+  }
+  if(!kind&&passes.length>=2&&bestConfidence>=78&&bestText.replace(/\W/g,'').length>120)break;
+ }
+ const chosen=kind?ocrVoteFields(passes):{};
+ const allText=passes.map(p=>p.text).join('\n');
+ const alnum=allText.replace(/[^A-Za-zÀ-ÿ0-9]/g,'').length;
+ return{text:bestText||allText,allText,confidence:bestConfidence,passes,chosen,
+  quality:{sharpness:prep.sharpness,width:prep.w,height:prep.h,angle:prep.angle},
+  illegible:!Object.keys(chosen).length&&alnum<25&&bestConfidence<38};
+}
+async function ocrImage(file,progId){
+ // cardápio/catálogo: também usa o pipeline reforçado (menos passadas)
+ const bar=$(progId||'docProg');
+ const r=await ocrStrong(file,{maxPasses:3,
+  onProgress:p=>{if(bar)bar.value=Math.round(p*100)}});
+ // junta as passadas sem repetir linha, p/ não perder item nem duplicar
+ const seen=new Set(),lines=[];
+ for(const pass of r.passes)for(const line of pass.text.split(/\n+/)){
+  const key=line.trim().toLowerCase();if(key&&!seen.has(key)){seen.add(key);lines.push(line.trim())}}
+ return lines.join('\n')||r.text;
+}
+async function pdfText(file,maxPages,opts){
+ opts=opts||{};
+ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const buf=await file.arrayBuffer();
+ const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+ let text='';const embedded=[];
+ for(let i=1;i<=Math.min(pdf.numPages,maxPages||3);i++){
+  const page=await pdf.getPage(i);
+  const tc=await page.getTextContent();
+  embedded.push(tc.items.map(x=>x.str).join(' '));
+ }
+ text=embedded.join(' ');
+ if(text.replace(/\W/g,'').length>=60&&!opts.kind)return text;
+ if(opts.kind&&Object.keys(ocrExtractFields(text,opts.kind)).length>=3)return text;
+ // PDF escaneado: renderiza grande (~300 dpi) e lê com o pipeline reforçado
+ const ocrParts=[];
+ for(let i=1;i<=Math.min(pdf.numPages,maxPages||3);i++){
+  const page=await pdf.getPage(i);
+  const base=page.getViewport({scale:1});
+  const scale=Math.min(4,Math.max(2,2600/Math.max(base.width,base.height)));
+  const vp=page.getViewport({scale});
+  const cv=ocrCanvas(vp.width,vp.height);
+  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  const r=await ocrStrong(cv,{kind:opts.kind,maxPasses:opts.kind?6:3,
+   onStatus:opts.onStatus,onProgress:opts.onProgress});
+  ocrParts.push(r.allText);
+  if(opts.kind&&ocrDocStrong(opts.kind,r.chosen))break;
+ }
+ return(text+' '+ocrParts.join('\n')).trim();
+}
+async function readDoc(input,kind){
+ const file=input.files&&input.files[0];if(!file)return;
+ const st=$('docStatus'),bar=$('docProg');
+ bar.classList.remove('hidden');bar.value=5;
+ const label=kind==='cnh'?'a CNH':'o documento do carro';
+ st.textContent='Lendo '+label+' no seu celular com qualidade reforçada…';
+ try{
+  let result;
+  if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+   const text=await pdfText(file,3,{kind,
+    onStatus:s=>{st.textContent=s},
+    onProgress:p=>{bar.value=Math.round(5+p*90)}});
+   const chosen=ocrVoteFields([{text,confidence:85,fields:ocrExtractFields(text,kind)}]);
+   result={chosen,illegible:!Object.keys(chosen).length&&text.replace(/\W/g,'').length<25,passes:[{variant:'PDF'}]};
+  }else{
+   result=await ocrStrong(file,{kind,
+    onStatus:s=>{st.textContent=s},
+    onProgress:p=>{bar.value=Math.round(5+p*90)}});
+  }
+  bar.value=100;
+  const found=applyDocFields(result.chosen,kind);
+  docOcrRead[kind]=ocrDocStrong(kind,result.chosen);
+  if(found.length){
+   st.innerHTML='✅ Lido automaticamente: <b>'+esc(found.join(', '))+'</b>. Confira os campos abaixo e complete o que faltar; com CNH e documento do carro em dia, carro até 20 anos em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional), a confirmação é automática ao cadastrar.';
+  }else if(result.illegible){
+   st.innerHTML='⚠️ Depois de ampliar, recortar, endireitar e tentar várias leituras, o documento ficou <b>realmente ilegível</b>. Aí sim, tire outra foto com o documento inteiro, boa luz e sem reflexo — ou preencha manualmente.';
+  }else{
+   st.innerHTML='⚠️ Li a imagem, mas não identifiquei os campos com segurança. Confira e preencha manualmente abaixo — não precisa tirar outra foto se ela está nítida.';
+  }
+ }catch(e){
+  st.textContent='⚠️ Leitura indisponível agora (sem internet para baixar o leitor gratuito?). Preencha manualmente e tente de novo depois.';
+ }
+ setTimeout(()=>bar.classList.add('hidden'),1500);
+}
 
 let vehicleMedia={type:'',count:0,plate:''};
-function plateFromText(text){const m=String(text||'').toUpperCase().replace(/[^A-Z0-9]/g,' ').match(/\b[A-Z]{3}\s?\d[A-Z0-9]\s?\d{2}\b/);return m?m[0].replace(/\s/g,''):''}
-async function ocrVehicleImage(src,bar,idx,total){try{const text=await ocrImage(src,'mediaProg');bar.value=Math.round(((idx+1)/total)*100);return plateFromText(text)}catch(e){return ''}}
-async function videoFrames(file,bar){return new Promise(resolve=>{const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';const frames=[];v.onloadedmetadata=async()=>{const dur=Math.min(v.duration||0,120),times=dur?[0,.15,.3,.45,.6,.75,.9].map(x=>Math.max(0,dur*x-0.05)):[0];for(let i=0;i<times.length;i++){await new Promise(done=>{const to=setTimeout(done,2500);v.onseeked=()=>{clearTimeout(to);done()};try{v.currentTime=times[i]}catch(e){clearTimeout(to);done()}});const cv=document.createElement('canvas'),scale=Math.min(1,960/(v.videoWidth||960));cv.width=Math.max(320,Math.round((v.videoWidth||960)*scale));cv.height=Math.max(180,Math.round((v.videoHeight||540)*scale));try{cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);frames.push(cv.toDataURL('image/jpeg',0.85))}catch(e){}bar.value=Math.round(((i+1)/times.length)*40)}URL.revokeObjectURL(url);resolve(frames)};v.onerror=()=>{URL.revokeObjectURL(url);resolve(frames)};v.src=url})}
-async function readVehicleMedia(input,type){const files=[...(input.files||[])];if(!files.length)return;const st=$('mediaStatus'),bar=$('mediaProg');bar.classList.remove('hidden');bar.value=5;st.textContent=type==='video'?'Lendo o vídeo 360° no seu celular e procurando a placa…':'Lendo as fotos guiadas no seu celular e procurando a placa…';
+async function ocrVehicleImage(src,bar,idx,total){
+ try{
+  // placa: variantes reforçadas + só letras/números, votação entre passadas
+  const r=await ocrStrong(src,{maxPasses:4,whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
+   onProgress:p=>{bar.value=Math.round(((idx+p)/Math.max(1,total))*100)}});
+  const votes={};
+  for(const pass of r.passes){
+   const plate=plateFromText(pass.text);
+   if(plate)votes[plate]=(votes[plate]||0)+1+(pass.confidence||0)/100;
+  }
+  const best=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0];
+  return best?best[0]:plateFromText(r.allText);
+ }catch(e){return ''}
+}
+async function videoFrames(file,bar){return new Promise(resolve=>{const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';const frames=[];v.onloadedmetadata=async()=>{const dur=Math.min(v.duration||0,120),times=dur?[0,.15,.3,.45,.6,.75,.9].map(x=>Math.max(0,dur*x-0.05)):[0];for(let i=0;i<times.length;i++){await new Promise(done=>{const to=setTimeout(done,2500);v.onseeked=()=>{clearTimeout(to);done()};try{v.currentTime=times[i]}catch(e){clearTimeout(to);done()}});const cv=document.createElement('canvas'),scale=Math.min(1,1280/(v.videoWidth||1280));cv.width=Math.max(320,Math.round((v.videoWidth||960)*scale));cv.height=Math.max(180,Math.round((v.videoHeight||540)*scale));try{cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);frames.push(cv.toDataURL('image/jpeg',0.92))}catch(e){}bar.value=Math.round(((i+1)/times.length)*40)}URL.revokeObjectURL(url);resolve(frames)};v.onerror=()=>{URL.revokeObjectURL(url);resolve(frames)};v.src=url})}
+async function readVehicleMedia(input,type){const files=[...(input.files||[])];if(!files.length)return;const st=$('mediaStatus'),bar=$('mediaProg');bar.classList.remove('hidden');bar.value=5;st.textContent=type==='video'?'Lendo o vídeo 360° no seu celular e procurando a placa com qualidade reforçada…':'Lendo as fotos guiadas no seu celular e procurando a placa com qualidade reforçada…';
  try{let images=[],count=0;if(type==='video'){count=1;images=await videoFrames(files[0],bar)}else{count=Math.min(files.length,8);images=files.slice(0,8)}
-  let plate='';for(let i=0;i<images.length&&!plate;i++)plate=await ocrVehicleImage(images[i],bar,i,Math.max(1,images.length));
+  const votes={};let plate='';
+  for(let i=0;i<images.length;i++){
+   const found=await ocrVehicleImage(images[i],bar,i,Math.max(1,images.length));
+   if(found){votes[found]=(votes[found]||0)+1;
+    plate=Object.entries(votes).sort((a,b)=>b[1]-a[1])[0][0];
+    if(votes[found]>=2)break} // mesma placa em 2 imagens: confirma e para
+  }
   vehicleMedia={type,count,plate};if(plate)$('dmediaplate').value=plate;bar.value=100;
   const docPlate=($('dplate').value||'').replace(/[\s-]/g,'').toUpperCase(),colorOk=$('dcolor').value&&$('ddoccolor').value&&$('dcolor').value.trim().toLowerCase()===$('ddoccolor').value.trim().toLowerCase();
-  st.innerHTML=plate?(plate===docPlate?('✅ Placa lida no '+(type==='video'?'vídeo 360°':'fotos guiadas')+': <b>'+esc(plate)+'</b> — confere com o documento'+(colorOk?' e a cor também confere. Confirmação automática ao cadastrar, se o restante estiver em dia.':'. Confira a cor do carro e a cor do documento.')):('⚠️ Placa lida: <b>'+esc(plate)+'</b>, diferente da placa do documento ('+esc(docPlate||'não lida')+'). Confira; se divergir mesmo, fica pendência para a Gestão.')):'⚠️ Não consegui ler a placa nas imagens. Filme/fotografe a placa de perto, com boa luz, ou digite a placa lida no campo abaixo — divergência fica pendência para a Gestão.';
+  st.innerHTML=plate?(plate===docPlate?('✅ Placa lida no '+(type==='video'?'vídeo 360°':'fotos guiadas')+': <b>'+esc(plate)+'</b> — confere com o documento'+(colorOk?' e a cor também confere. Confirmação automática ao cadastrar, se o restante estiver em dia.':'. Confira a cor do carro e a cor do documento.')):('⚠️ Placa lida: <b>'+esc(plate)+'</b>, diferente da placa do documento ('+esc(docPlate||'não lida')+'). Confira; se divergir mesmo, fica pendência para a Gestão.')):'⚠️ Não consegui ler a placa nas imagens mesmo ampliando e tentando várias leituras. Filme/fotografe a placa de perto, com boa luz, ou digite a placa lida no campo abaixo — divergência fica pendência para a Gestão.';
  }catch(e){st.textContent='⚠️ Leitura do vídeo/fotos indisponível agora. Envie de novo ou preencha a placa lida; a Gestão confere a pendência.'}
  setTimeout(()=>bar.classList.add('hidden'),1500)}
 
