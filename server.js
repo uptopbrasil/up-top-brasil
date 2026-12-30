@@ -25,7 +25,7 @@ function getSet(k,d){const r=db.prepare('SELECT v FROM settings WHERE k=?').get(
 function setSet(k,v){db.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run(k,JSON.stringify(v))}
 if(!getSet('fares'))setSet('fares',DEFAULT_FARES);
 else{const f=getSet('fares');if(f.moto&&f.moto.base===9.9&&f.economico&&f.economico.base===9.9&&f.executivo&&f.executivo.base===15)setSet('fares',DEFAULT_FARES)}
-if(!getSet('food_fees'))setSet('food_fees',DEFAULT_FOOD_FEES);
+if(getSet('fares_version')!==2){setSet('fares',DEFAULT_FARES);setSet('food_fees',DEFAULT_FOOD_FEES);setSet('fares_version',2)}
 if(!getSet('food_split'))setSet('food_split',{restaurante:70,entregador:20,plataforma:10});
 if(getSet('cashback_pct')===undefined||getSet('cashback_pct')===null)setSet('cashback_pct',5);
 const hash=s=>crypto.scryptSync(String(s),'uptop-brasil-salt-v1',32).toString('hex');
@@ -68,7 +68,7 @@ const server=http.createServer(async(req,res)=>{
     const info=db.prepare('INSERT INTO food_restaurants(matricula,name,city,phone,pass_hash,pix_key,pix_bank,pix_name,created_at) VALUES(?,?,?,?,?,?,?,?,?)').run(nextMatricula('',b.phone),b.name,b.city||'',String(b.phone).replace(/\D/g,''),hash(b.password),b.pix_key||null,b.pix_bank||null,b.pix_name||b.name,now());
     const r=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(info.lastInsertRowid);return send(res,201,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r),note:'Restaurante aguarda aprovação da Gestão.'})}
   if(req.method==='POST'&&p==='/api/food/restaurants/login'){const b=await body(req);const r=db.prepare('SELECT * FROM food_restaurants WHERE matricula=?').get(matriculaNumber(b.matricula));if(!r||hash(b.password||'')!==r.pass_hash)return send(res,401,{error:'Login ou senha inválidos.'});return send(res,200,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r)})}
-  if(req.method==='POST'&&p==='/api/estimate'){const b=await body(req);const km=haversine(+b.olat,+b.olng,+b.dlat,+b.dlng);const out={};for(const c of Object.keys(getSet('fares')))out[c]={km:money(km),price:price(c,km)};return send(res,200,out)}
+  if(req.method==='POST'&&p==='/api/estimate'){const b=await body(req);if(![b.olat,b.olng,b.dlat,b.dlng].every(v=>Number.isFinite(+v)))return send(res,400,{error:'Escolha o destino na lista e ligue o GPS.'});const km=haversine(+b.olat,+b.olng,+b.dlat,+b.dlng);const out={fares:getSet('fares'),food_fees:getSet('food_fees')};for(const c of Object.keys(getSet('fares')))out[c]={km:money(km),price:price(c,km)};return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);if(!b.name||!b.cpf||!b.phone||String(b.pin||'').length<4)return send(res,400,{error:'Nome, CPF, celular e PIN de no mínimo 4 dígitos.'});
     const m=nextMatricula(b.cpf,b.phone);
     const info=db.prepare('INSERT INTO passengers(matricula,name,cpf,phone,pin_hash,created_at) VALUES(?,?,?,?,?,?)').run(m,b.name,String(b.cpf).replace(/\D/g,''),String(b.phone).replace(/\D/g,''),hash(b.pin),now());
