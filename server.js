@@ -41,6 +41,7 @@ if(getSet('fares_version')!==2){setSet('fares',DEFAULT_FARES);setSet('food_fees'
 if(getSet('food_fees_version')!==2){setSet('food_fees',DEFAULT_FOOD_FEES);setSet('food_fees_version',2)}
 const FOOD_PLATFORM_PCT=5;
 const FOOD_MIN_ORDER=19.90; // pedido mínimo em comida, antes da entrega
+const FOOD_CASHBACK_MIN=49.90; // compra a partir de R$ 49,90 gera 15% de desconto do estabelecimento na próxima compra
 if(!getSet('food_split')||getSet('food_split').plataforma!==5)setSet('food_split',{restaurante:95,plataforma:5,entregador:'taxa_entrega_separada'});
 if(getSet('cashback_pct')===undefined||getSet('cashback_pct')===null)setSet('cashback_pct',5);
 const hash=s=>crypto.scryptSync(String(s),'uptop-brasil-salt-v1',32).toString('hex');
@@ -462,7 +463,7 @@ const server=http.createServer(async(req,res)=>{
     if(act==='accept-delivery'){if(s.role!=='driver'||order.driver_id!==s.uid||order.status!=='chamando_entregador')return send(res,403,{error:'Chamada não é sua.'});const drv=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);if(!drv.online||!drv.loc_at||Date.now()-new Date(drv.loc_at).getTime()>=GPS_FRESH_MS)return send(res,403,{error:'Você está offline ou sem GPS atualizado. Fique online para aceitar.'});db.prepare("UPDATE food_orders SET status='aceito_entregador' WHERE id=?").run(id)}
     if(act==='reject-delivery'){if(s.role!=='driver'||order.driver_id!==s.uid||order.status!=='chamando_entregador')return send(res,403,{error:'Chamada não é sua ou já foi encerrada.'});order=nextFoodDriver(order);return send(res,200,{order:pubFoodOrder(order)})}
     if(act==='start'){if(s.role!=='driver'||order.driver_id!==s.uid)return send(res,403,{error:'Pedido não é seu.'});db.prepare("UPDATE food_orders SET status='em_entrega' WHERE id=?").run(id)}
-    if(act==='finish'){if(s.role!=='driver'||order.driver_id!==s.uid)return send(res,403,{error:'Pedido não é seu.'});const earned=order.items_total>50?money(order.items_total*0.15):0;db.prepare("UPDATE food_orders SET status='finalizado',food_cashback_earned=?,finished_at=? WHERE id=?").run(earned,now(),id);db.prepare('UPDATE passengers SET food_discount=?,food_discount_restaurant_id=? WHERE id=?').run(earned,earned?order.restaurant_id:null,order.passenger_id)}
+    if(act==='finish'){if(s.role!=='driver'||order.driver_id!==s.uid)return send(res,403,{error:'Pedido não é seu.'});const earned=order.items_total>=FOOD_CASHBACK_MIN?money(order.items_total*0.15):0;db.prepare("UPDATE food_orders SET status='finalizado',food_cashback_earned=?,finished_at=? WHERE id=?").run(earned,now(),id);db.prepare('UPDATE passengers SET food_discount=?,food_discount_restaurant_id=? WHERE id=?').run(earned,earned?order.restaurant_id:null,order.passenger_id)}
     if(act==='pix-confirm'){if(s.role!=='restaurant'||order.restaurant_id!==s.uid)return send(res,403,{error:'Pedido não é seu.'});db.prepare("UPDATE food_orders SET pix_status='confirmado' WHERE id=?").run(id)}
     return send(res,200,{order:pubFoodOrder(db.prepare('SELECT * FROM food_orders WHERE id=?').get(id))})}
   if(req.method==='POST'&&p==='/api/rides'){const b=await body(req);if(s.role!=='passenger')return send(res,403,{error:'Só passageiro pede corrida.'});
