@@ -50,8 +50,7 @@ header{position:sticky;top:0;background:rgba(0,0,0,.92);border-bottom:1px solid 
 .top img{width:64px;height:64px;border-radius:14px;display:block;flex:0 0 auto}
 .brand{font-size:24px;font-weight:800;letter-spacing:.2px}
 .brand small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
-.urbanTag{display:block;font-size:10px;font-weight:800;letter-spacing:5px;color:#7db8ff;margin-top:1px}
-.heroBrand{font-size:30px;font-weight:900;margin-top:16px}.heroBrand .urbanTag{font-size:11px;letter-spacing:6px}
+.heroBrand{font-size:30px;font-weight:900;margin-top:16px}
 .top nav{margin-left:auto;display:flex;gap:18px;align-items:center;font-weight:600}
 .top nav a{text-decoration:none;color:var(--muted)}
 .top nav a:hover{color:#fff}
@@ -113,7 +112,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <header>
   <div class="wrap top">
     <img class="officialLogo officialLogoTop" src="/logo.png" alt="Logo oficial Up Top Brasil">
-    <div class="brand">Up Top Brasil<span class="urbanTag">URBAN</span><small>Mobilidade para todo o Brasil</small></div>
+    <div class="brand">Up Top Brasil<small>Mobilidade para todo o Brasil</small></div>
     <nav>
       <a href="#passageiro">Passageiro</a>
       <a href="#motorista">Motorista</a>
@@ -126,9 +125,9 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <main class="wrap">
   <div class="hero">
     <img class="officialLogo officialLogoHero" src="/logo.png" alt="Logo oficial Up Top Brasil">
-    <div class="heroBrand">Up Top Brasil<span class="urbanTag">URBAN</span></div>
+    <div class="heroBrand">Up Top Brasil</div>
     <h1>Sua corrida, do seu jeito,<br>em qualquer cidade do Brasil</h1>
-    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, a corrida procura motoristas em até <b>15 km</b> de você — pode ser da cidade vizinha dentro desse raio, nunca além de 15 km nem de região distante.</p>
+    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, com o <b>GPS ligado</b>, a <b>1ª rodada</b> procura motoristas em até <b>15 km</b> de você e a <b>2ª rodada</b> amplia para até <b>20 km</b> — pode ser da cidade vizinha dentro do raio, nunca além de 20 km nem de região distante. A fila é ordenada pela distância real nas vias do mapa (OSRM); se o mapa não responder, vale a linha reta.</p>
     <div class="actions">
       <a class="btn btn-app" href="https://up-top-brasil.onrender.com/">Abrir o aplicativo</a>
       <a class="btn btn-ghost" href="#motorista">Quero ser motorista</a>
@@ -171,7 +170,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
           <li>Up Moto, Up Economic e Up Executive na cidade</li>
           <li>Up Viagem para outra cidade</li>
           <li>Busque e confira motoristas disponíveis por cidade/estado antes de pedir</li>
-          <li>Chamada em até 15 km — cidade vizinha dentro do raio pode atender; além de 15 km, nunca</li>
+          <li>GPS obrigatório do passageiro e do motorista</li><li>Chamada em rodadas: 1ª até 15 km, 2ª até 20 km — cidade vizinha dentro do raio pode atender; além de 20 km, nunca</li><li>Motorista mais próximo pelas vias do mapa (OSRM), com linha reta se o mapa não responder</li>
           <li>Acompanhe o motorista no mapa e converse pelo chat</li>
           <li>Agende sua viagem com antecedência</li>
         </ul>
@@ -198,7 +197,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <p class="sub">Três passos, sem complicação.</p>
     <div class="steps">
       <div class="step"><b class="num">1</b><h3>Abra o aplicativo</h3><p>Toque em “Abrir o aplicativo”, escolha Passageiro ou Motorista e faça o primeiro cadastro. Depois, é só entrar.</p></div>
-      <div class="step"><b class="num">2</b><h3>Peça ou fique online</h3><p>O passageiro informa o destino; o motorista fica online e recebe a chamada de quem está mais perto.</p></div>
+      <div class="step"><b class="num">2</b><h3>Peça ou fique online</h3><p>O passageiro liga o GPS e informa o destino; o motorista fica online com o GPS ligado e recebe a chamada de quem está mais perto pelas vias.</p></div>
       <div class="step"><b class="num">3</b><h3>Acompanhe no mapa</h3><p>Passageiro e motorista veem a corrida em tempo real, conversam pelo chat e finalizam pelo aplicativo.</p></div>
     </div>
   </section>
@@ -233,11 +232,11 @@ footer .accessLink{font-size:18px;margin:12px auto}
         <input class="accessInput" id="citySearchInput" type="search" placeholder="Cidade/UF ou estado" aria-label="Buscar motoristas por cidade ou estado" onkeydown="if(event.key==='Enter')searchCityAvailability()">
         <button class="btn btn-app copyBtn" type="button" onclick="searchCityAvailability()">Buscar</button>
       </div>
-      <p id="citySearchResult" aria-live="polite">A disponibilidade é por cidade/estado. Para pedir, a chamada procura em até 15 km de você.</p>
+      <p id="citySearchResult" aria-live="polite">A disponibilidade é por cidade/estado. Para pedir, ligue o GPS: 1ª rodada até 15 km e 2ª rodada até 20 km.</p>
     </div>
     <div class="grid">
       <div class="card passenger"><h3>📍 Disponibilidade por cidade/estado</h3><p>Confira antes de pedir quantos motoristas estão livres na cidade ou no estado que você buscou.</p></div>
-      <div class="card driver"><h3>🏙️ Raio máximo de 15 km</h3><p>Quem pede no Norte não chama motorista do Sul. A chamada vai somente para motoristas em até 15 km do passageiro — se a cidade vizinha estiver a 7 km, ela pode atender; além de 15 km, nunca. Se não houver ninguém livre nesse raio, a chamada fica aguardando até alguém ficar disponível.</p></div>
+      <div class="card driver"><h3>🏙️ Chamada em rodadas: 15 km, depois 20 km</h3><p>Quem pede no Norte não chama motorista do Sul. Com o GPS ligado, a 1ª rodada chama motoristas em até 15 km do passageiro; se ninguém aceitar, a 2ª rodada amplia para até 20 km — se a cidade vizinha estiver a 7 km, ela pode atender já na 1ª rodada; além de 20 km, nunca. A ordem da fila é pela distância nas vias (OSRM), com linha reta se o mapa não responder. Se não houver ninguém livre até 20 km, a chamada fica aguardando nesse raio.</p></div>
     </div>
   </section>
 
@@ -261,7 +260,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
 <footer>
   <div class="wrap">
     <img class="officialLogo officialLogoFooter" src="/logo.png" alt="Logo oficial Up Top Brasil">
-    <p><b>Up Top Brasil</b><span class="urbanTag">URBAN</span>mobilidade urbana para todo o Brasil.</p>
+    <p><b>Up Top Brasil</b>mobilidade urbana para todo o Brasil.</p>
     <p>Link público de acesso:</p>
     <a class="accessLink" href="https://up-top-brasil.onrender.com/">https://up-top-brasil.onrender.com/</a>
     <div class="accessRow">
