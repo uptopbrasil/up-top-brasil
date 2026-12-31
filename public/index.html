@@ -239,20 +239,8 @@ table.gtab{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse
 .centralStrip{border-radius:16px;padding:14px 16px;margin:14px 0}.gpsStrip{border-radius:999px;padding:13px 16px;font-weight:700}
 @media(max-width:560px){main{padding:12px 10px 34px}.card{padding:15px;border-radius:16px}.center{margin:18px auto;padding:22px 16px}.choice{font-size:18px;padding:17px 14px}.row>*{min-width:100%}.row .eyeBtn{min-width:48px}h2{font-size:26px}.chatCard{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-/* Destino por voz: microfone dentro do campo Para onde vai?/Digite seu destino */
+/* Destino digitável do passageiro: sem microfone; digitar abre sugestões e Encontrar motorista */
 .destInputWrap{position:relative}
-#passengerApp .destCard #dest{padding-right:60px}
-.destMicBtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#1683ff;color:#fff;border:2px solid #0b2a52;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(22,131,255,.38);z-index:2}
-.destMicBtn svg{width:23px;height:23px;display:block}
-.destMicBtn:hover{filter:brightness(1.08)}
-.destMicBtn:active{transform:translateY(-50%) scale(.96)}
-.destMicBtn.listening{background:#d92d20;border-color:#7f1d1d;animation:destMicPulse 1s ease-in-out infinite}
-.destMicBtn.unsupported{opacity:.55;background:#475569;border-color:#334155;box-shadow:none}
-@keyframes destMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.45)}50%{box-shadow:0 0 0 10px rgba(217,45,32,0)}}
-.destVoiceStatus{min-height:20px;margin:8px 0 4px;color:#111;font-size:17px;font-weight:900;line-height:1.35;background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:12px 14px}
-.destVoiceStatus.listening{background:#fee2e2;border-color:#d92d20;color:#7f1d1d}
-.destVoiceStatus.ok{background:#dcfce7;border-color:#00a651;color:#14532d}
-.destVoiceStatus:empty{display:none}
 /* Serviços/categorias após o destino: painel escuro Up Top, tirinhas/abas menores, sem bloco de informações */
 #rideOptions{background:var(--up-black);color:#fff;border:1px solid #123a63;box-shadow:0 0 0 1px #1683ff22,0 8px 24px #000;border-radius:16px;padding:6px;margin-top:8px}
 .categoryStrips{display:flex;flex-direction:column;gap:4px;margin:0}.categoryStrip{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;min-height:38px;padding:5px 11px;text-align:left;background:radial-gradient(circle at 88% 50%,rgba(22,131,255,.20),transparent 34%),#101010;color:#fff;border:1px solid #2b2b2b;border-radius:999px;font-size:14px;line-height:1.15}.categoryStrip.selected{background:#0b2f57;border-color:#1683ff;box-shadow:inset 0 0 0 1px #1683ff}.categoryStrip .catName{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.categoryStrip small{color:#cbd5e1;font-size:12px;font-weight:700;white-space:nowrap}.categoryStrip .catPrice{position:relative;color:var(--up-driver);font-size:15px;font-weight:950;white-space:nowrap;padding:3px 7px;border-radius:999px;background:radial-gradient(circle,rgba(22,131,255,.34),rgba(22,131,255,.08) 58%,transparent 74%);text-shadow:0 0 10px rgba(22,131,255,.85)}.categoryStatus{margin:0;padding:8px 10px;color:#cbd5e1;font-size:13px}.categoryRetry{width:100%;min-height:38px;border-radius:999px;background:#151515;color:#fff;border:1px solid #2b2b2b;font-size:14px;font-weight:800}
@@ -312,7 +300,7 @@ main:has(> #gestao.authCenter:not(.hidden):has(#ginfo:not(:empty))) > #gestao{wi
 <section id="passengerLogin" class="card center authCenter hidden"><h2><span class="serviceIcon passengerIcon" role="img" aria-label="Mala do passageiro"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 18v-4a8 8 0 0 1 8-8h0a8 8 0 0 1 8 8v4" fill="none" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/><rect x="10" y="18" width="44" height="38" rx="8" fill="#f59e0b" stroke="#fff" stroke-width="3"/><path d="M22 18v38M42 18v38" stroke="#92400e" stroke-width="5"/><rect x="27" y="31" width="10" height="9" rx="2" fill="#1683ff" stroke="#fff" stroke-width="2"/><circle cx="17" cy="27" r="3" fill="#d92d20"/><path d="M18 56v3M46 56v3" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/></svg></span>Passageiro</h2><div class="row"><button class="green" onclick="authChoice('p','register')">Primeiro cadastro</button><button class="ghost" onclick="authChoice('p','login')">Já tenho cadastro</button></div><div id="pRegisterBox" class="hidden"><h3>Primeiro cadastro</h3><input id="pname" autocomplete="name" placeholder="Nome completo"><input id="pcpf" inputmode="numeric" autocomplete="off" placeholder="CPF"><input id="pphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Celular com DDD"><button class="choice green" onclick="pRegister()">Cadastrar e entrar</button></div><div id="pLoginBox"><h3>Entrar</h3><input id="pid" inputmode="numeric" autocomplete="off" placeholder="CPF ou celular"><button class="choice" onclick="pLogin()">Entrar sem senha</button></div><div id="pinfo" class="muted"></div><button class="ghost" onclick="showInitial()">Voltar à tela inicial</button></section>
 
 <section id="passengerApp" class="hidden"><div class="map" id="realMap" aria-label="Mapa real do Brasil com ruas e pontos comerciais"><div class="mapTiles" id="mapTiles"></div><div id="googleMap" class="hidden" aria-label="Mapa Google"></div><div id="map3d" aria-label="Mapa 3D com prédios"></div><div id="mapPins"></div><div class="mapTopStrip" aria-label="Up Top Brasil e perfil do passageiro"><img class="mapLogo" src="/logo-app.png" alt="Up Top Brasil"><button type="button" class="mapProfileBtn" onclick="togglePassengerProfile()" aria-label="Abrir meu perfil" title="Meu perfil"><span id="passengerInitial" class="passengerInitial" aria-hidden="true">P</span><span id="passengerTopName" class="mapTopName">Passageiro</span></button></div><div id="passengerProfilePanel" class="profilePanel hidden" aria-label="Meu perfil"></div><button type="button" class="mapDotsBtn" onclick="toggleMapDots('passenger')" aria-label="Menu de três pontinhos" title="Mais opções">⋮</button><div id="passengerDotsMenu" class="mapDotsMenu hidden"><button type="button" onclick="togglePassengerProfile(true);toggleMapDots('passenger',false)">👤 Meu perfil</button><button type="button" onclick="mapDotsGo('passenger','destino')">📍 Para onde você vai?</button><button type="button" onclick="mapDotsGo('passenger','agendar')">🗓️ Agendar viagem</button><button type="button" onclick="mapDotsGo('passenger','pontos')">🍽️🏪 Pontos comerciais</button><button type="button" onclick="mapDotsGo('passenger','corridas')">🧾 Minhas corridas e entregas</button><button type="button" onclick="mapDotsGo('passenger','central')">🎧 Central de Atendimento</button><button type="button" onclick="mapDotsGo('passenger','trocar')">🔄 Trocar serviço</button></div><div class="mapModes" role="group" aria-label="Tipo de mapa"><button type="button" id="mapModeMapa" onclick="setMapMode('mapa')">Mapa</button><button type="button" id="mapModeSatelite" onclick="setMapMode('satelite')">Satélite</button><button type="button" id="mapMode3d" onclick="setMapMode('3d')">3D</button></div><div class="mapTools"><button type="button" class="mapZoomBtn" onclick="mapZoom(1)" aria-label="Aproximar mapa" title="Aproximar mapa">+</button><button type="button" class="mapZoomBtn" onclick="mapZoom(-1)" aria-label="Afastar mapa" title="Afastar mapa">−</button><button type="button" class="mapLocateBtn" onclick="recenterMap('passenger')" aria-label="Recentralizar na minha localização" title="Recentralizar onde estou">◎ Localização</button></div><button type="button" class="mapIconBtn mapMenuBtn" onclick="mapMenuAction('passenger')" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mapIconBar" role="group" aria-label="Ações do mapa"><button type="button" class="mapIconBtn" onclick="mapSafetyAction()" aria-label="Central de Segurança e ajuda" title="Segurança e ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="#1683ff" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6V11c0 4.6-3 8-7 10-4-2-7-5.4-7-10V5.6z" fill="#eaf4ff"/><path d="M8.8 12l2.2 2.2 4.2-4.4" stroke-linecap="round"/></svg></button><button type="button" class="mapIconBtn" onclick="mapLayersAction('passenger')" aria-label="Camadas do mapa: Mapa, Satélite ou 3D" title="Camadas: Mapa / Satélite / 3D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5z" fill="#eaf4ff"/><path d="M3.5 12.5L12 16.7l8.5-4.2"/><path d="M3.5 16.5L12 20.7l8.5-4.2"/></svg></button><button type="button" class="mapIconBtn" onclick="mapReportAction()" aria-label="Reportar ocorrência ou pedir ajuda" title="Reportar ocorrência"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5.2 13H6.8z" fill="#f59e0b" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 10h5.6l1.1 2.8H8.1z" fill="#fff"/><rect x="4" y="16" width="16" height="3" rx="1.2" fill="#0b2a52"/><path d="M12 7.2v3" stroke="#0b2a52" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="mapInfo" id="mapInfo">Toque num ponto para usar como destino.</div><div class="mapCredit" id="mapCredit">Tiles © Esri · © OpenStreetMap contributors</div></div>
-<div class="card destCard"><h2 class="destTitle">📍 Destino</h2><p class="destQuestion">Para onde vai?</p><div class="destInputWrap"><input id="dest" oninput="destSearch()" onkeydown="destKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" aria-describedby="destVoiceStatus" placeholder="Digite seu destino"><button type="button" id="destMic" class="destMicBtn" onclick="startDestVoice()" aria-label="Pesquisar destino por voz" aria-pressed="false" title="Falar o destino"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" stroke="none"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg></button></div><p id="destVoiceStatus" class="destVoiceStatus" aria-live="polite"></p><div id="destSuggest" class="suggest" role="listbox" aria-label="Sugestões de destino"></div><button type="button" id="findDriverBtn" class="findDriverBtn hidden" onclick="findDriverForDest()">🔎 Encontrar motorista</button><button type="button" id="gpsStrip" class="gpsStrip" onclick="gps({user:true})" aria-label="Ligar localização">◎ Ligar localização</button><div id="cityAvailabilityArea" class="citySearch hidden" aria-hidden="true" hidden><label for="citySearchInput"><b>Confira se tem serviço disponível na cidade</b></label><div class="row"><input id="citySearchInput" placeholder="Ex.: São Miguel do Oeste/SC ou Santa Catarina" autocomplete="off"><button type="button" class="ghost" onclick="searchCityAvailability()">Buscar cidade</button></div><div id="citySearchResult" class="muted" aria-live="polite"></div></div><p class="muted destCashback">Você tem direito a 5% de cashback ao finalizar sua corrida.</p><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><div id="categoryOptions" class="categoryStrips" role="group" aria-live="polite" aria-label="Serviços da corrida"></div><select id="cat" class="hidden" aria-hidden="true" tabindex="-1" onchange="document.getElementById('estimate').innerHTML=''"><option value="moto">Up Moto</option><option value="economico">Up Economic</option><option value="executivo">Up Executive</option><option value="viagem" id="catViagem" hidden disabled>Up Viagem</option></select><div class="ridePayBox" role="radiogroup" aria-label="Forma de pagamento da corrida"><p class="ridePayTitle">Pagamento</p><div class="ridePayOptions"><label><input type="radio" name="ridePayment" value="cartao" onchange="saveRidePayment()">💳 Cartão</label><label><input type="radio" name="ridePayment" value="dinheiro" onchange="saveRidePayment()">💵 Dinheiro</label><label><input type="radio" name="ridePayment" value="pix" checked onchange="saveRidePayment()">💠 Pix</label></div></div><div id="estimate"></div></div></div>
+<div class="card destCard"><h2 class="destTitle">📍 Destino</h2><p class="destQuestion">Para onde vai?</p><div class="destInputWrap"><input id="dest" oninput="destSearch()" onkeydown="destKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" placeholder="Digite seu destino"></div><div id="destSuggest" class="suggest" role="listbox" aria-label="Sugestões de destino"></div><button type="button" id="findDriverBtn" class="findDriverBtn hidden" onclick="findDriverForDest()">🔎 Encontrar motorista</button><button type="button" id="gpsStrip" class="gpsStrip" onclick="gps({user:true})" aria-label="Ligar localização">◎ Ligar localização</button><div id="cityAvailabilityArea" class="citySearch hidden" aria-hidden="true" hidden><label for="citySearchInput"><b>Confira se tem serviço disponível na cidade</b></label><div class="row"><input id="citySearchInput" placeholder="Ex.: São Miguel do Oeste/SC ou Santa Catarina" autocomplete="off"><button type="button" class="ghost" onclick="searchCityAvailability()">Buscar cidade</button></div><div id="citySearchResult" class="muted" aria-live="polite"></div></div><p class="muted destCashback">Você tem direito a 5% de cashback ao finalizar sua corrida.</p><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><div id="categoryOptions" class="categoryStrips" role="group" aria-live="polite" aria-label="Serviços da corrida"></div><select id="cat" class="hidden" aria-hidden="true" tabindex="-1" onchange="document.getElementById('estimate').innerHTML=''"><option value="moto">Up Moto</option><option value="economico">Up Economic</option><option value="executivo">Up Executive</option><option value="viagem" id="catViagem" hidden disabled>Up Viagem</option></select><div class="ridePayBox" role="radiogroup" aria-label="Forma de pagamento da corrida"><p class="ridePayTitle">Pagamento</p><div class="ridePayOptions"><label><input type="radio" name="ridePayment" value="cartao" onchange="saveRidePayment()">💳 Cartão</label><label><input type="radio" name="ridePayment" value="dinheiro" onchange="saveRidePayment()">💵 Dinheiro</label><label><input type="radio" name="ridePayment" value="pix" checked onchange="saveRidePayment()">💠 Pix</label></div></div><div id="estimate"></div></div></div>
 <div class="card"><button class="foodStrip" onclick="choose('food')"><span class="serviceIcon foodIcon" role="img" aria-label="Talheres cruzados do Up Food"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-28 32 32)" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><path d="M26 7v13M32 7v13M38 7v13M26 20c0 6 12 6 12 0M32 26v31"/></g><g transform="rotate(28 32 32)"><path d="M29 6c8 7 9 17 4 25h-4z" fill="#fff"/><path d="M31 31v26" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g></svg></span>Up Food · Peça sua comida aqui</button></div>
 <details class="poiToggle" id="poiToggle"><summary aria-label="Pontos comerciais perto de você — restaurantes e tendinhas" title="Restaurantes e tendinhas perto de você"><span class="poiLogo" aria-hidden="true">🍽️🏪</span> Pontos comerciais perto de você</summary><div class="card"><h3>Pontos comerciais perto de você</h3><div class="chips"><button onclick="loadPois('')">Todos</button><button onclick="loadPois('restaurant')">Restaurantes</button><button onclick="loadPois('supermarket')">Mercados</button><button onclick="loadPois('pharmacy')">Farmácias</button><button onclick="loadPois('fuel')">Postos</button><button onclick="loadPois('bank')">Bancos</button></div><div id="poiList" class="poiList"><p class="muted">Restaurantes, lojas, mercados, farmácias e outros pontos perto de você.</p></div><p class="muted">Fonte gratuita e atualizada: OpenStreetMap. Google Maps/Waze completos exigem chave, termos e podem cobrar; aqui usamos os cadastros abertos, para todo o Brasil.</p></div></details>
 <details class="card schedCard"><summary class="schedSummary">🗓️ Agendar viagem</summary><p class="muted">Escolha o destino acima, a categoria e o dia/hora. O servidor guarda o agendamento. Na hora, com sua permissão, o aplicativo <b>vibra e chama você</b>; ao aceitar, seu GPS aciona automaticamente o <b>motorista livre mais próximo</b> no mapeamento.</p><input id="schedWhen" type="datetime-local"><div class="row"><button class="ghost" onclick="schedulePermission()">Permitir vibração/chamada</button><button class="green" onclick="scheduleRide()">Agendar viagem</button></div><div id="schedList" class="muted"><div class="stateEmpty">Nenhuma viagem agendada.</div></div></details>
@@ -900,121 +888,7 @@ async function findDriverForDest(){
  if(list.length){input.blur();await pickDest(bestDestIndex(list,q))}
 }
 function destKeydownEnter(e){e.preventDefault();findDriverForDest()}
-// ===== Pesquisa de destino por microfone/voz (português) =====
-// Toque no microfone pede a permissão do sistema; a transcrição preenche
-// "Digite seu destino" e abre as sugestões instantâneas (destSearch).
-let destVoiceRec=null,destVoiceListening=false,destVoiceTimer=null,destVoiceGotText=false,destVoiceSeq=0,destVoiceUserStop=false,destVoiceErrorShown=false,destVoiceWatchdog=null,destVoiceRetried=false;
-function destVoiceCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
-function setDestVoiceStatus(msg,kind){const el=$('destVoiceStatus');if(!el)return;el.textContent=msg||'';el.classList.toggle('listening',kind==='listening');el.classList.toggle('ok',kind==='ok')}
-function setDestVoiceListening(on){
- destVoiceListening=!!on;const btn=$('destMic');if(!btn)return;
- btn.classList.toggle('listening',destVoiceListening);
- btn.setAttribute('aria-pressed',destVoiceListening?'true':'false');
- btn.setAttribute('aria-label',destVoiceListening?'Parar de ouvir o destino':'Pesquisar destino por voz');
- btn.title=destVoiceListening?'Ouvindo… toque para parar':'Falar o destino';
-}
-function cleanDestVoiceText(text){
- let t=String(text||'').replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');
- t=t.replace(/^(para onde vai|quero ir para|quero ir|me leva para|me leve para|leva para|leve para|ir para|destino é|destino)\s+/i,'');
- return t.trim();
-}
-function applyDestVoiceText(text,final){
- const clean=cleanDestVoiceText(text);if(!clean)return;
- destVoiceGotText=true;clearTimeout(destVoiceWatchdog);
- const input=$('dest');if(!input)return;
- input.value=clean;
- setDestVoiceStatus(final?'🎤 Destino ouvido: '+clean+' — escolha na lista abaixo.':'🎤 Ouvindo: '+clean+'…',final?'ok':'listening');
- clearTimeout(destVoiceTimer);
- if(final){destSearch()}
- else destVoiceTimer=setTimeout(()=>{if($('dest').value.trim()===clean)destSearch()},80);
-}
-function destVoiceFallback(msg){
- clearTimeout(destVoiceWatchdog);destVoiceErrorShown=true;
- setDestVoiceListening(false);destVoiceRec=null;
- setDestVoiceStatus(msg||'Pesquisa por voz não disponível neste navegador. Digite seu destino no campo acima.');
- const input=$('dest');if(input)setTimeout(()=>input.focus({preventScroll:true}),50);
-}
-async function destVoiceMicPreflight(){
- // Diagnóstico real do microfone: permissão e conflito com chamada de voz em andamento.
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return null;
- let stream;
- try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
- catch(e){
-  const n=e&&e.name;
-  if(n==='NotAllowedError'||n==='SecurityError')return '🎤 Microfone não permitido. Toque no cadeado/ícone do site, permita o microfone e tente de novo — ou digite seu destino.';
-  if(n==='NotReadableError'||n==='AbortError'||n==='TrackStartError')return '🎤 Microfone ocupado por outra chamada ou aplicativo. Encerre a chamada de voz e toque no microfone de novo — ou digite seu destino.';
-  if(n==='NotFoundError'||n==='OverconstrainedError')return '🎤 Microfone não encontrado neste aparelho. Digite seu destino no campo acima.';
-  return null; // erro desconhecido: deixa o reconhecimento tentar
- }
- try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
- await new Promise(r=>setTimeout(r,300)); // libera o microfone antes de reconhecer
- return null;
-}
-async function startDestVoice(isRetry){
- if(!isRetry)destVoiceRetried=false;
- if(destVoiceListening&&!destVoiceRec){destVoiceSeq++;destVoiceUserStop=true;setDestVoiceListening(false);setDestVoiceStatus('Microfone parado. Toque de novo para falar, ou digite seu destino.');return}
- if(destVoiceListening&&destVoiceRec){destVoiceUserStop=true;try{destVoiceRec.stop()}catch(e){}setDestVoiceStatus('Microfone parado. Toque de novo para falar, ou digite seu destino.');return}
- const Ctor=destVoiceCtor();
- // Feedback imediato no toque, antes de qualquer permissão/resposta do sistema.
- destVoiceErrorShown=false;destVoiceGotText=false;destVoiceUserStop=false;
- setDestVoiceListening(true);
- setDestVoiceStatus('🎤 Abrindo o microfone… se o celular pedir permissão, toque em Permitir.','listening');
- try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
- if(!Ctor){destVoiceFallback('Este navegador não tem pesquisa por voz. Digite seu destino no campo acima.');return}
- const seq=++destVoiceSeq;
- const micProblem=await destVoiceMicPreflight();
- if(seq!==destVoiceSeq||destVoiceUserStop)return;
- if(micProblem){destVoiceFallback(micProblem);return}
- setDestVoiceStatus('🎤 Ouvindo… fale o destino agora. Ex.: Guaraciaba.','listening');
- let rec;
- try{rec=new Ctor()}catch(e){destVoiceFallback();return}
- destVoiceRec=rec;
- rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
- let started=false;
- clearTimeout(destVoiceWatchdog);
- destVoiceWatchdog=setTimeout(()=>{
-  if(seq!==destVoiceSeq||destVoiceGotText)return;
-  try{rec.abort()}catch(e){}
-  destVoiceFallback('🎤 O microfone não respondeu. Pode estar ocupado por uma chamada de voz: encerre a chamada e tente de novo — ou digite seu destino.');
- },9000);
- rec.onstart=()=>{started=true;setDestVoiceListening(true);setDestVoiceStatus('🎤 Ouvindo… fale o destino agora. Ex.: Guaraciaba.','listening');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
- rec.onspeechstart=()=>{setDestVoiceStatus('🎤 Ouvindo você… continue falando o destino.','listening');clearTimeout(destVoiceWatchdog);destVoiceWatchdog=setTimeout(()=>{try{rec.stop()}catch(e){}},7000)};
- rec.onresult=event=>{
-  let interim='',final='';
-  for(let i=event.resultIndex;i<event.results.length;i++){
-   const result=event.results[i];if(!result||!result.length)continue;
-   let best=result[0];
-   for(let a=1;a<result.length;a++)if((result[a].confidence||0)>(best.confidence||0))best=result[a];
-   if(result.isFinal)final+=best.transcript;else interim+=best.transcript;
-  }
-  if(final)applyDestVoiceText(final,true);
-  else if(interim)applyDestVoiceText(interim,false);
- };
- rec.onerror=event=>{
-  const err=event&&event.error;
-  if(destVoiceUserStop||err==='aborted'&&destVoiceGotText)return;
-  if(err==='not-allowed'||err==='service-not-allowed')destVoiceFallback('🎤 Microfone não permitido. Permita o microfone para este site nas configurações do celular e tente de novo — ou digite seu destino.');
-  else if(err==='no-speech')destVoiceFallback('🎤 Não ouvi o destino. Toque no microfone e fale perto do celular, ou digite.');
-  else if(err==='audio-capture')destVoiceFallback('🎤 Microfone ocupado ou não encontrado. Encerre outra chamada de voz e tente de novo — ou digite seu destino.');
-  else if(err==='network'&&!destVoiceRetried){destVoiceRetried=true;setDestVoiceStatus('🎤 Tentando ouvir de novo… fale o destino.','listening');setTimeout(()=>{if(!destVoiceGotText)startDestVoice(true)},700)}
-  else if(err==='network')destVoiceFallback('🎤 Pesquisa por voz sem conexão agora. Digite seu destino no campo acima.');
-  else if(err==='language-not-supported')destVoiceFallback('🎤 Voz em português não disponível neste aparelho. Digite seu destino.');
-  else destVoiceFallback('🎤 Não consegui ouvir agora ('+(err||'sem resposta')+'). Toque no microfone de novo ou digite seu destino.');
- };
- rec.onend=()=>{
-  clearTimeout(destVoiceWatchdog);
-  const wasListening=destVoiceListening;
-  setDestVoiceListening(false);if(destVoiceRec===rec)destVoiceRec=null;
-  if(destVoiceGotText||destVoiceErrorShown||destVoiceUserStop)return;
-  if(wasListening||started)setDestVoiceStatus('🎤 Não ouvi o destino. Toque no microfone e fale de novo, ou digite no campo acima.');
- };
- try{rec.start()}catch(e){destVoiceFallback('🎤 Não consegui abrir o microfone. Digite seu destino no campo acima.')}
-}
-function initDestVoice(){
- const btn=$('destMic');if(!btn)return;
- if(!destVoiceCtor()){btn.classList.add('unsupported');btn.title='Pesquisa por voz não disponível neste navegador — digite o destino'}
-}
-initDestVoice();
+// Destino do passageiro somente digitável: destSearch() abre sugestões e Encontrar motorista.
 let rideDestMeta=null,originCityCache=null,rideOptionsSeq=0;
 // Buscar cidade/disponibilidade: código salvo/oculto no sistema, sem mostrar na tela do passageiro nem após o destino.
 function setCityAvailabilityVisible(show,meta){const area=$('cityAvailabilityArea');if(!area)return;area.classList.add('hidden');area.hidden=true;area.setAttribute('aria-hidden','true');if(meta){const input=$('citySearchInput'),city=String(meta.city||'').trim(),state=String(meta.state||'').trim();if(input&&city)input.value=city+(state?'/'+state:'')}}
