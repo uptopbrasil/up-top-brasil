@@ -224,7 +224,9 @@ table.gtab{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse
 .destMicBtn.listening{background:#d92d20;border-color:#7f1d1d;animation:destMicPulse 1s ease-in-out infinite}
 .destMicBtn.unsupported{opacity:.55;background:#475569;border-color:#334155;box-shadow:none}
 @keyframes destMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(217,45,32,.45)}50%{box-shadow:0 0 0 10px rgba(217,45,32,0)}}
-.destVoiceStatus{min-height:20px;margin:2px 2px 4px;color:#334155;font-size:13px;font-weight:700}
+.destVoiceStatus{min-height:20px;margin:8px 0 4px;color:#111;font-size:17px;font-weight:900;line-height:1.35;background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:12px 14px}
+.destVoiceStatus.listening{background:#fee2e2;border-color:#d92d20;color:#7f1d1d}
+.destVoiceStatus.ok{background:#dcfce7;border-color:#00a651;color:#14532d}
 .destVoiceStatus:empty{display:none}
 /* Serviços/categorias após o destino: painel escuro Up Top, tirinhas/abas menores, sem bloco de informações */
 #rideOptions{background:var(--up-black);color:#fff;border:1px solid #123a63;box-shadow:0 0 0 1px #1683ff22,0 8px 24px #000;border-radius:16px;padding:6px;margin-top:8px}
@@ -828,9 +830,9 @@ function destSearch(){
 // ===== Pesquisa de destino por microfone/voz (português) =====
 // Toque no microfone pede a permissão do sistema; a transcrição preenche
 // "Digite seu destino" e abre as sugestões instantâneas (destSearch).
-let destVoiceRec=null,destVoiceListening=false,destVoiceTimer=null,destVoiceGotText=false;
+let destVoiceRec=null,destVoiceListening=false,destVoiceTimer=null,destVoiceGotText=false,destVoiceSeq=0,destVoiceUserStop=false,destVoiceErrorShown=false,destVoiceWatchdog=null,destVoiceRetried=false;
 function destVoiceCtor(){return window.SpeechRecognition||window.webkitSpeechRecognition||null}
-function setDestVoiceStatus(msg){const el=$('destVoiceStatus');if(el)el.textContent=msg||''}
+function setDestVoiceStatus(msg,kind){const el=$('destVoiceStatus');if(!el)return;el.textContent=msg||'';el.classList.toggle('listening',kind==='listening');el.classList.toggle('ok',kind==='ok')}
 function setDestVoiceListening(on){
  destVoiceListening=!!on;const btn=$('destMic');if(!btn)return;
  btn.classList.toggle('listening',destVoiceListening);
@@ -845,28 +847,65 @@ function cleanDestVoiceText(text){
 }
 function applyDestVoiceText(text,final){
  const clean=cleanDestVoiceText(text);if(!clean)return;
- destVoiceGotText=true;
+ destVoiceGotText=true;clearTimeout(destVoiceWatchdog);
  const input=$('dest');if(!input)return;
  input.value=clean;
- setDestVoiceStatus(final?'Destino ouvido: '+clean+' — escolha na lista.':'Ouvindo: '+clean+'…');
+ setDestVoiceStatus(final?'🎤 Destino ouvido: '+clean+' — escolha na lista abaixo.':'🎤 Ouvindo: '+clean+'…',final?'ok':'listening');
  clearTimeout(destVoiceTimer);
- if(final){destSearch();input.focus({preventScroll:true})}
+ if(final){destSearch()}
  else destVoiceTimer=setTimeout(()=>{if($('dest').value.trim()===clean)destSearch()},80);
 }
 function destVoiceFallback(msg){
- setDestVoiceListening(false);
- setDestVoiceStatus(msg||'Pesquisa por voz não disponível neste navegador. Digite seu destino.');
- const input=$('dest');if(input)input.focus();
+ clearTimeout(destVoiceWatchdog);destVoiceErrorShown=true;
+ setDestVoiceListening(false);destVoiceRec=null;
+ setDestVoiceStatus(msg||'Pesquisa por voz não disponível neste navegador. Digite seu destino no campo acima.');
+ const input=$('dest');if(input)setTimeout(()=>input.focus({preventScroll:true}),50);
 }
-function startDestVoice(){
- if(destVoiceListening&&destVoiceRec){try{destVoiceRec.stop()}catch(e){}return}
+async function destVoiceMicPreflight(){
+ // Diagnóstico real do microfone: permissão e conflito com chamada de voz em andamento.
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return null;
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){
+  const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')return '🎤 Microfone não permitido. Toque no cadeado/ícone do site, permita o microfone e tente de novo — ou digite seu destino.';
+  if(n==='NotReadableError'||n==='AbortError'||n==='TrackStartError')return '🎤 Microfone ocupado por outra chamada ou aplicativo. Encerre a chamada de voz e toque no microfone de novo — ou digite seu destino.';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return '🎤 Microfone não encontrado neste aparelho. Digite seu destino no campo acima.';
+  return null; // erro desconhecido: deixa o reconhecimento tentar
+ }
+ try{stream.getTracks().forEach(t=>t.stop())}catch(e){}
+ await new Promise(r=>setTimeout(r,300)); // libera o microfone antes de reconhecer
+ return null;
+}
+async function startDestVoice(isRetry){
+ if(!isRetry)destVoiceRetried=false;
+ if(destVoiceListening&&!destVoiceRec){destVoiceSeq++;destVoiceUserStop=true;setDestVoiceListening(false);setDestVoiceStatus('Microfone parado. Toque de novo para falar, ou digite seu destino.');return}
+ if(destVoiceListening&&destVoiceRec){destVoiceUserStop=true;try{destVoiceRec.stop()}catch(e){}setDestVoiceStatus('Microfone parado. Toque de novo para falar, ou digite seu destino.');return}
  const Ctor=destVoiceCtor();
- if(!Ctor){destVoiceFallback('Este navegador não tem pesquisa por voz. Digite seu destino.');return}
+ // Feedback imediato no toque, antes de qualquer permissão/resposta do sistema.
+ destVoiceErrorShown=false;destVoiceGotText=false;destVoiceUserStop=false;
+ setDestVoiceListening(true);
+ setDestVoiceStatus('🎤 Abrindo o microfone… se o celular pedir permissão, toque em Permitir.','listening');
+ try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+ if(!Ctor){destVoiceFallback('Este navegador não tem pesquisa por voz. Digite seu destino no campo acima.');return}
+ const seq=++destVoiceSeq;
+ const micProblem=await destVoiceMicPreflight();
+ if(seq!==destVoiceSeq||destVoiceUserStop)return;
+ if(micProblem){destVoiceFallback(micProblem);return}
+ setDestVoiceStatus('🎤 Ouvindo… fale o destino agora. Ex.: Guaraciaba.','listening');
  let rec;
  try{rec=new Ctor()}catch(e){destVoiceFallback();return}
- destVoiceRec=rec;destVoiceGotText=false;
+ destVoiceRec=rec;
  rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
- rec.onstart=()=>{setDestVoiceListening(true);setDestVoiceStatus('Ouvindo… fale o destino.')};
+ let started=false;
+ clearTimeout(destVoiceWatchdog);
+ destVoiceWatchdog=setTimeout(()=>{
+  if(seq!==destVoiceSeq||destVoiceGotText)return;
+  try{rec.abort()}catch(e){}
+  destVoiceFallback('🎤 O microfone não respondeu. Pode estar ocupado por uma chamada de voz: encerre a chamada e tente de novo — ou digite seu destino.');
+ },9000);
+ rec.onstart=()=>{started=true;setDestVoiceListening(true);setDestVoiceStatus('🎤 Ouvindo… fale o destino agora. Ex.: Guaraciaba.','listening');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
+ rec.onspeechstart=()=>{setDestVoiceStatus('🎤 Ouvindo você… continue falando o destino.','listening');clearTimeout(destVoiceWatchdog);destVoiceWatchdog=setTimeout(()=>{try{rec.stop()}catch(e){}},7000)};
  rec.onresult=event=>{
   let interim='',final='';
   for(let i=event.resultIndex;i<event.results.length;i++){
@@ -880,18 +919,23 @@ function startDestVoice(){
  };
  rec.onerror=event=>{
   const err=event&&event.error;
-  if(err==='not-allowed'||err==='service-not-allowed')destVoiceFallback('Microfone não permitido. Permita o microfone nas configurações do celular ou digite seu destino.');
-  else if(err==='no-speech')destVoiceFallback('Não ouvi o destino. Toque no microfone e fale de novo, ou digite.');
-  else if(err==='audio-capture')destVoiceFallback('Microfone não encontrado neste aparelho. Digite seu destino.');
-  else if(err==='network')destVoiceFallback('Pesquisa por voz sem conexão agora. Digite seu destino.');
-  else if(err!=='aborted')destVoiceFallback('Não consegui ouvir agora. Toque no microfone de novo ou digite seu destino.');
+  if(destVoiceUserStop||err==='aborted'&&destVoiceGotText)return;
+  if(err==='not-allowed'||err==='service-not-allowed')destVoiceFallback('🎤 Microfone não permitido. Permita o microfone para este site nas configurações do celular e tente de novo — ou digite seu destino.');
+  else if(err==='no-speech')destVoiceFallback('🎤 Não ouvi o destino. Toque no microfone e fale perto do celular, ou digite.');
+  else if(err==='audio-capture')destVoiceFallback('🎤 Microfone ocupado ou não encontrado. Encerre outra chamada de voz e tente de novo — ou digite seu destino.');
+  else if(err==='network'&&!destVoiceRetried){destVoiceRetried=true;setDestVoiceStatus('🎤 Tentando ouvir de novo… fale o destino.','listening');setTimeout(()=>{if(!destVoiceGotText)startDestVoice(true)},700)}
+  else if(err==='network')destVoiceFallback('🎤 Pesquisa por voz sem conexão agora. Digite seu destino no campo acima.');
+  else if(err==='language-not-supported')destVoiceFallback('🎤 Voz em português não disponível neste aparelho. Digite seu destino.');
+  else destVoiceFallback('🎤 Não consegui ouvir agora ('+(err||'sem resposta')+'). Toque no microfone de novo ou digite seu destino.');
  };
  rec.onend=()=>{
+  clearTimeout(destVoiceWatchdog);
   const wasListening=destVoiceListening;
   setDestVoiceListening(false);if(destVoiceRec===rec)destVoiceRec=null;
-  if(wasListening&&!destVoiceGotText&&!$('destVoiceStatus').textContent.startsWith('Microfone'))setDestVoiceStatus('Toque no microfone e fale o destino, ou digite.');
+  if(destVoiceGotText||destVoiceErrorShown||destVoiceUserStop)return;
+  if(wasListening||started)setDestVoiceStatus('🎤 Não ouvi o destino. Toque no microfone e fale de novo, ou digite no campo acima.');
  };
- try{rec.start()}catch(e){destVoiceFallback('Não consegui abrir o microfone. Digite seu destino.')}
+ try{rec.start()}catch(e){destVoiceFallback('🎤 Não consegui abrir o microfone. Digite seu destino no campo acima.')}
 }
 function initDestVoice(){
  const btn=$('destMic');if(!btn)return;
