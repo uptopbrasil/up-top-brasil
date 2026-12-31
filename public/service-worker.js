@@ -1,7 +1,7 @@
 /* Up Top Brasil — service worker seguro do aplicativo web (PWA).
    Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
    Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v16'; // v16: mapa novo OpenFreeMap — apaga todo cache antigo no aparelho
+const CACHE = 'up-top-pwa-v17'; // v17: volta aos mapas anteriores, sem selo — apaga o cache do mapa removido
 const SHELL = [
   '/',
   '/site',
