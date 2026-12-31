@@ -506,7 +506,7 @@ function assert(c,m){if(!c)throw new Error('FALHOU: '+m);console.log('OK',m)}
  rawDb.close();
  const closingsOverdue=await api('/api/driver/closings','GET',null,d2.token);
  const overdue=closingsOverdue.closings.find(c=>c.status==='inadimplente');
- assert(closingsOverdue.inadimplente&&overdue&&overdue.pix_payload&&overdue.pix_payload.includes('plataforma@exemplo.com')&&overdue.pix_code===overdue.pix_payload&&overdue.pix_copia_e_cola===overdue.pix_payload&&overdue.pix_qr&&overdue.pix_qr.startsWith('data:image/png')&&overdue.repasse_pct===10&&overdue.porcentagem_repasse===10&&/10:00/.test(overdue.due_at_br),'Pix diário dia anterior: código copia e cola + QR, repasse 10% do bruto, vence 10h; não pagou = inadimplente');
+ assert(closingsOverdue.inadimplente&&overdue&&overdue.pix_payload&&overdue.pix_payload.includes('plataforma@exemplo.com')&&overdue.pix_code===overdue.pix_payload&&overdue.pix_copia_e_cola===overdue.pix_payload&&overdue.pix_qr&&overdue.pix_qr.startsWith('data:image/png')&&overdue.repasse_pct===17&&overdue.porcentagem_repasse===17&&Math.abs(overdue.amount_due-(overdue.platform_share+overdue.partner_share+overdue.guarantee+overdue.legal_share))<0.01&&overdue.fundo_pct===5&&overdue.juridico_pct===2&&/10:00/.test(overdue.due_at_br),'Pix diário dia anterior: código copia e cola + QR, repasse total 17% do bruto (plataforma/parceiro+fundo 5%+jurídico 2%), vence 10h; não pagou = inadimplente');
  let blockedOnline=false;try{await api('/api/driver/availability','POST',{online:true,lat:-26.72,lng:-53.52},d2.token)}catch(e){blockedOnline=/Inadimplente/.test(e.message)}
  assert(blockedOnline,'inadimplente perde acesso: não fica online nem recebe corridas');
  const overviewClosings=await api('/api/gestao/overview','GET',null,g);
