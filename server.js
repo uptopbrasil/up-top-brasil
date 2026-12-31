@@ -623,7 +623,7 @@ function setDriverAvailability(uid,online,lat,lng,speedKmh,heading){const d=db.p
  return db.prepare('SELECT * FROM drivers WHERE id=?').get(uid)}
 async function body(req){let s='';for await(const c of req)s+=c;return s?JSON.parse(s):{}}
 function send(res,code,obj){const body=JSON.stringify(obj);res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Server-Time':now(),'Content-Length':Buffer.byteLength(body)});res.end(body)}
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.json':'application/json','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.json':'application/json','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.xml':'application/xml; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8'};
 // ===== Gestor/Cidade: diretores/gestores limitados à própria cidade =====
 // Regra: cidade até 100 mil habitantes (e não capital) = 1 diretor ativo.
 // Capital ou cidade com mais de 100 mil = vários gestores ativos.
@@ -1609,6 +1609,7 @@ const gActor=gestaoActor(s);
   const st=fs.statSync(full),etag='"'+st.size+'-'+Math.floor(st.mtimeMs)+'"';const baseName=path.basename(full);const isIndex=['index.html','site.html','service-worker.js','manifest.webmanifest','pwa-install.js'].includes(baseName);
   const headers={'Content-Type':MIME[path.extname(full)]||'application/octet-stream','ETag':etag,'Cache-Control':baseName==='service-worker.js'?'no-store':(isIndex?'no-cache':'public, max-age=86400'),'X-Server-Time':now()};if(baseName==='service-worker.js')headers['Service-Worker-Allowed']='/';
   if(req.headers['if-none-match']===etag){res.writeHead(304,headers);return res.end()}
+  if(path.extname(full)==='.mp4'){headers['Accept-Ranges']='bytes';const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range||'');if(range&&(range[1]||range[2])){let start=range[1]?+range[1]:Math.max(0,st.size-+range[2]);let end=range[1]&&range[2]?Math.min(st.size-1,+range[2]):st.size-1;if(start>end||start>=st.size){headers['Content-Range']='bytes */'+st.size;res.writeHead(416,headers);return res.end()}headers['Content-Range']=`bytes ${start}-${end}/${st.size}`;headers['Content-Length']=end-start+1;res.writeHead(206,headers);return fs.createReadStream(full,{start,end}).pipe(res)}headers['Content-Length']=st.size;res.writeHead(200,headers);return fs.createReadStream(full).pipe(res)}
   let data=staticCache.get(full);if(!data||data.mtimeMs!==st.mtimeMs){const raw=fs.readFileSync(full);data={mtimeMs:st.mtimeMs,raw,gz:require('zlib').gzipSync(raw,{level:6})};staticCache.set(full,data)}
   if(/gzip/.test(req.headers['accept-encoding']||'')){headers['Content-Encoding']='gzip';headers['Vary']='Accept-Encoding';headers['Content-Length']=data.gz.length;res.writeHead(200,headers);return res.end(data.gz)}
   headers['Content-Length']=data.raw.length;res.writeHead(200,headers);res.end(data.raw);
