@@ -1092,10 +1092,10 @@ function gMapHtml(){const cars=gFilteredCars().filter(c=>c.lat!=null&&c.lng!=nul
  const px=(la,ln)=>({x:(ln+180)/360*n*256,y:(1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n*256});
  const c=px(lat,lng),W=900,H=340;let tiles='';
  for(let tx=Math.floor((c.x-W/2)/256);tx<=Math.floor((c.x+W/2)/256);tx++)for(let ty=Math.floor((c.y-H/2)/256);ty<=Math.floor((c.y+H/2)/256);ty++)
-  tiles+='<img alt="" src="'+mapTileUrl('mapa',z,((tx%n)+n)%n,ty)+'" style="left:'+(tx*256-(c.x-W/2))+'px;top:'+(ty*256-(c.y-H/2))+'px">'+(mapNightActive()?'<img alt="" src="'+mapLabelUrl(z,((tx%n)+n)%n,ty,true)+'" style="left:'+(tx*256-(c.x-W/2))+'px;top:'+(ty*256-(c.y-H/2))+'px">':'');
+  tiles+='<img alt="" src="'+mapTileUrl('mapa',z,((tx%n)+n)%n,ty)+'" style="left:'+(tx*256-(c.x-W/2))+'px;top:'+(ty*256-(c.y-H/2))+'px">';
  const pins=cars.map(car=>{const q=px(car.lat,car.lng);const cls=car.ocupado?'gpin busy':(!car.gps_atualizado?'gpin stale':'gpin');
   return '<div class="'+cls+'" style="left:'+(q.x-(c.x-W/2))+'px;top:'+(q.y-(c.y-H/2))+'px" title="'+esc(car.name)+' · '+esc(car.city||'')+(car.uf?'/'+esc(car.uf):'')+' · '+(car.em_movimento?'em movimento':'parado')+'"><span class="'+(car.em_movimento?'movingDot':'stillDot'+(!car.gps_atualizado?' stale':''))+'"></span><span class="veh" style="--heading:'+Math.round(car.heading||0)+'deg">'+vehicleIcon(car.category)+'</span> '+esc(car.plate||car.name)+'</div>'}).join('');
- return '<div class="map gmap"><div class="mapTiles">'+tiles+'</div>'+pins+'<div class="mapInfo">Bolinha laranja/vermelha piscando = veículo em movimento · bolinha parada = veículo parado · 🟢 livre · 🟠 ocupado · 🔴 GPS desatualizado — mapa atualizado Esri/OSM</div></div>'}
+ return '<div class="map gmap"><div class="mapTiles">'+tiles+'</div>'+pins+'<div class="mapInfo">Bolinha laranja/vermelha piscando = veículo em movimento · bolinha parada = veículo parado · 🟢 livre · 🟠 ocupado · 🔴 GPS desatualizado — primeiro mapa OpenStreetMap</div></div>'}
 function gResetSection(j){const list=j.password_reset_requests||[];let h='<div class="gsec"><h3>🔑 Esqueci minha senha — pedidos da sua cidade</h3><p class="muted">Gere o link e envie para o contato da pessoa (WhatsApp ou e-mail). Ela cria a nova senha; <b>você não vê a senha</b>. Link de uso único, expira em 2 horas.</p>';
  if(!list.length)return h+'<div class="stateEmpty">Nenhum pedido pendente.</div></div>';
  h+=list.map(r=>'<div class="msg"><b>'+esc(r.name)+'</b> · '+esc(r.profile_label)+(r.city?' · '+esc(r.city)+'/'+esc(r.uf):'')+'<br>Contato: '+esc(r.phone||'-')+(r.email?' · '+esc(r.email):'')+' · pedido em '+esc(r.created_at_br||'-')+' · '+esc(r.status)+(r.link_expires_at_br?' · link expira '+esc(r.link_expires_at_br):'')+'<br><button onclick="genResetLink('+r.id+')">Gerar link de redefinição</button><div id="resetLink'+r.id+'"></div></div>').join('');
@@ -1466,7 +1466,7 @@ async function editMenu(id,name,price){const n=prompt('Nome do item',name);if(!n
 
 // ===== Mapa GPS: Mapa (OSM), Satélite (Esri) e 3D (MapLibre/OpenFreeMap) + POIs =====
 let mapZ=5,mapCenter={lat:-14.235,lng:-51.9253},mapFocus=null,pois=[]; const BRAZIL_MAP_CENTER={lat:-14.235,lng:-51.9253}; // mapa liberado para todo o Brasil, sem trava de cidade/estado/região
-let mapMode='mapa'; // primeiro Mapa (ruas estilo Google Maps); Satélite/3D continuam nos botões, sem ficar presos do uso anterior
+let mapMode='mapa'; // primeiro Mapa do início do projeto (OpenStreetMap original claro/colorido); Satélite/3D continuam nos botões, sem ficar presos do uso anterior
 let map3d=null,map3dMarkers=[],map3dReady=false,map3dFailed=false,map3dLoading=null,map3dSyncing=false;
 function lon2x(lon,z){return (lon+180)/360*Math.pow(2,z)}
 function lat2y(lat,z){const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)}
@@ -1498,21 +1498,19 @@ function mapNightNow(d,coords){
  if(c&&Number.isFinite(c.lat)&&Number.isFinite(c.lng)&&Math.abs(c.lat)<=90&&Math.abs(c.lng)<=180)return sunAltitudeDeg(date,c.lat,c.lng)<-0.833;
  const h=date.getHours();return h>=18||h<6; // sem GPS: fallback pelo horário local
 }
-function mapNightActive(){return mapMode==='mapa'&&mapNightNow()} // escolha manual Satélite/3D é respeitada: noturno só no modo Mapa
-// Fornecedor gratuito sem chave: o CARTO passou a exigir chave e carimba os tiles
-// ("API KEY REQUIRED"), por isso o mapa parecia velho/errado. Sem chave Google,
-// o fallback é Esri World Street Map (ruas estilo Google Maps) de dia e
-// Esri Dark Gray à noite; com chave, o Google Maps oficial assume (initGoogleMaps).
-const MAP_TILE_VERSION='20261231-esri1'; // muda a URL e foge do cache HTTP dos tiles antigos
+function mapNightActive(){return false} // primeiro Mapa original claro/colorido dia e noite (pedido Cleilton 31/12/2026); Satélite/3D manuais respeitados
+// Primeiro Mapa do início do projeto, restaurado a pedido do Cleilton (31/12/2026):
+// OpenStreetMap padrão claro/colorido, gratuito, sem chave e sem pagamento.
+// Sem CARTO (passou a exigir chave/carimbar tiles) e sem Google por cima do visual.
+// Satélite continua Esri World Imagery + nomes/limites; 3D continua OpenFreeMap.
+const MAP_TILE_VERSION='20261231-osm-original1'; // muda a URL do satélite e foge do cache antigo
 function tileFresh(url){return url+'?v='+MAP_TILE_VERSION}
-function mapTileMaxZoom(mode){return (mode==='mapa'&&mapNightActive())?16:19} // Dark Gray vai até z16; acima, amplia o tile (overzoom)
+function mapTileMaxZoom(mode){return 19}
 function mapTileUrl(mode,z,x,y){
  if(mode==='satelite'||mode==='3d')return tileFresh('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x);
- if(mode==='mapa'&&mapNightActive())return tileFresh('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/'+z+'/'+y+'/'+x);
- return tileFresh('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/'+z+'/'+y+'/'+x);
+ return 'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
 }
-function mapLabelUrl(z,x,y,night){
- if(night)return tileFresh('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/'+z+'/'+y+'/'+x);
+function mapLabelUrl(z,x,y){
  return tileFresh('https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+z+'/'+y+'/'+x);
 }
 // Lista de tiles com tamanho: respeita o zoom máximo do fornecedor ampliando o tile.
@@ -1525,15 +1523,14 @@ function buildMapTiles(center,w,h,mode,extra){
    const max=Math.pow(2,zReq);if(ty<0||ty>=max)continue;
    const x=((tx%max)+max)%max,left=w/2+(tx-cx)*size,top=h/2+(ty-cy)*size;
    tiles.push({src:mapTileUrl(mode,zReq,x,ty),left,top,size});
-   if(mode==='satelite'||mode==='3d')tiles.push({src:mapLabelUrl(zReq,x,ty,false),left,top,size});
-   else if(mode==='mapa'&&mapNightActive())tiles.push({src:mapLabelUrl(zReq,x,ty,true),left,top,size});
+   if(mode==='satelite'||mode==='3d')tiles.push({src:mapLabelUrl(zReq,x,ty),left,top,size});
   }
  return tiles;
 }
 function mapCreditText(){
  if(mapMode==='satelite')return 'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
  if(mapMode==='3d')return map3dFailed?'3D inclinado · Imagens © Esri, Maxar, Earthstar Geographics':'3D © OpenFreeMap · © OpenStreetMap contributors';
- return mapNightActive()?'Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors':'Tiles © Esri — Sources: Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS User Community';
+ return '© OpenStreetMap contributors';
 }
 function updateMapModeUi(){
  const el=$('realMap');if(!el)return;
@@ -1549,7 +1546,7 @@ function setMapMode(mode){
  if(!['mapa','satelite','3d'].includes(mode))return;
  mapMode=mode;localStorage.uptop_map_mode=mode;updateMapModeUi();drawMap();
 }
-let mapNightState=mapNightActive();setInterval(()=>{const n=mapNightActive();if(n!==mapNightState){mapNightState=n;updateMapModeUi();drawMap()}},60000); // vira claro/noturno sozinho ao cruzar o pôr/nascer do sol da localização (ou 18h/6h locais sem GPS)
+// Primeiro Mapa original não escurece à noite; sem troca automática claro/noturno.
 function loadCssOnce(href){if(document.querySelector('link[href="'+href+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
 function withTimeout(promise,ms){return Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))])}
 async function initMap3d(){
@@ -1673,7 +1670,7 @@ function initGoogleMaps(){
  return googleMapsLoading;
 }
 function drawGoogleMap(){
- const el=$('googleMap');if(!el||!googleMapsReady)return false;
+ const el=$('googleMap');if(el)el.classList.add('hidden');return false; // visual é o primeiro Mapa OSM / Satélite Esri / 3D OpenFreeMap; Google, se houver chave, fica só p/ Places
  el.classList.remove('hidden');
  const center=mapFocus||pos||mapCenter||{lat:-26.7226,lng:-53.5186};
  const type=mapMode==='satelite'?'satellite':mapMode==='3d'?'hybrid':'roadmap';
@@ -1693,7 +1690,7 @@ function drawGoogleMap(){
  updateMapModeUi();return true;
 }
 function drawGoogleDriverMap(){
- const el=$('googleDriverMap');if(!el||!googleMapsReady)return false;
+ const el=$('googleDriverMap');if(el)el.classList.add('hidden');return false; // visual do motorista é o primeiro Mapa OSM / Satélite Esri
  el.classList.remove('hidden');
  const center=pos||mapCenter||{lat:-26.7226,lng:-53.5186};
  const type=mapMode==='satelite'?'satellite':mapMode==='3d'?'hybrid':'roadmap';
