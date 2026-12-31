@@ -95,8 +95,8 @@
   // Atualização forçada (v18, mapa limpo): registra o service worker com
   // versão, apaga caches antigos e recarrega UMA vez quando ele assume, para o
   // aparelho receber o mapa limpo passageiro/motorista.
-  const APP_VERSION = '20261231-v18';
-  const CURRENT_CACHE = 'up-top-pwa-v18';
+  const APP_VERSION = '20261231-v20';
+  const CURRENT_CACHE = 'up-top-pwa-v20';
   if ('caches' in window) {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE).map(k => caches.delete(k))))
