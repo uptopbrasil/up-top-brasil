@@ -429,9 +429,9 @@ function processDailyClosings(){
   const g=groups[k];g.rides_count++;g.gross+=r.final_price||0;g.driver_share+=r.driver_share||0;g.guarantee+=r.guarantee||0;
   g.platform_share+=r.platform_share||0;g.legal_share+=r.legal_share||0;g.partner_share+=r.partner_share||0}
  for(const g of Object.values(groups)){
-  // Comissão devida no Pix: plataforma Up Top (10% ou 5% com parceiro) + parceiro (5%).
-  // Fundo de garantia e jurídico aparecem no fechamento, fora deste Pix.
-  const amount=money(g.platform_share+g.partner_share),due=closingDueAt(g.day);
+  // Repasse diário total 17%: plataforma 10% (ou Up Top 5% + parceiro 5%)
+  // + fundo de garantia 5% + jurídico da cidade 2%, tudo no mesmo Pix.
+  const amount=money(g.platform_share+g.partner_share+g.guarantee+g.legal_share),due=closingDueAt(g.day);
   let row=db.prepare('SELECT * FROM driver_daily_closings WHERE driver_id=? AND day=?').get(g.driver_id,g.day);
   if(!row){const info=db.prepare('INSERT INTO driver_daily_closings(driver_id,day,created_at) VALUES(?,?,?)').run(g.driver_id,g.day,now());row=db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(info.lastInsertRowid)}
   let status=row.status;
@@ -461,12 +461,15 @@ function driverOverdueClosing(driverId){
 }
 async function pubClosing(c){
  const d=db.prepare('SELECT name,city,uf,matricula,partner_id FROM drivers WHERE id=?').get(c.driver_id)||{};
- const repassePct=c.gross>0?Math.round((c.amount_due/c.gross)*10000)/100:0;
+ const repassePct=c.amount_due>0?17:0; // regra nominal: plataforma/parceiro 10 + fundo 5 + jurídico 2
  return{...c,driver_name:d.name||null,driver_city:d.city||null,driver_uf:d.uf||null,matricula:d.matricula||null,
   day_br:c.day.split('-').reverse().join('/'),due_at_br:fmtBR(c.due_at),paid_at_br:fmtBR(c.paid_at),
   repasse_pct:repassePct,porcentagem_repasse:repassePct,
-  plataforma_pct:c.gross>0?Math.round((c.platform_share/c.gross)*10000)/100:0,
-  parceiro_pct:c.gross>0?Math.round(((c.partner_share||0)/c.gross)*10000)/100:0,
+  plataforma_pct:c.amount_due>0?((c.partner_share||0)>0?5:10):0,
+  parceiro_pct:(c.partner_share||0)>0?5:0,
+  fundo_pct:c.amount_due>0?5:0,
+  juridico_pct:c.amount_due>0?2:0,
+  repasse_discriminado:{plataforma:c.platform_share,parceiro:c.partner_share||0,fundo_garantia:c.guarantee,juridico:c.legal_share,total:c.amount_due,total_pct:repassePct},
   pix_code:c.pix_payload||null,pix_copia_e_cola:c.pix_payload||null,
   pix_qr:c.pix_payload?await pixQr(c.pix_payload):null,
   status_label:({aberto:'Aberto — fecha à 00h',aguardando_pagamento:'Aguardando pagamento até 10h',inadimplente:'Inadimplente — sem acesso às corridas até pagar',pago:'Pago — liberado',sem_comissao:'Sem comissão'}[c.status]||c.status)};
@@ -1130,7 +1133,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     const rows=db.prepare('SELECT * FROM driver_daily_closings WHERE driver_id=? ORDER BY day DESC LIMIT 30').all(s.uid);
     const closings=[];for(const c of rows)closings.push(await pubClosing(c));
     return send(res,200,{...serverTime(),closings,inadimplente:closings.some(c=>c.status==='inadimplente'),
-      note:'O dia fecha à 00h. O Pix da comissão da plataforma vence às 10h do dia seguinte. Não pagou: perde o acesso às corridas até pagar. Pagou: libera na hora.'})}
+      note:'O dia fecha à 00h. O Pix do repasse diário total de 17% (plataforma/parceiro + fundo de garantia 5% + jurídico 2%) vence às 10h do dia seguinte. Não pagou: perde o acesso às corridas até pagar. Pagou: libera na hora.'})}
   const closingPaid=p.match(/^\/api\/driver\/closings\/(\d+)\/paid$/);
   if(req.method==='POST'&&closingPaid){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
     const c=db.prepare('SELECT * FROM driver_daily_closings WHERE id=? AND driver_id=?').get(+closingPaid[1],s.uid);
