@@ -1,7 +1,7 @@
 /* Up Top Brasil — service worker seguro do aplicativo web (PWA).
    Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
    Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v22'; // v22: Gestão minimizada Brasil>estado>cidade>gestor>motoristas, só login+senha sem código de operação — apaga caches antigos
+const CACHE = 'up-top-pwa-v23'; // v23: passageiro Google Maps livre oficial externo + Satélite/3D internos; Gestão minimizada só login+senha — apaga caches antigos
 const SHELL = [
   '/',
   '/site',
