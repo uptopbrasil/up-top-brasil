@@ -673,10 +673,13 @@ async function ibgeMunicipios(uf){const hit=ibgeCache.get(uf);if(hit&&Date.now()
   if(data.length)ibgeCache.set(uf,{at:Date.now(),data});return data}catch(e){return null}}
 function normPlace(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function isCapitalCity(name,uf){return CAPITALS[String(uf||'').toUpperCase()]===normPlace(name)}
+const CITY_AUTO_APPROVAL_POPULATION=5000;
+function cityAccessReleased(city){return !!city&&+city.population>CITY_AUTO_APPROVAL_POPULATION}
+function cityAccessLabel(city){return cityAccessReleased(city)?'acesso Up Top Brasil já liberado (acima de 5 mil habitantes)':'aguardando aprovação da Gestão 0001 (até 5 mil habitantes)'}
 function cityMaxManagers(city){if(!city)return 1;return (city.is_capital||+city.population>100000)?null:1} // null = vários
 function cityManagerLimitLabel(city){const max=cityMaxManagers(city);return max===1?'1 diretor (cidade até 100 mil habitantes)':'vários gestores (capital ou cidade grande)'}
 function activeCityManagers(cityId){return db.prepare("SELECT COUNT(*) c FROM city_managers WHERE city_id=? AND status='ativo'").get(cityId).c}
-function pubCity(c){if(!c)return null;const max=cityMaxManagers(c);return{id:c.id,name:c.name,uf:c.uf,population:c.population,is_capital:!!c.is_capital,max_managers:max,limit_label:cityManagerLimitLabel(c),active_managers:activeCityManagers(c.id),created_at:c.created_at,created_at_br:fmtBR(c.created_at),updated_at:c.updated_at||null,updated_at_br:fmtBR(c.updated_at)}}
+function pubCity(c){if(!c)return null;const max=cityMaxManagers(c);return{id:c.id,name:c.name,uf:c.uf,population:c.population,is_capital:!!c.is_capital,max_managers:max,limit_label:cityManagerLimitLabel(c),acesso_liberado:cityAccessReleased(c),aprovacao_automatica:cityAccessReleased(c),access_label:cityAccessLabel(c),active_managers:activeCityManagers(c.id),created_at:c.created_at,created_at_br:fmtBR(c.created_at),updated_at:c.updated_at||null,updated_at_br:fmtBR(c.updated_at)}}
 function pubCityManager(m){if(!m)return null;ensureGestaoCodes();const mm=db.prepare('SELECT * FROM city_managers WHERE id=?').get(m.id)||m;const city=mm.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(mm.city_id):null;const scope=managerScope(mm);return{id:mm.id,city_id:mm.city_id,city:pubCity(city),scope_type:scope.type,uf:scope.uf||null,area_label:scopeLabel(scope),gestao_code:mm.gestao_code,name:mm.name,login:mm.login,phone:mm.phone||null,email:mm.email||null,role:mm.role,role_label:scope.type==='estado'?'Gestor do estado':(mm.role==='diretor'?'Diretor da cidade':'Gestor/Cidade'),status:mm.status,convite_pendente:!!mm.invite_hash,created_at:mm.created_at,created_at_br:fmtBR(mm.created_at),revoked_at:mm.revoked_at||null,revoked_at_br:fmtBR(mm.revoked_at),last_login_at:mm.last_login_at||null,last_login_at_br:fmtBR(mm.last_login_at)}}
 function inCityScope(row,city){
  if(!city)return true;if(!row)return false;
@@ -1374,9 +1377,9 @@ const gActor=gestaoActor(s);
     const online=db.prepare("SELECT city,uf,online FROM drivers WHERE online=1").all().filter(d=>String(d.uf||'').toUpperCase()===uf);
     const gestores=db.prepare('SELECT * FROM city_managers').all().filter(m=>managerScope(m).uf===uf);
     const byKey={};
-    const add=(nome,extra)=>{const k=normPlace(nome);if(!k)return;byKey[k]=byKey[k]||{nome,uf,cadastrada:false,ativa:false,veiculos_online:0,gestores:[],populacao:null,capital:isCapitalCity(nome,uf)};Object.assign(byKey[k],extra||{})};
+    const add=(nome,extra)=>{const k=normPlace(nome);if(!k)return;byKey[k]=byKey[k]||{nome,uf,cadastrada:false,ativa:false,veiculos_online:0,gestores:[],populacao:null,capital:isCapitalCity(nome,uf),acesso_liberado:false,aprovacao_automatica:false};Object.assign(byKey[k],extra||{})};
     if(ibge)for(const x of ibge)add(x.nome,{ibge_id:x.id});
-    for(const c of cadastradas)add(c.name,{cadastrada:true,populacao:c.population,capital:!!c.is_capital,city_id:c.id});
+    for(const c of cadastradas)add(c.name,{cadastrada:true,populacao:c.population,capital:!!c.is_capital,city_id:c.id,acesso_liberado:cityAccessReleased(c),aprovacao_automatica:cityAccessReleased(c),access_label:cityAccessLabel(c)});
     for(const d of online){if(!d.city)continue;add(d.city,{});byKey[normPlace(d.city)].veiculos_online++;byKey[normPlace(d.city)].ativa=true}
     for(const m of gestores){const ms=managerScope(m);if(ms.type==='cidade'&&ms.city){add(ms.city.name,{});byKey[normPlace(ms.city.name)].gestores.push({gestao_code:m.gestao_code,name:m.name,status:m.status});byKey[normPlace(ms.city.name)].ativa=true}}
     let list=Object.values(byKey);
@@ -1470,12 +1473,12 @@ const gActor=gestaoActor(s);
     if(existing){
       db.prepare('UPDATE cities SET name=?,population=?,is_capital=?,updated_at=? WHERE id=?').run(name,population,capital?1:0,now(),existing.id);
       const city=db.prepare('SELECT * FROM cities WHERE id=?').get(existing.id);
-      return send(res,200,{ok:true,city:pubCity(city),note:'Cidade atualizada: '+cityManagerLimitLabel(city)+'.'});
+      return send(res,200,{ok:true,city:pubCity(city),note:'Cidade atualizada: '+cityManagerLimitLabel(city)+' · '+cityAccessLabel(city)+'.'});
     }
     const info=db.prepare('INSERT INTO cities(name,name_key,uf,population,is_capital,created_at,updated_at) VALUES(?,?,?,?,?,?,?)')
       .run(name,normPlace(name),uf,population,capital?1:0,now(),now());
     const city=db.prepare('SELECT * FROM cities WHERE id=?').get(info.lastInsertRowid);
-    return send(res,201,{ok:true,city:pubCity(city),note:'Cidade cadastrada: '+cityManagerLimitLabel(city)+'.'});
+    return send(res,201,{ok:true,city:pubCity(city),note:'Cidade cadastrada: '+cityManagerLimitLabel(city)+' · '+cityAccessLabel(city)+'.'});
   }
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/city-managers'){
     const b=await body(req);
@@ -1494,19 +1497,20 @@ const gActor=gestaoActor(s);
     const mgrEmail=normEmail(b.email);if(mgrEmail&&!validEmail(mgrEmail))return send(res,400,{error:'E-mail inválido.'});
     if(emailTaken('city_managers',mgrEmail))return send(res,409,{error:'E-mail já usado por outro gestor.'});
     let role='gestor';
+    const autoApproved=scopeType==='cidade'&&cityAccessReleased(city);
+    const approved=b.approve===true||b.approve==='true'||autoApproved;
     if(scopeType==='cidade'){const max=cityMaxManagers(city);
-      if((b.approve===true||b.approve==='true')&&max!==null&&activeCityManagers(city.id)>=max)
+      if(approved&&max!==null&&activeCityManagers(city.id)>=max)
         return send(res,409,{error:city.name+'/'+city.uf+' tem até 100 mil habitantes e já tem 1 diretor ativo. Revogue o atual antes de cadastrar outro.'});
       role=max===1?'diretor':'gestor';}
-    const approved=b.approve===true||b.approve==='true';
     const inviteCode=approved&&!hasPass?'UPTOP-GESTAO-'+crypto.randomBytes(6).toString('hex').toUpperCase():null;
     const code=approved?nextGestaoCode():null;
     const info=db.prepare('INSERT INTO city_managers(city_id,name,login,phone,email,pass_hash,role,status,created_at,scope_type,uf,gestao_code,invite_hash,invite_expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .run(city?city.id:null,name,login,normPhone(b.phone)||null,mgrEmail||null,hasPass?hash(b.password):hash(tok()),role,approved?'ativo':'pendente_aprovacao',now(),scopeType,uf,code,inviteCode?hash(inviteCode):null,inviteCode?new Date(Date.now()+30*864e5).toISOString():null);
     const manager=db.prepare('SELECT * FROM city_managers WHERE id=?').get(info.lastInsertRowid);
     const area=scopeType==='estado'?(UF_NAMES[uf]+'/'+uf+' (estado inteiro)'):(city.name+'/'+city.uf);
-    return send(res,201,{ok:true,manager:pubCityManager(manager),gestao_code:code,invite_code:inviteCode,approved,
-      note:approved?(code+' aprovado e liberado para '+area+'. Ele abre só a área dele.'+(inviteCode?' Envie o código de convite: ele ativa e cria a própria senha.':'')):('Gestor cadastrado para '+area+', aguardando aprovação da Gestão 0001. Sem código aprovado, sem acesso.')});
+    return send(res,201,{ok:true,manager:pubCityManager(manager),gestao_code:code,invite_code:inviteCode,approved,auto_approved:autoApproved,
+      note:approved?(code+(autoApproved?' liberado automaticamente — cidade acima de 5 mil habitantes, acesso Up Top Brasil já aprovado — para ':' aprovado e liberado para ')+area+'. Ele abre só a área dele.'+(inviteCode?' Envie o código de convite: ele ativa e cria a própria senha.':'')):('Gestor cadastrado para '+area+', aguardando aprovação da Gestão 0001. Sem código aprovado, sem acesso.')});
   }
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/city-managers/approve'){
     const b=await body(req);
