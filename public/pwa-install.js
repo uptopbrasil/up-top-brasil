@@ -92,11 +92,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // Atualização forçada (v17, mapas anteriores): registra o service worker com
+  // Atualização forçada (v18, mapa limpo): registra o service worker com
   // versão, apaga caches antigos e recarrega UMA vez quando ele assume, para o
-  // aparelho sair do mapa removido e voltar ao anterior.
-  const APP_VERSION = '20261231-v17';
-  const CURRENT_CACHE = 'up-top-pwa-v17';
+  // aparelho receber o mapa limpo passageiro/motorista.
+  const APP_VERSION = '20261231-v18';
+  const CURRENT_CACHE = 'up-top-pwa-v18';
   if ('caches' in window) {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE).map(k => caches.delete(k))))
