@@ -94,7 +94,9 @@
 
   if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => {});
+      navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+        .then(reg => { reg.update().catch(() => {}); if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); })
+        .catch(() => {});
     });
   }
 
