@@ -1,7 +1,7 @@
 /* Up Top Brasil — service worker seguro do aplicativo web (PWA).
    Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
    Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v15';
+const CACHE = 'up-top-pwa-v16'; // v16: mapa novo OpenFreeMap — apaga todo cache antigo no aparelho
 const SHELL = [
   '/',
   '/site',
@@ -18,14 +18,19 @@ const SHELL = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(SHELL))
+      .then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (!event.data) return;
+  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data.type === 'CLEAR_OLD_CACHES') {
+    event.waitUntil(caches.keys().then(keys =>
+      Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))));
+  }
 });
 
 self.addEventListener('activate', event => {
@@ -48,7 +53,7 @@ self.addEventListener('fetch', event => {
   // Páginas: rede primeiro, para atualização/login/chamada sempre atuais.
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           if (response && response.ok && (url.pathname === '/' || url.pathname === '/site')) {
             const copy = response.clone();
@@ -67,7 +72,7 @@ self.addEventListener('fetch', event => {
   // Arquivos estáticos do próprio site: rede primeiro; cache só como reserva.
   if (SHELL.includes(url.pathname) || /\.(?:png|webp|jpg|jpeg|svg|ico|css|js|webmanifest)$/i.test(url.pathname)) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           if (response && response.ok) {
             const copy = response.clone();

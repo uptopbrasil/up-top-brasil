@@ -92,10 +92,43 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
+  // Atualização forçada (v16, mapa novo): registra o service worker com versão,
+  // apaga caches de versões antigas e recarrega UMA vez quando o novo assume,
+  // para o aparelho não ficar preso na casca/mapa antigo.
+  const APP_VERSION = '20261231-v16';
+  const CURRENT_CACHE = 'up-top-pwa-v16';
+  if ('caches' in window) {
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE).map(k => caches.delete(k))))
+      .catch(() => {});
+  }
   if ('serviceWorker' in navigator && window.isSecureContext) {
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return; // primeira instalação: não recarrega
+      try {
+        if (sessionStorage.getItem('uptop_sw_reloaded') === APP_VERSION) return;
+        sessionStorage.setItem('uptop_sw_reloaded', APP_VERSION);
+      } catch (e) { /* sem sessionStorage, recarrega mesmo assim uma vez */ }
+      window.location.reload();
+    });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
-        .then(reg => { reg.update().catch(() => {}); if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); })
+      navigator.serviceWorker.register('/service-worker.js?v=' + APP_VERSION, { scope: '/', updateViaCache: 'none' })
+        .then(reg => {
+          const promote = worker => { if (worker) worker.postMessage({ type: 'SKIP_WAITING' }); };
+          promote(reg.waiting);
+          reg.addEventListener('updatefound', () => {
+            const installing = reg.installing;
+            if (!installing) return;
+            installing.addEventListener('statechange', () => {
+              if (installing.state === 'installed' && navigator.serviceWorker.controller) promote(installing);
+            });
+          });
+          reg.update().catch(() => {});
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update().catch(() => {});
+          });
+        })
         .catch(() => {});
     });
   }
