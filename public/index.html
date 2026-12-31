@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20261231-v20"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="/pwa-install.js?v=20261231-v20" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20261231-v21"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="/pwa-install.js?v=20261231-v21" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#07111f;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:linear-gradient(90deg,transparent 48%,#dbeafe 49%,#dbeafe 51%,transparent 52%),linear-gradient(transparent 48%,#dbeafe 49%,#dbeafe 51%,transparent 52%),#b9d6c5;color:#123;display:flex;align-items:center;justify-content:center;font-weight:800;text-align:center;padding:16px}#googleMap{position:absolute;inset:0;z-index:2}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .map{position:relative;overflow:hidden;background:#dbeafe;color:#123;padding:0;display:block;perspective:900px}
 .mapTiles{position:absolute;inset:0;transition:transform .35s ease}.mapTiles img{position:absolute;width:256px;height:256px}
@@ -610,7 +610,58 @@ function mapDotsGo(which,action){
  if(action==='corridas'){const e=$('common');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});if(typeof myRides==='function')myRides();return}
 }
 
-function openPassengerApp(){if(localStorage.passenger_name)setPassengerProfile({name:localStorage.passenger_name});else if(localStorage.tok_passenger)api('/api/passenger/me','GET',null,'passenger').then(j=>setPassengerProfile(j.user)).catch(()=>{});showAfterService();$('passengerApp').classList.remove('hidden');$('common').classList.remove('hidden');syncClock();drawMap();invalidateMapSize();startScheduledPoll();gps({silent:true,center:true}).then(()=>loadAvailability()).catch(()=>loadAvailability())}
+
+/* Vínculo externo do aplicativo de mapa separado: ele abre /passageiro com
+   origem=up-top-map&lat&lng&destino&destino_lat&destino_lng. Aqui só lemos
+   esses parâmetros e preenchemos a corrida; o mapa separado não é anexado
+   nem incorporado ao Corridas. A origem recebida centra o mapa e adianta a
+   estimativa, mas não substitui o GPS real obrigatório para chamar. */
+function externalCoord(value,min,max){
+ if(value===null||value===undefined||String(value).trim()==='')return null;
+ const n=Number(String(value).trim().replace(',','.'));
+ return Number.isFinite(n)&&n>=min&&n<=max?n:null;
+}
+function readExternalRideParams(search){
+ const q=new URLSearchParams(search||location.search);
+ const source=String(q.get('origem')||'').trim().toLowerCase();
+ const lat=externalCoord(q.get('lat'),-90,90),lng=externalCoord(q.get('lng'),-180,180);
+ const destLat=externalCoord(q.get('destino_lat'),-90,90),destLng=externalCoord(q.get('destino_lng'),-180,180);
+ const dest=String(q.get('destino')||'').replace(/\s+/g,' ').trim().slice(0,240);
+ const hasOrigin=lat!==null&&lng!==null,hasDestCoords=destLat!==null&&destLng!==null;
+ if(source!=='up-top-map'&&!hasDestCoords&&!dest)return null;
+ if(!hasOrigin&&!hasDestCoords&&!dest)return null;
+ return {source,origin:hasOrigin?{lat,lng}:null,dest,destLat:hasDestCoords?destLat:null,destLng:hasDestCoords?destLng:null};
+}
+const externalRideParams=readExternalRideParams();
+let externalRideParamsApplied=false;
+function applyExternalRideParams(){
+ const x=externalRideParams;
+ if(!x||externalRideParamsApplied)return false;
+ externalRideParamsApplied=true;
+ if(x.origin&&!pos){
+  // Posição recebida é provisória (at:0): centra/estima na hora, mas gps()
+  // continua buscando a posição real do aparelho antes de chamar corrida.
+  pos={lat:x.origin.lat,lng:x.origin.lng,accuracy:null,speed_kmh:null,heading:null,at:0,external:true};
+  mapFocus={lat:x.origin.lat,lng:x.origin.lng};mapCenter={...mapFocus};if(mapZ<16)mapZ=16;
+ }
+ const hasDestCoords=x.destLat!==null&&x.destLng!==null;
+ if(!x.dest&&!hasDestCoords){drawMap();return false}
+ const label=x.dest||('Destino selecionado ('+x.destLat.toFixed(6)+', '+x.destLng.toFixed(6)+')');
+ clearTimeout(destTimer);if(destAbort)destAbort.abort();destSeq++;
+ $('dest').value=label;
+ $('dlat').value=hasDestCoords?String(x.destLat):'';
+ $('dlng').value=hasDestCoords?String(x.destLng):'';
+ renderDestSuggest([]);
+ if(hasDestCoords){
+  gpsFollow=false;mapFocus={lat:x.destLat,lng:x.destLng};mapCenter={...mapFocus};if(mapZ<15)mapZ=15;
+  drawMap();updateFindDriverBtn();
+  showRideOptions({display_name:label,external:true});
+ }else{
+  drawMap();updateFindDriverBtn();destSearch();
+ }
+ return true;
+}
+function openPassengerApp(){if(localStorage.passenger_name)setPassengerProfile({name:localStorage.passenger_name});else if(localStorage.tok_passenger)api('/api/passenger/me','GET',null,'passenger').then(j=>setPassengerProfile(j.user)).catch(()=>{});showAfterService();$('passengerApp').classList.remove('hidden');$('common').classList.remove('hidden');syncClock();drawMap();invalidateMapSize();startScheduledPoll();const externalApplied=applyExternalRideParams();gps({silent:true,center:!externalApplied}).then(()=>{loadAvailability();if(externalApplied){try{loadPois()}catch(e){}if($('dlat').value&&$('dlng').value)showRideOptions(rideDestMeta)}}).catch(()=>loadAvailability())}
 async function restorePassenger(){
  const prof=savedProfile('passenger');
  if(localStorage.tok_passenger){
@@ -662,7 +713,7 @@ function choosePartner(){hideAll();hideBeforeLogin();localStorage.mode='partner'
 function logoTap(){if(!$('driverLogin').classList.contains('hidden')){logoTaps++;if(logoTaps>=5){logoTaps=0;hideAll();hideBeforeLogin();$('gestao').classList.remove('hidden');authChoice('g','login');setGestaoLoggedIn(!!localStorage.tok_gestao);if(!localStorage.tok_gestao)authChoice('g','login');
  const prof=savedProfile('gestao');if(prof&&$('glogin')&&!$('glogin').value)$('glogin').value=prof.login_id||prof.email||prof.phone||'';
  if(localStorage.tok_gestao)gOverview()}}}
-loadPublicConfig(); const route=location.pathname; initResetPassword().then(isReset=>{if(isReset)return;if(route.startsWith('/pagamento/taxa-cadastro-motorista/')){openSignupFeePayment(route.split('/').pop());return}const refCode=(new URLSearchParams(location.search).get('indicacao')||new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();if(refCode){localStorage.pending_referral=refCode;choose('driver');if(!localStorage.tok_driver){authChoice('d','register');if($('dreferral'))$('dreferral').value=refCode}}else if(route.includes('motorista')){choose('driver');if(localStorage.pending_referral&&$('dreferral')&&!$('dreferral').value)$('dreferral').value=localStorage.pending_referral}else if(route.includes('shopping')||route.includes('ecommerce'))choose('ecommerce');else if(route.includes('negocios')||route.includes('parceiro'))choosePartner();else if(route.includes('delivery'))choose('delivery');else if(route.includes('food'))choose('food');else if(route.includes('passageiro'))choose('passenger');else showInitial()});
+loadPublicConfig(); const route=location.pathname; initResetPassword().then(isReset=>{if(isReset)return;if(route.startsWith('/pagamento/taxa-cadastro-motorista/')){openSignupFeePayment(route.split('/').pop());return}const refCode=(new URLSearchParams(location.search).get('indicacao')||new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();if(refCode){localStorage.pending_referral=refCode;choose('driver');if(!localStorage.tok_driver){authChoice('d','register');if($('dreferral'))$('dreferral').value=refCode}}else if(externalRideParams){choose('passenger')}else if(route.includes('motorista')){choose('driver');if(localStorage.pending_referral&&$('dreferral')&&!$('dreferral').value)$('dreferral').value=localStorage.pending_referral}else if(route.includes('shopping')||route.includes('ecommerce'))choose('ecommerce');else if(route.includes('negocios')||route.includes('parceiro'))choosePartner();else if(route.includes('delivery'))choose('delivery');else if(route.includes('food'))choose('food');else if(route.includes('passageiro'))choose('passenger');else showInitial()});
 async function api(path,method='GET',data,role){let r;try{r=await fetch(path,{method,headers:{'Content-Type':'application/json','X-Device-Id':device,Authorization:'Bearer '+(localStorage['tok_'+role]||'')},body:data?JSON.stringify(data):undefined})}catch(e){const err=new Error('Sem conexão com o servidor agora. Seu login continua salvo neste aparelho; tente de novo em instantes.');err.status=0;err.network=true;throw err}
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const err=new Error(j.error||'Erro');err.status=r.status;err.data=j;throw err}return j}
@@ -1590,7 +1641,7 @@ async function editMenu(id,name,price){const n=prompt('Nome do item',name);if(!n
 let mapZ=5,mapCenter={lat:-14.235,lng:-51.9253},mapFocus=null,pois=[],poisSource='openstreetmap',poisKind='',poisSeq=0,poisInFlight=null,poisInFlightKey=''; // fonte real dos pontos: 'google' só com chave oficial; sem chave, mapa aberto const BRAZIL_MAP_CENTER={lat:-14.235,lng:-51.9253}; // mapa liberado para todo o Brasil, sem trava de cidade/estado/região
 let mapMode='mapa'; // Mapa anterior OpenStreetMap; Google Maps só com chave oficial; Satélite/3D continuam nos botões
 let map3d=null,map3dMarkers=[],map3dReady=false,map3dFailed=false,map3dLoading=null,map3dSyncing=false;
-const MAP_APP_VERSION='v20'; // mapa limpo passageiro/motorista (força troca de cache no aparelho)
+const MAP_APP_VERSION='v21'; // mapa limpo passageiro/motorista (força troca de cache no aparelho)
 function lon2x(lon,z){return (lon+180)/360*Math.pow(2,z)}
 function lat2y(lat,z){const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)}
 function locatorSizePx(z){const zz=(z==null?mapZ:z);return Math.round(Math.max(26,Math.min(62,30+(zz-12)*4)))}
@@ -1625,7 +1676,7 @@ function mapNightActive(){return false} // primeiro Mapa original claro/colorido
 // Mapa anterior restaurado a pedido do Cleilton: OpenStreetMap clássico
 // claro/colorido no passageiro e no motorista, dia e noite, sem selo.
 // Satélite Esri e 3D OpenFreeMap Liberty ficam como estavam.
-const MAP_TILE_VERSION='20261231-v20-limpo'; // muda a URL dos tiles e foge do cache antigo do aparelho
+const MAP_TILE_VERSION='20261231-v21-limpo'; // muda a URL dos tiles e foge do cache antigo do aparelho
 function tileFresh(url){return url+'?v='+MAP_TILE_VERSION}
 function mapTileMaxZoom(mode){return 19}
 function mapTileUrl(mode,z,x,y){
