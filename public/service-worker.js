@@ -1,7 +1,7 @@
 /* Up Top Brasil — service worker seguro do aplicativo web (PWA).
    Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
    Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v25'; // v25: frase da campanha simplificada — apaga caches antigos
+const CACHE = 'up-top-pwa-v26'; // v26: primeiro mapa Mapa/Satélite/3D restaurado — apaga caches antigos
 const SHELL = [
   '/',
   '/site',
@@ -46,7 +46,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // Google Maps/3D/GPS/externos: direto na rede
+  if (url.origin !== self.location.origin) return; // Tiles do mapa/3D/GPS/externos: direto na rede
   if (url.pathname.startsWith('/api/')) return; // login/chamada/dados: nunca em cache
   if (url.pathname === '/service-worker.js') return;
 
