@@ -723,8 +723,17 @@ function actorPayload(actor){
   can_manage_cities:actor.type==='admin_geral',can_change_fares:actor.type==='admin_geral',partner:actor.manager&&actor.manager.partner_id?pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(actor.manager.partner_id)):null};
 }
 const normalizeProtectionCode=v=>String(v||'').trim();
-function protectionMatches(code,g){g=g||getSet('gestao');if(!g||!g.protection_hash)return true;const raw=String(code||'');return hash(raw)===g.protection_hash||hash(normalizeProtectionCode(raw))===g.protection_hash}
-function protectionError(){return 'Código de proteção não confere. Atenção: 0001 é só o código da Gestão; o código de proteção é outro, com mínimo de 6 caracteres, criado no primeiro cadastro. Se não lembrar, use “Definir/redefinir código de proteção” nesta tela, confirmando com a senha atual da Gestão.'}
+const normGestaoLogin=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
+function isGestaoAdminIdentifier(g,idRaw){if(!g)return false;const id=String(idRaw||'').trim(),n=normGestaoLogin(id);
+ return n==='0001'||n==='gestao 0001'||n==='administrador geral'||n==='admin geral'||(g.login&&n===normGestaoLogin(g.login))||(g.email&&normEmail(id)===normEmail(g.email))||(g.phone&&normPhone(id)===normPhone(g.phone))}
+function protectionMatches(code,g){g=g||getSet('gestao');if(!g||!g.protection_hash)return false;const raw=String(code||'');return hash(raw)===g.protection_hash||hash(normalizeProtectionCode(raw))===g.protection_hash}
+function protectionError(){const g=getSet('gestao');if(g&&!g.protection_hash)return 'Código de proteção ainda não definido. Entre na Gestão e use “Definir/redefinir código de proteção”, confirmando com a senha atual. Atenção: 0001 é só o código da Gestão; a proteção é outro código, com mínimo de 6 caracteres.';
+ return 'Código de proteção não confere. Atenção: 0001 é só o código da Gestão; o código de proteção é outro, com mínimo de 6 caracteres, criado no primeiro cadastro. Se não lembrar, use “Definir/redefinir código de proteção” nesta tela, confirmando com a senha atual da Gestão.'}
+const gestaoRecoverAttempts=new Map();
+function gestaoRecoverKey(req,id){return String((req.socket&&req.socket.remoteAddress)||'local')+'|'+normGestaoLogin(id)}
+function gestaoRecoverBlocked(req,id){const a=gestaoRecoverAttempts.get(gestaoRecoverKey(req,id));return !!(a&&a.until>Date.now())}
+function gestaoRecoverFail(req,id){const k=gestaoRecoverKey(req,id),a=gestaoRecoverAttempts.get(k)||{count:0,until:0};a.count++;if(a.count>=5){a.until=Date.now()+15*60*1000;a.count=0}gestaoRecoverAttempts.set(k,a)}
+function gestaoRecoverOk(req,id){gestaoRecoverAttempts.delete(gestaoRecoverKey(req,id))}
 function requireAdminProtection(b){return protectionMatches(b&&b.protection_code)}
 
 function canGestaoRide(s,ride){
@@ -755,7 +764,7 @@ function resetAccount(profile,idRaw){
  if(profile==='restaurante'){const r=findByLoginId('food_restaurants',id);return r?{profile,account_id:r.id,name:r.name,city:r.city||'',uf:r.uf||'',phone:r.phone||null,email:r.email||null}:null}
  if(profile==='gestor_cidade'){const m=findByLoginId('city_managers',id);if(!m)return null;const sc=managerScope(m);return{profile,account_id:m.id,name:m.name,city:sc.city?sc.city.name:'',uf:sc.uf||'',phone:m.phone||null,email:m.email||null}}
  if(profile==='gestao'){const g=getSet('gestao');if(!g)return null;
-   if(id===g.login||(g.email&&normEmail(id)===g.email)||(g.phone&&normPhone(id)===g.phone))
+   if(isGestaoAdminIdentifier(g,id))
      return{profile,account_id:0,name:'Administrador geral',city:'',uf:'',phone:g.phone||null,email:g.email||null};
    const m=findByLoginId('city_managers',id); // na tela da Gestão também entra o Gestor/Cidade
    if(m){const sc=managerScope(m);return{profile:'gestor_cidade',account_id:m.id,name:m.name,city:sc.city?sc.city.name:'',uf:sc.uf||'',phone:m.phone||null,email:m.email||null}}
@@ -958,12 +967,25 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     else if(b.matricula&&b.phone)user=db.prepare('SELECT * FROM drivers WHERE matricula=? AND phone=?').get(matriculaNumber(b.matricula),normPhone(b.phone));
     else user=findByLoginId('drivers',lid||b.matricula);
     if(!user||hash(b.password||'')!==user.pass_hash)return send(res,401,{error:'Celular/e-mail ou senha inválidos.'});return send(res,200,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user),signup_fee:await pubDriverSignupFee(user)})}
-  if(req.method==='POST'&&p==='/api/gestao/setup'){const b=await body(req);if(getSet('gestao'))return send(res,409,{error:'Gestão já cadastrada.'});if(String(b.password||'').length<8)return send(res,400,{error:'Senha da Gestão: mínimo 8 caracteres.'});if(normalizeProtectionCode(b.protection_code)&&normalizeProtectionCode(b.protection_code).length<6)return send(res,400,{error:'Código de proteção: mínimo 6 caracteres.'});const email=normEmail(b.email),phone=normPhone(b.phone);if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});
-    setSet('gestao',{login:String(b.login||'gestao').trim()||'gestao',phone:phone||null,email:email||null,pass_hash:hash(b.password),protection_hash:normalizeProtectionCode(b.protection_code)?hash(normalizeProtectionCode(b.protection_code)):null});return send(res,201,{ok:true,login:String(b.login||'gestao').trim()||'gestao',token:makeSession('gestao',0,b.device_id),note:'Primeiro acesso da Gestão feito. Depois entre com celular ou e-mail + senha.'})}
-  if(req.method==='POST'&&p==='/api/gestao/login'){const b=await body(req);const g=getSet('gestao');if(!g)return send(res,404,{error:'Gestão ainda não cadastrada. Faça o primeiro cadastro.',needs_setup:true});
+  if(req.method==='POST'&&p==='/api/gestao/setup'){const b=await body(req);
+    if(getSet('gestao'))return send(res,409,{error:'A Gestão 0001 já está cadastrada. Não faça outro cadastro: toque em “Já tenho cadastro” e entre com 0001, celular ou e-mail + sua senha. Se esqueceu a senha, use “Recuperar acesso do administrador 0001” com seu código de proteção.',needs_login:true});
+    if(String(b.password||'').length<8)return send(res,400,{error:'Senha da Gestão: mínimo 8 caracteres.'});
+    const protection=normalizeProtectionCode(b.protection_code);
+    if(protection.length<6)return send(res,400,{error:'Crie o código de proteção com mínimo de 6 caracteres. Atenção: 0001 é só o código da Gestão, não serve como código de proteção.'});
+    const email=normEmail(b.email),phone=normPhone(b.phone);
+    if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});
+    if(phone&&phone.length<10)return send(res,400,{error:'Celular inválido: informe DDD + número.'});
+    let login=String(b.login||'gestao').trim()||'gestao';if(['0001','gestao 0001'].includes(normGestaoLogin(login)))login='gestao';
+    setSet('gestao',{login,phone:phone||null,email:email||null,pass_hash:hash(b.password),protection_hash:hash(protection)});
+    return send(res,201,{ok:true,login,token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0})),note:'Primeiro acesso da Gestão 0001 feito. Depois entre com 0001, celular ou e-mail + senha; o código de proteção não é pedido no login.'})}
+  if(req.method==='POST'&&p==='/api/gestao/login'){const b=await body(req);const g=getSet('gestao');
+    if(!g)return send(res,404,{error:'Gestão ainda não cadastrada. Toque em “Primeiro cadastro” e crie senha (mínimo 8) + código de proteção (mínimo 6, não é 0001).',needs_setup:true});
     const lid=loginIdentifier(b);
-    const isAdminId=lid===g.login||(g.email&&normEmail(lid)===g.email)||(g.phone&&normPhone(lid)===g.phone);
+    if(!lid)return send(res,400,{error:'Informe 0001, celular, e-mail ou login da Gestão.'});
+    if(String(b.password||'').length<8)return send(res,400,{error:'Senha: mínimo 8 caracteres. Confira pelo olhinho se digitou a senha completa.'});
+    const isAdminId=isGestaoAdminIdentifier(g,lid);
     if(isAdminId&&hash(b.password||'')===g.pass_hash)return send(res,200,{token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0}))});
+    if(isAdminId)return send(res,401,{error:'A senha da Gestão 0001 não confere. Confira pelo olhinho e tente de novo. Se esqueceu, use “Recuperar acesso do administrador 0001” com o código de proteção (mínimo 6; não é 0001).',admin_password_invalid:true});
     const mgr=findByLoginId('city_managers',lid)||db.prepare('SELECT * FROM city_managers WHERE lower(gestao_code)=lower(?)').get(String(lid||'').trim())||null;
     if(mgr&&mgr.status==='pendente_aprovacao')return send(res,403,{error:'Aguardando aprovação da Gestão 0001. Sem código aprovado, sem acesso.'});
     if(mgr&&hash(b.password||'')===mgr.pass_hash){
@@ -972,13 +994,28 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
       const actor=gestaoActor({role:'city_manager',uid:mgr.id});
       return send(res,200,{token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor)});
     }
-    return send(res,401,{error:'Celular/e-mail ou senha inválidos.'})}
-
+    if(mgr)return send(res,401,{error:'A senha desse Gestor/Cidade não confere. Confira pelo olhinho ou use “Esqueci minha senha”.'});
+    return send(res,401,{error:'Não encontrei esse celular, e-mail ou login na Gestão. Administrador geral: entre com 0001 + sua senha (o código de proteção não é pedido no login). Gestor/Cidade: use celular, e-mail, login ou seu código Gestão + senha.'})}
+  if(req.method==='POST'&&p==='/api/gestao/recover-password'){const b=await body(req);const g=getSet('gestao');
+    if(!g)return send(res,404,{error:'Gestão ainda não cadastrada. Faça o primeiro cadastro.',needs_setup:true});
+    const lid=loginIdentifier(b)||'0001';
+    if(gestaoRecoverBlocked(req,lid))return send(res,429,{error:'Muitas tentativas de recuperação. Aguarde 15 minutos e tente de novo com o código de proteção correto.'});
+    if(!isGestaoAdminIdentifier(g,lid)){gestaoRecoverFail(req,lid);return send(res,401,{error:'Recuperação só do administrador geral: informe 0001, o celular ou o e-mail cadastrado da Gestão 0001.'})}
+    if(!g.protection_hash)return send(res,409,{error:'O código de proteção ainda não foi definido, então não dá para recuperar por aqui com segurança. Entre com a senha atual e defina o código na Gestão; se também esqueceu a senha, é preciso restaurar um backup do banco onde o acesso estava salvo.',protection_not_configured:true});
+    if(!protectionMatches(b.protection_code,g)){gestaoRecoverFail(req,lid);return send(res,403,{error:'Código de proteção não confere. Ele tem mínimo de 6 caracteres e não é 0001 (0001 é só o código da Gestão).'})}
+    const newPassword=String(b.new_password||b.password||'');
+    if(newPassword.length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
+    if(newPassword!==String(b.confirm_password||''))return send(res,400,{error:'A confirmação da nova senha não confere. Digite a mesma senha nos dois campos.'});
+    g.pass_hash=hash(newPassword);setSet('gestao',g);
+    db.prepare("DELETE FROM sessions WHERE role='gestao' AND uid=0").run();
+    gestaoRecoverOk(req,lid);
+    return send(res,200,{ok:true,token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0})),note:'Senha da Gestão 0001 redefinida e acesso liberado neste aparelho. As sessões antigas da Gestão foram encerradas.'})}
   if(req.method==='POST'&&p==='/api/password/forgot'){const b=await body(req);
     const profile=String(b.profile||'').trim();
     if(profile==='passageiro'||profile==='cliente')return send(res,400,{error:'Passageiro/cliente Up Food não tem senha: entre só com CPF ou celular.'});
     if(!RESET_PROFILE_LABELS[profile])return send(res,400,{error:'Informe o perfil: motorista, restaurante, gestor_cidade ou gestao.'});
     const acc=resetAccount(profile,loginIdentifier(b)||b.matricula);
+    if(acc&&acc.profile==='gestao')return send(res,200,{ok:true,admin_recovery:true,note:'Administrador geral (Gestão 0001): use “Recuperar acesso do administrador 0001” nesta tela, com seu código de proteção (mínimo 6; não é 0001), e crie a nova senha você mesmo. Nenhum link é gerado pela cidade para a Gestão 0001.'});
     if(acc){
       const cityRow=acc.city?db.prepare('SELECT * FROM cities WHERE name_key=? AND uf=?').get(normPlace(acc.city),String(acc.uf||'').toUpperCase()):null;
       const pending=db.prepare("SELECT * FROM password_reset_requests WHERE profile=? AND account_id=? AND status<>'resolvido' ORDER BY id DESC").get(acc.profile,acc.account_id);
