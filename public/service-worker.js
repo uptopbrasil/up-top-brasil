@@ -1,7 +1,7 @@
 /* Up Top Brasil — service worker seguro do aplicativo web (PWA).
    Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
    Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v5';
+const CACHE = 'up-top-pwa-v6';
 const SHELL = [
   '/',
   '/site',
@@ -74,4 +74,18 @@ self.addEventListener('fetch', event => {
         .catch(() => caches.match(request))
     );
   }
+});
+
+// Notificação local do motorista online/chamada: tocar volta para o app.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/motorista';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+      for (const client of clients) {
+        if ('focus' in client) { client.navigate(url).catch(() => {}); return client.focus(); }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
 });
