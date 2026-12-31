@@ -10,14 +10,14 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Up Top Brasil">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="/manifest.webmanifest?v=20261231-v24">
+<link rel="manifest" href="/manifest.webmanifest?v=20261231-v25">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Up Top">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script src="/pwa-install.js?v=20261231-v24" defer></script>
+<script src="/pwa-install.js?v=20261231-v25" defer></script>
 <meta name="geo.region" content="BR">
 <meta name="geo.placename" content="Brasil">
 <link rel="canonical" href="https://up-top-brasil.onrender.com/site">
@@ -144,8 +144,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <h1>Sua corrida, do seu jeito,<br>em qualquer cidade do Brasil</h1>
     <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, com o <b>GPS ligado</b>, a <b>1ª rodada</b> procura motoristas em até <b>15 km</b> de você e a <b>2ª rodada</b> amplia para até <b>20 km</b> — pode ser da cidade vizinha dentro do raio, nunca além de 20 km nem de região distante. A fila é ordenada pela distância real nas vias; se a rota não responder, vale a linha reta.</p>
     <div class="campaignBox" aria-label="Campanha de cadastro Up Top Brasil">
-      <h2 data-registration-campaign>🇧🇷 Cadastro liberado em todas as cidades do Brasil com vias</h2>
-      <p>Passageiro e motorista podem se cadastrar em qualquer cidade brasileira com vias, <b>sem limite de população</b> e <b>sem aprovação da cidade</b>. A corrida depende de GPS, vias/rota e motorista disponível no raio.</p>
+      <h2 data-registration-campaign>Corridas liberadas para todo o Brasil</h2>
       <div class="actions"><a class="btn" href="/passageiro">Cadastrar como passageiro</a><a class="btn btn-driver" href="/motorista">Cadastrar como motorista</a></div>
     </div>
     <div class="actions">
@@ -200,7 +199,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
         <h3>🧳 Peça sua corrida</h3>
         <p>Digite para onde você vai e escolha a categoria que combina com a sua viagem.</p>
         <ul>
-          <li>Cadastro liberado em todas as cidades do Brasil com vias, sem limite de população e sem aprovação da cidade</li><li>Google Maps livre oficial e opção 3D, com a sua localização</li>
+          <li>Corridas liberadas para todo o Brasil</li><li>Google Maps livre oficial e opção 3D, com a sua localização</li>
           <li>Up Moto, Up Economic e Up Executive na cidade</li>
           <li>Up Viagem para outra cidade</li>
           <li>Busque e confira motoristas disponíveis por cidade/estado antes de pedir</li>
@@ -214,7 +213,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
         <h3>🚘 Para o motorista</h3>
         <p>Trabalhe com o seu veículo, nos seus horários, recebendo as chamadas de quem está perto de você.</p>
         <ul>
-          <li>Cadastro liberado em todas as cidades do Brasil com vias, sem limite de população e sem aprovação da cidade</li><li>Cadastro do motorista e do veículo pelo aplicativo</li>
+          <li>Corridas liberadas para todo o Brasil</li><li>Cadastro do motorista e do veículo pelo aplicativo</li>
           <li>Você escolhe ficar online ou offline</li>
           <li>Chamada com destino e valor antes de aceitar</li>
           <li>Aceitar, rejeitar ou silenciar — você decide</li>
@@ -258,7 +257,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
   </section>
   <section id="cidade">
     <h2>Peça em qualquer lugar do Brasil e confira a sua cidade</h2>
-    <p class="sub">Cadastro de passageiro e motorista liberado em <b>todas as cidades do Brasil com vias</b>, sem limite de população e sem aprovação da cidade. Cada cidade tem o seu código de identificação (código do município/IBGE, quando disponível). Busque por cidade/estado para ver quantos motoristas estão disponíveis.</p>
+    <p class="sub">Corridas liberadas para todo o Brasil. Cada cidade tem o seu código de identificação (código do município/IBGE, quando disponível). Busque por cidade/estado para ver quantos motoristas estão disponíveis.</p>
     <div class="accessBox" aria-label="Buscar motoristas por cidade ou estado">
       <h3>🔎 Buscar motoristas por cidade/estado</h3>
       <p>Digite a cidade com a UF ou só o estado. Exemplo: São Miguel do Oeste/SC ou Santa Catarina.</p>
@@ -309,7 +308,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
   </div>
 </footer>
 <script>
-async function loadPublicConfig(){try{const r=await fetch('/api/public/config');if(!r.ok)return;const cfg=await r.json();window.PUBLIC_CONFIG=cfg;const rc=cfg.registration_campaign;if(rc&&rc.label)document.querySelectorAll('[data-registration-campaign]').forEach(e=>e.textContent='🇧🇷 '+rc.label);const c=cfg.contact||{};document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+(c.phone_e164||''));document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=c.whatsapp_url||e.href);document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+(c.email||'');if(e.textContent.includes('@'))e.textContent=c.email||e.textContent});document.querySelectorAll('[data-service]').forEach(box=>{const svc=(cfg.services||{})[box.dataset.service];const tag=box.querySelector('[data-service-tag]');if(svc&&tag)tag.textContent=svc.available?'Liberado':(cfg.unavailable_message||'Indisponível por enquanto para essa região.')});if(cfg.install&&cfg.install.label)document.querySelectorAll('[data-pwa-label]').forEach(e=>{if(!e.textContent.includes('instalado'))e.textContent=cfg.install.label})}catch(e){}}
+async function loadPublicConfig(){try{const r=await fetch('/api/public/config');if(!r.ok)return;const cfg=await r.json();window.PUBLIC_CONFIG=cfg;const rc=cfg.registration_campaign;if(rc&&rc.label)document.querySelectorAll('[data-registration-campaign]').forEach(e=>e.textContent=rc.label);const c=cfg.contact||{};document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+(c.phone_e164||''));document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=c.whatsapp_url||e.href);document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+(c.email||'');if(e.textContent.includes('@'))e.textContent=c.email||e.textContent});document.querySelectorAll('[data-service]').forEach(box=>{const svc=(cfg.services||{})[box.dataset.service];const tag=box.querySelector('[data-service-tag]');if(svc&&tag)tag.textContent=svc.available?'Liberado':(cfg.unavailable_message||'Indisponível por enquanto para essa região.')});if(cfg.install&&cfg.install.label)document.querySelectorAll('[data-pwa-label]').forEach(e=>{if(!e.textContent.includes('instalado'))e.textContent=cfg.install.label})}catch(e){}}
 loadPublicConfig();
 const ACCESS_LINK='https://up-top-brasil.onrender.com/';
 function accessFeedback(btn,text){const box=btn.closest('.accessBox,footer');const el=box&&box.querySelector('.copyFeedback');if(el)el.textContent=text}

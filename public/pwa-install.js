@@ -92,11 +92,11 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // Atualização forçada (v24, Google Maps livre + 3D): registra o service worker com
+  // Atualização forçada (v25, frase da campanha simplificada): registra o service worker com
   // versão, apaga caches antigos e recarrega UMA vez quando ele assume, para o
   // aparelho receber só Google Maps livre + 3D.
-  const APP_VERSION = '20261231-v24';
-  const CURRENT_CACHE = 'up-top-pwa-v24';
+  const APP_VERSION = '20261231-v25';
+  const CURRENT_CACHE = 'up-top-pwa-v25';
   if ('caches' in window) {
     caches.keys()
       .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE).map(k => caches.delete(k))))
