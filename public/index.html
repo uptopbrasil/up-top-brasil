@@ -302,7 +302,7 @@ main:has(> #gestao.authCenter:not(.hidden):has(#ginfo:not(:empty))) > #gestao{wi
 <section id="passengerApp" class="hidden"><div class="map" id="realMap" aria-label="Mapa real do Brasil com ruas e pontos comerciais"><div class="mapTiles" id="mapTiles"></div><div id="vectorMap" class="vectorMap" aria-label="Mapa de navegação Up Top"></div><div id="googleMap" class="hidden" aria-label="Mapa Google"></div><div id="map3d" aria-label="Mapa 3D com prédios"></div><div id="mapPins"></div><div class="mapTopStrip" aria-label="Up Top Brasil e perfil do passageiro"><img class="mapLogo" src="/logo-app.png" alt="Up Top Brasil"><button type="button" class="mapProfileBtn" onclick="togglePassengerProfile()" aria-label="Abrir meu perfil" title="Meu perfil"><span id="passengerInitial" class="passengerInitial" aria-hidden="true">P</span><span id="passengerTopName" class="mapTopName">Passageiro</span></button></div><div id="passengerProfilePanel" class="profilePanel hidden" aria-label="Meu perfil"></div><button type="button" class="mapDotsBtn" onclick="toggleMapDots('passenger')" aria-label="Menu de três pontinhos" title="Mais opções">⋮</button><div id="passengerDotsMenu" class="mapDotsMenu hidden"><button type="button" onclick="togglePassengerProfile(true);toggleMapDots('passenger',false)">👤 Meu perfil</button><button type="button" onclick="mapDotsGo('passenger','destino')">📍 Para onde você vai?</button><button type="button" onclick="mapDotsGo('passenger','agendar')">🗓️ Agendar viagem</button><button type="button" onclick="mapDotsGo('passenger','pontos')">🍽️🏪 Pontos comerciais</button><button type="button" onclick="mapDotsGo('passenger','corridas')">🧾 Minhas corridas e entregas</button><button type="button" onclick="mapDotsGo('passenger','central')">🎧 Central de Atendimento</button><button type="button" onclick="mapDotsGo('passenger','trocar')">🔄 Trocar serviço</button></div><div class="mapModes" role="group" aria-label="Tipo de mapa"><button type="button" id="mapModeMapa" onclick="setMapMode('mapa')">Mapa</button><button type="button" id="mapModeSatelite" onclick="setMapMode('satelite')">Satélite</button><button type="button" id="mapMode3d" onclick="setMapMode('3d')">3D</button></div><div class="mapTools"><button type="button" class="mapZoomBtn" onclick="mapZoom(1)" aria-label="Aproximar mapa" title="Aproximar mapa">+</button><button type="button" class="mapZoomBtn" onclick="mapZoom(-1)" aria-label="Afastar mapa" title="Afastar mapa">−</button><button type="button" class="mapLocateBtn" onclick="recenterMap('passenger')" aria-label="Recentralizar na minha localização" title="Recentralizar onde estou">◎ Localização</button></div><button type="button" class="mapIconBtn mapMenuBtn" onclick="mapMenuAction('passenger')" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="mapIconBar" role="group" aria-label="Ações do mapa"><button type="button" class="mapIconBtn" onclick="mapSafetyAction()" aria-label="Central de Segurança e ajuda" title="Segurança e ajuda"><svg viewBox="0 0 24 24" fill="none" stroke="#1683ff" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6V11c0 4.6-3 8-7 10-4-2-7-5.4-7-10V5.6z" fill="#eaf4ff"/><path d="M8.8 12l2.2 2.2 4.2-4.4" stroke-linecap="round"/></svg></button><button type="button" class="mapIconBtn" onclick="mapLayersAction('passenger')" aria-label="Camadas do mapa: Mapa, Satélite ou 3D" title="Camadas: Mapa / Satélite / 3D"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 4.5-9 4.5-9-4.5z" fill="#eaf4ff"/><path d="M3.5 12.5L12 16.7l8.5-4.2"/><path d="M3.5 16.5L12 20.7l8.5-4.2"/></svg></button><button type="button" class="mapIconBtn" onclick="mapReportAction()" aria-label="Reportar ocorrência ou pedir ajuda" title="Reportar ocorrência"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5.2 13H6.8z" fill="#f59e0b" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.2 10h5.6l1.1 2.8H8.1z" fill="#fff"/><rect x="4" y="16" width="16" height="3" rx="1.2" fill="#0b2a52"/><path d="M12 7.2v3" stroke="#0b2a52" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="mapInfo" id="mapInfo">Toque num ponto para usar como destino.</div><div class="mapCredit" id="mapCredit">OpenFreeMap © OpenMapTiles · Data from OpenStreetMap</div></div>
 <div class="card destCard"><h2 class="destTitle">📍 Destino</h2><p class="destQuestion">Para onde vai?</p><div class="destInputWrap"><input id="dest" oninput="destSearch()" onkeydown="destKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" placeholder="Digite seu destino"></div><div id="destSuggest" class="suggest" role="listbox" aria-label="Sugestões de destino"></div><button type="button" id="findDriverBtn" class="findDriverBtn hidden" onclick="findDriverForDest()">🔎 Encontrar motorista</button><button type="button" id="gpsStrip" class="gpsStrip" onclick="gps({user:true})" aria-label="Ligar localização">◎ Ligar localização</button><div id="cityAvailabilityArea" class="citySearch hidden" aria-hidden="true" hidden><label for="citySearchInput"><b>Confira se tem serviço disponível na cidade</b></label><div class="row"><input id="citySearchInput" placeholder="Ex.: São Miguel do Oeste/SC ou Santa Catarina" autocomplete="off"><button type="button" class="ghost" onclick="searchCityAvailability()">Buscar cidade</button></div><div id="citySearchResult" class="muted" aria-live="polite"></div></div><p class="muted destCashback">Você tem direito a 5% de cashback ao finalizar sua corrida.</p><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><div id="categoryOptions" class="categoryStrips" role="group" aria-live="polite" aria-label="Serviços da corrida"></div><select id="cat" class="hidden" aria-hidden="true" tabindex="-1" onchange="document.getElementById('estimate').innerHTML=''"><option value="moto">Up Moto</option><option value="economico">Up Economic</option><option value="executivo">Up Executive</option><option value="viagem" id="catViagem" hidden disabled>Up Viagem</option></select><div class="ridePayBox" role="radiogroup" aria-label="Forma de pagamento da corrida"><p class="ridePayTitle">Pagamento</p><div class="ridePayOptions"><label><input type="radio" name="ridePayment" value="cartao" onchange="saveRidePayment()">💳 Cartão</label><label><input type="radio" name="ridePayment" value="dinheiro" onchange="saveRidePayment()">💵 Dinheiro</label><label><input type="radio" name="ridePayment" value="pix" checked onchange="saveRidePayment()">💠 Pix</label></div></div><div id="estimate"></div></div></div>
 <div class="card"><button class="foodStrip" onclick="choose('food')"><span class="serviceIcon foodIcon" role="img" aria-label="Talheres cruzados do Up Food"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-28 32 32)" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><path d="M26 7v13M32 7v13M38 7v13M26 20c0 6 12 6 12 0M32 26v31"/></g><g transform="rotate(28 32 32)"><path d="M29 6c8 7 9 17 4 25h-4z" fill="#fff"/><path d="M31 31v26" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g></svg></span>Up Food · Peça sua comida aqui</button></div>
-<details class="poiToggle" id="poiToggle"><summary aria-label="Pontos comerciais perto de você — restaurantes e tendinhas" title="Restaurantes e tendinhas perto de você"><span class="poiLogo" aria-hidden="true">🍽️🏪</span> Pontos comerciais perto de você</summary><div class="card"><h3>Pontos comerciais perto de você</h3><div class="chips"><button onclick="loadPois('')">Todos</button><button onclick="loadPois('restaurant')">Restaurantes</button><button onclick="loadPois('supermarket')">Mercados</button><button onclick="loadPois('pharmacy')">Farmácias</button><button onclick="loadPois('fuel')">Postos</button><button onclick="loadPois('bank')">Bancos</button></div><div id="poiList" class="poiList"><p class="muted">Restaurantes, lojas, mercados, farmácias e outros pontos perto de você.</p></div><p class="muted">Mapa gratuito OpenFreeMap/OpenStreetMap, sem chave, para todo o Brasil. Satélite e 3D continuam nos botões.</p></div></details>
+<details class="poiToggle" id="poiToggle"><summary aria-label="Pontos comerciais perto de você — restaurantes e tendinhas" title="Restaurantes e tendinhas perto de você"><span class="poiLogo" aria-hidden="true">🍽️🏪</span> Pontos comerciais perto de você</summary><div class="card"><h3>Pontos comerciais perto de você</h3><div class="chips"><button onclick="loadPois('')">Todos</button><button onclick="loadPois('restaurant')">Restaurantes</button><button onclick="loadPois('supermarket')">Mercados</button><button onclick="loadPois('pharmacy')">Farmácias</button><button onclick="loadPois('fuel')">Postos</button><button onclick="loadPois('bank')">Bancos</button></div><div id="poiList" class="poiList"><p class="muted">Restaurantes, lojas, mercados, farmácias e outros pontos perto de você.</p></div><p class="muted" id="poiSourceNote">Pontos reais do mapa aberto (OpenStreetMap/OpenFreeMap), sem chave — não são pontos do Google. Com a chave oficial do Google Maps configurada na Gestão, os pontos comerciais cadastrados no Google aparecem aqui. Satélite e 3D continuam nos botões.</p></div></details>
 <details class="card schedCard"><summary class="schedSummary">🗓️ Agendar viagem</summary><p class="muted">Escolha o destino acima, a categoria e o dia/hora. O servidor guarda o agendamento. Na hora, com sua permissão, o aplicativo <b>vibra e chama você</b>; ao aceitar, seu GPS aciona automaticamente o <b>motorista livre mais próximo</b> no mapeamento.</p><input id="schedWhen" type="datetime-local"><div class="row"><button class="ghost" onclick="schedulePermission()">Permitir vibração/chamada</button><button class="green" onclick="scheduleRide()">Agendar viagem</button></div><div id="schedList" class="muted"><div class="stateEmpty">Nenhuma viagem agendada.</div></div></details>
 </section>
 
@@ -383,7 +383,7 @@ main:has(> #gestao.authCenter:not(.hidden):has(#ginfo:not(:empty))) > #gestao{wi
 <button onclick="changeManagerPassword()">Trocar minha senha</button></div>
 <button onclick="gOverview()">Atualizar painel</button>
 <details class="stripCard"><summary>🗺️ Google Maps (mapa e busca de endereço)</summary>
-<p class="muted">Com a chave oficial do Google Maps, o mapa e a busca “Para onde você vai?” usam Google Maps + Places. Sem chave, continua o mapa aberto atual, sem quebrar. Crie a chave no Google Cloud, ative <b>Maps JavaScript API</b> e <b>Places API</b>, restrinja por domínio (up-top-brasil.onrender.com) e cole aqui — ou configure <b>GOOGLE_MAPS_API_KEY</b> no Render. Atenção: o Google exige conta de faturamento no projeto e pode cobrar pelo uso além dos créditos/limites gratuitos — defina cotas e alertas de orçamento no Google Cloud antes de ligar. Sem chave, nada é cobrado e continua o mapa gratuito atual.</p>
+<p class="muted">Com a chave oficial do Google Maps, o modo Mapa e a busca “Para onde você vai?” usam Google Maps + Places, com os pontos comerciais cadastrados no Google ao redor do GPS. Satélite e 3D continuam os atuais. Sem chave, continua o mapa aberto atual (OpenFreeMap/OpenStreetMap) com pontos comerciais reais do mapa aberto — sem fingir que são do Google — e sem quebrar. Crie a chave no Google Cloud, ative <b>Maps JavaScript API</b> e <b>Places API</b>, restrinja por domínio (up-top-brasil.onrender.com) e cole aqui — ou configure <b>GOOGLE_MAPS_API_KEY</b> no Render. Atenção: o Google exige conta de faturamento no projeto e pode cobrar pelo uso além dos créditos/limites gratuitos — defina cotas e alertas de orçamento no Google Cloud antes de ligar. Sem chave, nada é cobrado e continua o mapa gratuito atual.</p>
 <span class="passWrap"><input id="gGoogleMapsKey" type="password" autocomplete="off" placeholder="Chave Google Maps (deixe vazio para remover)"><button type="button" class="eyeBtn" aria-label="Mostrar chave" onclick="togglePass('gGoogleMapsKey',this)">👁️</button></span>
 <button class="green" onclick="saveGoogleMapsKey()">Salvar chave do Google Maps</button><div id="gMapsKeyInfo" class="muted"></div></details>
 <details class="stripCard"><summary>💾 Backup e banco de dados (não apagar clientes)</summary>
@@ -780,7 +780,7 @@ function localDestMatches(q){
  for(const x of recentDest())if(tokens.every(t=>normTxt(x.display_name).includes(t)))add(x,true);
  for(const poi of (typeof pois!=='undefined'?pois:[])){
   const display=poi.name+(poi.addr?', '+poi.addr:'');
-  if(tokens.every(t=>normTxt(display).includes(t)))add({title:poi.name,subtitle:poi.addr||'Ponto comercial perto de você',display_name:display,lat:poi.lat,lon:poi.lng,kind:poi.kind});
+  if(tokens.every(t=>normTxt(display).includes(t)))add({title:poi.name,subtitle:(poi.addr||'Ponto comercial perto de você')+(poi.source==='google'?' · Google':' · mapa aberto'),display_name:display,lat:poi.lat,lon:poi.lng,kind:poi.kind});
  }
  return out.slice(0,8);
 }
@@ -1464,9 +1464,9 @@ async function foodClientLogin(){$('pid').value=$('fid').value;pendingFood=true;
 async function foodClientRegister(){$('pname').value=$('fname').value;$('pcpf').value=$('fcpf').value;$('pphone').value=$('fphone').value;pendingFood=true;await pRegister()}
 async function editMenu(id,name,price){const n=prompt('Nome do item',name);if(!n)return;const v=prompt('Preço',price);if(!v)return;try{await api('/api/food/menu','PUT',{id,name:n,price:+v},'restaurant');loadFood()}catch(e){alert(e.message)}}
 
-// ===== Mapa GPS: Mapa navegação OpenFreeMap Bright/MapLibre, Satélite Esri e 3D OpenFreeMap + POIs =====
-let mapZ=5,mapCenter={lat:-14.235,lng:-51.9253},mapFocus=null,pois=[]; const BRAZIL_MAP_CENTER={lat:-14.235,lng:-51.9253}; // mapa liberado para todo o Brasil, sem trava de cidade/estado/região
-let mapMode='mapa'; // Mapa de navegação Up Top (OpenFreeMap Bright vetorial, visual próprio); Satélite/3D continuam nos botões
+// ===== Mapa GPS realista: Mapa Google (com chave oficial) ou navegação OpenFreeMap Bright/MapLibre (sem chave), Satélite Esri e 3D OpenFreeMap + pontos comerciais =====
+let mapZ=5,mapCenter={lat:-14.235,lng:-51.9253},mapFocus=null,pois=[],poisSource='openstreetmap',poisKind='',poisSeq=0,poisInFlight=null,poisInFlightKey=''; // fonte real dos pontos: 'google' só com chave oficial; sem chave, mapa aberto const BRAZIL_MAP_CENTER={lat:-14.235,lng:-51.9253}; // mapa liberado para todo o Brasil, sem trava de cidade/estado/região
+let mapMode='mapa'; // Mapa: Google Maps com chave oficial (pontos do Google) ou navegação OpenFreeMap Bright sem chave (pontos abertos); Satélite/3D continuam nos botões
 let map3d=null,map3dMarkers=[],map3dReady=false,map3dFailed=false,map3dLoading=null,map3dSyncing=false;
 let vectorMaps={},vectorMapReady={},vectorMapFailed={},vectorMapLoading={},vectorStylePromise=null,mapLibrePromise=null;
 function lon2x(lon,z){return (lon+180)/360*Math.pow(2,z)}
@@ -1530,15 +1530,18 @@ function buildMapTiles(center,w,h,mode,extra){
  return tiles;
 }
 function mapCreditText(){
- if(mapMode==='satelite')return 'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
- if(mapMode==='3d')return map3dFailed?'3D inclinado · Imagens © Esri, Maxar, Earthstar Geographics':'3D © OpenFreeMap · © OpenStreetMap contributors';
- return vectorMapFailed.passenger?'© OpenStreetMap contributors':'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap';
+ const poiCredit=poisSource==='google'?' · Pontos comerciais: Powered by Google':' · Pontos: © OpenStreetMap contributors';
+ if(mapMode==='mapa'&&typeof googleMapsReady!=='undefined'&&googleMapsReady)return 'Google Maps'+poiCredit;
+ if(mapMode==='satelite')return 'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'+poiCredit;
+ if(mapMode==='3d')return (map3dFailed?'3D inclinado · Imagens © Esri, Maxar, Earthstar Geographics':'3D © OpenFreeMap · © OpenStreetMap contributors')+poiCredit;
+ return (vectorMapFailed.passenger?'© OpenStreetMap contributors':'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap')+poiCredit;
 }
 function updateMapModeUi(){
  const el=$('realMap');if(!el)return;
  el.classList.toggle('mode-mapa',mapMode==='mapa');el.classList.toggle('vector-ready',!!vectorMapReady.passenger);
  const dm=$('driverMap');if(dm){dm.classList.toggle('mode-mapa',mapMode==='mapa');dm.classList.toggle('vector-ready',!!vectorMapReady.driver)}
- const dc=$('driverMapCredit');if(dc)dc.textContent=mapMode==='satelite'||mapMode==='3d'?'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics':(vectorMapFailed.driver?'© OpenStreetMap contributors':'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap');
+ const dc=$('driverMapCredit');if(dc)dc.textContent=mapMode==='mapa'&&typeof googleMapsReady!=='undefined'&&googleMapsReady?'Google Maps':mapMode==='satelite'||mapMode==='3d'?'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics':(vectorMapFailed.driver?'© OpenStreetMap contributors':'OpenFreeMap © OpenMapTiles · Data from OpenStreetMap');
+ if(mapMode!=='mapa'||!(typeof googleMapsReady!=='undefined'&&googleMapsReady)){const g=$('googleMap');if(g)g.classList.add('hidden');const gd=$('googleDriverMap');if(gd)gd.classList.add('hidden')}
  for(const id of['realMap','driverMap','shoppingMap']){const m=$(id);if(m)m.classList.toggle('night',mapNightActive())}
  el.classList.toggle('mode-3d',mapMode==='3d');
  el.classList.toggle('fallback-3d',mapMode==='3d'&&map3dFailed);
@@ -1563,7 +1566,9 @@ function ensureMapLibre(){
  if(window.maplibregl)return Promise.resolve(window.maplibregl);
  if(mapLibrePromise)return mapLibrePromise;
  mapLibrePromise=(async()=>{
-  await ensureMapLibre();
+  loadCssOnce('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css');
+  await withTimeout(loadScript('https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'),12000);
+  if(!window.maplibregl)throw new Error('MapLibre indisponível');
   return window.maplibregl;
  })().catch(e=>{mapLibrePromise=null;throw e});
  return mapLibrePromise;
@@ -1590,7 +1595,7 @@ function upTopNavigationStyle(style){
    if(src==='transportation_name'||id.includes('road')||id.includes('street')){
     layer.paint['text-color']='#334155';layer.paint['text-halo-color']='#ffffff';layer.paint['text-halo-width']=1.4;
    }
-   if(src==='poi')layer.layout.visibility='none'; // menos poluição visual; pontos Up Top vêm por cima
+   if(src==='poi'){layer.layout.visibility='visible';layer.paint['text-color']='#475569';layer.paint['text-halo-color']='#ffffff';layer.paint['text-halo-width']=1.3} // pontos comerciais reais do mapa aberto, com nome, como num mapa de navegação
   }
  }
  return st;
@@ -1698,7 +1703,7 @@ function syncMap3d(){
   const me=document.createElement('div');me.className='mapMe3d'+((pos.speed_kmh||0)>=6?' moving':'');me.title=(pos.speed_kmh||0)>=6?'Você está em movimento':'Você está aqui';me.innerHTML='<span class="mapMeArrow" aria-hidden="true"></span>';me.style.setProperty('--heading',headingDeg()+'deg');me.style.setProperty('--loc-size',locatorSizePx()+'px');
   map3dMarkers.push(new maplibregl.Marker({element:me}).setLngLat([pos.lng,pos.lat]).addTo(map3d));
  }
- pois.slice(0,40).forEach((poi,i)=>{
+ pois.slice(0,40).forEach((poi,i)=>{if(poi.source==='google')return; // ponto do Google só sobre o Google Maps (modo Mapa)
   const b=document.createElement('button');b.type='button';b.className='mapPin3d';b.textContent=poi.icon+' '+poi.name;b.title='Usar como destino';
   b.onclick=()=>pickPoi(i);
   map3dMarkers.push(new maplibregl.Marker({element:b,anchor:'bottom'}).setLngLat([poi.lng,poi.lat]).addTo(map3d));
@@ -1736,7 +1741,7 @@ function drawDriverMap(){
 
 // ===== Google Maps oficial + Places (quando houver chave); fallback OSM =====
 let googleMap=null,googleDriverMap=null,googleMarkers=[],googleDriverMarkers=[],googlePlaces=null,googlePlacesSession=null,googleMapsReady=false,googleMapsLoading=null,googleMapsCheckedAt=0,googleMapsFailed=false;
-window.gm_authFailure=function(){googleMapsFailed=true;googleMapsReady=false;const g=$('googleMap');if(g)g.classList.add('hidden');const gd=$('googleDriverMap');if(gd)gd.classList.add('hidden');const info=$('mapInfo');if(info)info.textContent='Google Maps não autorizou a chave — usando o mapa gratuito atual.';drawMap()};
+window.gm_authFailure=function(){googleMapsFailed=true;googleMapsReady=false;const g=$('googleMap');if(g)g.classList.add('hidden');const gd=$('googleDriverMap');if(gd)gd.classList.add('hidden');const info=$('mapInfo');if(info)info.textContent='Google Maps não autorizou a chave — usando o mapa aberto atual, com pontos reais do OpenStreetMap.';if(poisSource==='google'&&pos)loadPois(poisKind);drawMap()};
 async function saveGoogleMapsKey(){try{const j=await api('/api/gestao/maps-key','POST',{api_key:$('gGoogleMapsKey').value.trim()},'gestao');$('gMapsKeyInfo').textContent=j.configured?'Google Maps ligado ('+j.source+'). Recarregue o app para ver.':'Chave removida: mapa aberto atual.';$('gGoogleMapsKey').value=''}catch(e){alert(e.message)}}
 function initGoogleMaps(){
  if(googleMapsReady||googleMapsLoading||googleMapsFailed)return googleMapsLoading;
@@ -1749,39 +1754,41 @@ function initGoogleMaps(){
   if(!window.google||!google.maps)return false;
   googlePlaces=new google.maps.places.AutocompleteService();
   googlePlacesSession=new google.maps.places.AutocompleteSessionToken();
-  googleMapsReady=true;drawMap();return true;
+  googleMapsReady=true;drawMap();if(pos&&poisSource!=='google')loadPois(poisKind);return true; // com chave oficial: pontos comerciais cadastrados no Google
  })().catch(()=>false).finally(()=>{googleMapsLoading=null});
  return googleMapsLoading;
 }
 function drawGoogleMap(){
- const el=$('googleMap');if(el)el.classList.add('hidden');return false; // visual é Mapa OpenFreeMap / Satélite Esri / 3D OpenFreeMap; Google, se houver chave, fica só p/ Places
+ const el=$('googleMap');if(!el)return false;
+ if(mapMode!=='mapa'){el.classList.add('hidden');return false} // Satélite e 3D continuam os atuais (Esri/OpenFreeMap)
  el.classList.remove('hidden');
  const center=mapFocus||pos||mapCenter||{lat:-26.7226,lng:-53.5186};
- const type=mapMode==='satelite'?'satellite':mapMode==='3d'?'hybrid':'roadmap';
- if(!googleMap){googleMap=new google.maps.Map(el,{center,zoom:mapZ,mapTypeId:type,tilt:mapMode==='3d'?45:0,disableDefaultUI:true,zoomControl:false,gestureHandling:'greedy'});
+ if(!googleMap){googleMap=new google.maps.Map(el,{center,zoom:mapZ,mapTypeId:'roadmap',tilt:0,disableDefaultUI:true,zoomControl:false,gestureHandling:'greedy',clickableIcons:true});
   googleMap.addListener('zoom_changed',()=>{mapZ=googleMap.getZoom()});
   googleMap.addListener('dragend',()=>{const c=googleMap.getCenter();mapFocus={lat:c.lat(),lng:c.lng()};mapCenter={...mapFocus}});
- }else{googleMap.setMapTypeId(type);googleMap.setTilt(mapMode==='3d'?45:0);googleMap.panTo(center);if(googleMap.getZoom()!==mapZ)googleMap.setZoom(mapZ)}
+ }else{googleMap.setMapTypeId('roadmap');googleMap.setTilt(0);googleMap.panTo(center);if(googleMap.getZoom()!==mapZ)googleMap.setZoom(mapZ)}
  for(const m of googleMarkers)m.setMap(null);googleMarkers=[];
  if(pos)googleMarkers.push(new google.maps.Marker({map:googleMap,position:{lat:pos.lat,lng:pos.lng},title:'Você está aqui',icon:{path:google.maps.SymbolPath.FORWARD_CLOSED_ARROW,scale:7,fillColor:'#1683ff',fillOpacity:1,strokeColor:'#fff',strokeWeight:2,rotation:headingDeg()}}));
  if(trackedDriver&&trackedDriver.lat!=null)googleMarkers.push(new google.maps.Marker({map:googleMap,position:{lat:trackedDriver.lat,lng:trackedDriver.lng},title:'Motorista a caminho',label:{text:vehicleIcon(trackedDriver.category),fontSize:'28px'}}));
- pois.slice(0,40).forEach((poi,i)=>{const m=new google.maps.Marker({map:googleMap,position:{lat:poi.lat,lng:poi.lng},title:poi.name,label:{text:poi.icon,fontSize:'16px'}});m.addListener('click',()=>pickPoi(i));googleMarkers.push(m)});
+ pois.slice(0,40).forEach((poi,i)=>{if(poi.source!=='google')return;const m=new google.maps.Marker({map:googleMap,position:{lat:poi.lat,lng:poi.lng},title:poi.name+(poi.addr?' · '+poi.addr:''),label:{text:poi.icon,fontSize:'16px'}});m.addListener('click',()=>pickPoi(i));googleMarkers.push(m)});
  destSearchPins.forEach(({x,i})=>{const m=new google.maps.Marker({map:googleMap,position:{lat:+x.lat,lng:+x.lon},title:x.display_name,label:{text:String(i+1),color:'#fff',fontWeight:'900'}});m.addListener('click',()=>pickDest(i));googleMarkers.push(m)});
  const dlat=parseFloat($('dlat')&&$('dlat').value),dlng=parseFloat($('dlng')&&$('dlng').value);
  if(isFinite(dlat)&&isFinite(dlng))googleMarkers.push(new google.maps.Marker({map:googleMap,position:{lat:dlat,lng:dlng},title:'Destino'}));
- const info=$('mapInfo');if(info)info.textContent=pos?'Você está aqui · Google Maps. Toque num ponto ou digite o destino.':'Toque num ponto ou digite o destino.';
- const credit=$('mapCredit');if(credit)credit.textContent='Google Maps';
+ const pins=$('mapPins');if(pins)pins.innerHTML=''; // marcadores são do Google Maps; sem pinos velhos por cima
+ const info=$('mapInfo');if(info)info.textContent=pos?'Você está aqui · Google Maps, com pontos comerciais cadastrados no Google. Toque num ponto ou digite o destino.':'Google Maps. Toque num ponto ou digite o destino.';
  updateMapModeUi();return true;
 }
 function drawGoogleDriverMap(){
- const el=$('googleDriverMap');if(el)el.classList.add('hidden');return false; // visual do motorista é Mapa OpenFreeMap / Satélite Esri
+ const el=$('googleDriverMap');if(!el)return false;
+ if(mapMode!=='mapa'){el.classList.add('hidden');return false} // Satélite/3D do motorista continuam os atuais
  el.classList.remove('hidden');
  const center=pos||mapCenter||{lat:-26.7226,lng:-53.5186};
- const type=mapMode==='satelite'?'satellite':mapMode==='3d'?'hybrid':'roadmap';
- if(!googleDriverMap){googleDriverMap=new google.maps.Map(el,{center,zoom:Math.max(mapZ,15),mapTypeId:type,disableDefaultUI:true,zoomControl:false,gestureHandling:'greedy'})}
- else{googleDriverMap.setMapTypeId(type);googleDriverMap.panTo(center)}
+ if(!googleDriverMap){googleDriverMap=new google.maps.Map(el,{center,zoom:Math.max(mapZ,15),mapTypeId:'roadmap',tilt:0,disableDefaultUI:true,zoomControl:false,gestureHandling:'greedy',clickableIcons:true})}
+ else{googleDriverMap.setMapTypeId('roadmap');googleDriverMap.panTo(center)}
  for(const m of googleDriverMarkers)m.setMap(null);googleDriverMarkers=[];
  if(pos)googleDriverMarkers.push(new google.maps.Marker({map:googleDriverMap,position:{lat:pos.lat,lng:pos.lng},title:'Você está aqui',icon:{path:google.maps.SymbolPath.FORWARD_CLOSED_ARROW,scale:7,fillColor:'#1683ff',fillOpacity:1,strokeColor:'#fff',strokeWeight:2,rotation:headingDeg()}}));
+ pois.slice(0,40).forEach((poi,i)=>{if(poi.source!=='google')return;const m=new google.maps.Marker({map:googleDriverMap,position:{lat:poi.lat,lng:poi.lng},title:poi.name,label:{text:poi.icon,fontSize:'15px'}});googleDriverMarkers.push(m)});
+ const pins=$('driverMapPins');if(pins)pins.innerHTML='';
  return true;
 }
 async function googlePlacePredictions(q){
@@ -1849,7 +1856,7 @@ function drawMap(){
  const px=(lat,lng)=>({x:w/2+(lon2x(lng,mapZ)-cx)*256,y:h/2+(lat2y(lat,mapZ)-cy)*256});
  let pins='';
  if(pos){const p=px(pos.lat,pos.lng);pins+='<div class="mapMe'+((pos.speed_kmh||0)>=6?' moving':'')+'" style="left:'+p.x+'px;top:'+p.y+'px;--heading:'+headingDeg()+'deg;'+locatorStyle()+'" role="img" aria-label="'+((pos.speed_kmh||0)>=6?'Você está em movimento':'Você está aqui')+'" title="'+((pos.speed_kmh||0)>=6?'Você está em movimento':'Você está aqui (parado)')+'"><span class="mapMeArrow" aria-hidden="true"></span></div>'}
- pois.slice(0,40).forEach((poi,i)=>{
+ pois.slice(0,40).forEach((poi,i)=>{if(poi.source==='google'&&mapMode!=='mapa')return; // ponto do Google só sobre o Google Maps
   const p=px(poi.lat,poi.lng);
   if(p.x<-80||p.y<-30||p.x>w+80||p.y>h+30)return;
   pins+='<button class="mapPin" style="left:'+p.x+'px;top:'+p.y+'px" onclick="pickPoi('+i+')">'+esc(poi.icon+' '+poi.name)+'</button>';
@@ -1868,15 +1875,89 @@ function drawMap(){
   :'Você está aqui. Toque num ponto para destino.';
  updateMapModeUi();
 }
-async function loadPois(kind=''){if(!pos)return;const list=$('poiList');if(list)list.innerHTML=stateHtml('Loading','Carregando pontos comerciais ao redor…');
-const filters=kind?('node["amenity"="'+kind+'"]'):'(node["amenity"~"restaurant|fast_food|cafe|pharmacy|fuel|bank|hospital|school|marketplace"];node["shop"];node["tourism"~"hotel|attraction"];)';
-const q='[out:json][timeout:20];'+(kind?filters+`(around:3000,${pos.lat},${pos.lng});`:'('+filters.replace(/;/g,`(around:3000,${pos.lat},${pos.lng});`)+');')+'out body 60;';
-try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});const j=await r.json();
-const icons={restaurant:'🍽️',fast_food:'🍔',cafe:'☕',pharmacy:'💊',fuel:'⛽',bank:'🏦',hospital:'🏥',school:'🏫',supermarket:'🛒',convenience:'🏪',bakery:'🥖',hotel:'🏨'};
-pois=(j.elements||[]).filter(e=>e.tags&&e.tags.name).map(e=>({name:e.tags.name,lat:e.lat,lng:e.lon,kind:e.tags.amenity||e.tags.shop||e.tags.tourism||'local',icon:icons[e.tags.amenity]||icons[e.tags.shop]||'📍',addr:[e.tags['addr:street'],e.tags['addr:housenumber']].filter(Boolean).join(', ')}));
-drawMap();
-if(list)list.innerHTML=pois.length?pois.slice(0,30).map((poi,i)=>'<button onclick="pickPoi('+i+')">'+esc(poi.icon+' '+poi.name)+(poi.addr?' · '+esc(poi.addr):'')+'</button>').join(''):'<div class="stateEmpty">Nenhum ponto comercial cadastrado no mapa aberto num raio de 3 km. Você ainda pode digitar o destino acima — a busca vale para todo o Brasil.</div>';
-}catch(e){if(list)list.innerHTML='<p class="muted">Pontos comerciais indisponíveis agora. O mapa e a busca de destino continuam funcionando.</p>'}}
+// Pontos comerciais reais ao redor do GPS (raio de 3 km):
+// - COM chave oficial do Google Maps: Places Nearby Search — pontos
+//   comerciais cadastrados no Google, exibidos sobre o Google Maps
+//   (modo Mapa) e na lista com "Powered by Google".
+// - SEM chave: OpenStreetMap via Overpass (nós/áreas/relações) — pontos
+//   reais do mapa aberto, identificados como mapa aberto, nunca como Google.
+// Satélite (Esri) e 3D (OpenFreeMap) continuam os mesmos nos botões.
+const POI_ICONS={restaurant:'🍽️',fast_food:'🍔',cafe:'☕',pharmacy:'💊',fuel:'⛽',gas_station:'⛽',bank:'🏦',hospital:'🏥',school:'🏫',supermarket:'🛒',convenience:'🏪',convenience_store:'🏪',bakery:'🥖',hotel:'🏨',lodging:'🏨',store:'🏪',shopping_mall:'🛍️',marketplace:'🏪'};
+function poiDistKm(poi){if(!pos)return 999;const R=6371,dLa=(poi.lat-pos.lat)*Math.PI/180,dLo=(poi.lng-pos.lng)*Math.PI/180,a=Math.sin(dLa/2)**2+Math.cos(pos.lat*Math.PI/180)*Math.cos(poi.lat*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(a))}
+function renderPoiList(){
+ const list=$('poiList'),note=$('poiSourceNote');
+ if(note)note.textContent=poisSource==='google'
+  ?'Pontos comerciais cadastrados no Google (Places), ao redor do seu GPS. Powered by Google. Satélite e 3D continuam nos botões.'
+  :'Pontos reais do mapa aberto (OpenStreetMap/OpenFreeMap), sem chave — não são pontos do Google. Com a chave oficial do Google Maps configurada na Gestão, os pontos comerciais cadastrados no Google aparecem aqui. Satélite e 3D continuam nos botões.';
+ if(!list)return;
+ const head=poisSource==='google'
+  ?'<p class="muted"><b>Pontos comerciais cadastrados no Google</b> · Powered by Google</p>'
+  :'<p class="muted"><b>Pontos comerciais do mapa aberto</b> (OpenStreetMap) — sem chave do Google</p>';
+ list.innerHTML=pois.length?head+pois.slice(0,30).map((poi,i)=>'<button onclick="pickPoi('+i+')">'+esc(poi.icon+' '+poi.name)+(poi.rating?' · ★ '+String(poi.rating).replace('.',','):'')+' · '+esc(poiDistKm(poi).toFixed(1).replace('.',',')+' km')+(poi.addr?' · '+esc(poi.addr):'')+'</button>').join('')
+  :head+'<div class="stateEmpty">Nenhum ponto comercial '+(poisSource==='google'?'cadastrado no Google':'cadastrado no mapa aberto')+' num raio de 3 km. Você ainda pode digitar o destino acima — a busca vale para todo o Brasil.</div>';
+}
+async function googleNearbyPois(kind){
+ if(!googleMapsReady)await initGoogleMaps();
+ if(!googleMapsReady||!window.google||!google.maps||!google.maps.places)return null; // sem chave oficial: não finge Google
+ const typeMap={restaurant:'restaurant',supermarket:'supermarket',pharmacy:'pharmacy',fuel:'gas_station',bank:'bank'};
+ const svc=new google.maps.places.PlacesService(document.createElement('div'));
+ const req={location:new google.maps.LatLng(pos.lat,pos.lng),radius:3000,type:typeMap[kind]||'establishment'};
+ const results=await new Promise(resolve=>svc.nearbySearch(req,(r,st)=>{
+  if(st===google.maps.places.PlacesServiceStatus.OK||st===google.maps.places.PlacesServiceStatus.ZERO_RESULTS)resolve(r||[]);
+  else resolve(null); // erro/cota/sem permissão: cai para o mapa aberto, identificado como tal
+ }));
+ if(!results)return null;
+ return results.filter(r=>r&&r.name&&r.geometry&&r.geometry.location&&r.business_status!=='CLOSED_PERMANENTLY').map(r=>{
+  const types=r.types||[],kind2=types.find(t=>POI_ICONS[t])||types[0]||'local';
+  return {name:r.name,lat:r.geometry.location.lat(),lng:r.geometry.location.lng(),kind:kind2,icon:POI_ICONS[kind2]||'📍',addr:r.vicinity||'',rating:r.rating||null,place_id:r.place_id||'',source:'google'};
+ }).sort((a,b)=>poiDistKm(a)-poiDistKm(b)).slice(0,40);
+}
+async function openNearbyPois(kind){
+ const around='(around:3000,'+pos.lat+','+pos.lng+')';
+ const sel={
+  restaurant:'nwr["amenity"~"restaurant|fast_food|cafe"]',
+  supermarket:'nwr["shop"~"supermarket|convenience|bakery|mall|department_store"]',
+  pharmacy:'nwr["amenity"="pharmacy"]',
+  fuel:'nwr["amenity"="fuel"]',
+  bank:'nwr["amenity"="bank"]'
+ }[kind];
+ const body=sel?sel+around+';'
+  :'(nwr["amenity"~"restaurant|fast_food|cafe|pharmacy|fuel|bank|hospital|school|marketplace"]'+around+';nwr["shop"]'+around+';nwr["tourism"~"hotel|attraction"]'+around+';);';
+ const q='[out:json][timeout:20];'+body+'out center 80;';
+ const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});
+ if(!r.ok)throw new Error('overpass '+r.status);
+ const j=await r.json(),seen=new Set(),out=[];
+ for(const e of (j.elements||[])){
+  const t=e.tags||{};if(!t.name)continue;
+  const lat=e.lat!=null?e.lat:(e.center&&e.center.lat),lng=e.lon!=null?e.lon:(e.center&&e.center.lon);
+  if(!isFinite(+lat)||!isFinite(+lng))continue;
+  const key=t.name.toLowerCase()+'|'+(+lat).toFixed(4)+'|'+(+lng).toFixed(4);if(seen.has(key))continue;seen.add(key);
+  const kind2=t.amenity||t.shop||t.tourism||'local';
+  out.push({name:t.name,lat:+lat,lng:+lng,kind:kind2,icon:POI_ICONS[kind2]||'📍',addr:[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(', '),source:'openstreetmap'});
+ }
+ return out.sort((a,b)=>poiDistKm(a)-poiDistKm(b)).slice(0,40);
+}
+function loadPois(kind=''){
+ if(!pos)return Promise.resolve();
+ const key=kind+'|'+pos.lat.toFixed(3)+'|'+pos.lng.toFixed(3);
+ if(poisInFlight&&poisInFlightKey===key)return poisInFlight;
+ poisKind=kind;const seq=++poisSeq,list=$('poiList');
+ if(list)list.innerHTML=stateHtml('Loading','Carregando pontos comerciais ao redor…');
+ poisInFlightKey=key;
+ poisInFlight=(async()=>{
+  try{
+   const googlePois=await googleNearbyPois(kind);
+   if(seq!==poisSeq)return;
+   if(googlePois){pois=googlePois;poisSource='google'}
+   else{pois=await openNearbyPois(kind);if(seq!==poisSeq)return;poisSource='openstreetmap'}
+   drawMap();renderPoiList();
+  }catch(e){
+   if(seq!==poisSeq)return;
+   if(list)list.innerHTML='<p class="muted">Pontos comerciais indisponíveis agora. O mapa e a busca de destino continuam funcionando.</p>';
+  }finally{if(poisInFlightKey===key){poisInFlight=null;poisInFlightKey=''}} 
+ })();
+ return poisInFlight;
+}
 function pickPoi(i){const poi=pois[i];if(!poi)return;$('dest').value=poi.name+(poi.addr?', '+poi.addr:'');$('dlat').value=poi.lat;$('dlng').value=poi.lng;gpsFollow=false;mapFocus={lat:poi.lat,lng:poi.lng};mapCenter={...mapFocus};drawMap();showRideOptions({sameCity:true});window.scrollTo({top:0,behavior:'smooth'})}
 window.addEventListener('resize',invalidateMapSize);
 updateMapModeUi();
