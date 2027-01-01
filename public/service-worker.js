@@ -1,4 +1,4 @@
-/* Up Top Brasil — service worker seguro do aplicativo web (PWA) v47.
+/* Up Top Brasil — service worker seguro do aplicativo web (PWA) v48.
    Rede instável (Wi-Fi <-> dados móveis): navegação rede primeiro com
    reserva em cache; se a rede travar e já houver casca salva, abre a
    casca em vez de deixar a tela pendurada.
@@ -6,9 +6,9 @@
    Mutação (POST/PUT/PATCH/DELETE) e GET de /api/ vão sempre direto na
    rede (network-only), sem cache. Atualizar o service worker só troca
    caches da Up Top: localStorage/sessão do aparelho nunca é tocado. */
-const CACHE = 'up-top-pwa-v47';
-const TILE_CACHE = 'up-top-tiles-v47'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
-const VERSION = '20270101-v47';
+const CACHE = 'up-top-pwa-v48';
+const TILE_CACHE = 'up-top-tiles-v48'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
+const VERSION = '20270101-v48';
 const SHELL = [
   '/',
   '/site',
@@ -141,7 +141,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Arquivos estáticos do próprio site: rede primeiro; cache só como reserva.
-  // Arquivo com versão na URL (?v=20270101-v47) pode vir do cache direto.
+  // Arquivo com versão na URL (?v=20270101-v48) pode vir do cache direto.
   if (/\.(?:png|webp|jpg|jpeg|svg|ico|css|js|webmanifest)$/i.test(url.pathname)) {
     const versioned = url.searchParams.get('v') === VERSION;
     event.respondWith(

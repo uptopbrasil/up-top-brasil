@@ -95,18 +95,18 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // Atualização v47: registra o service worker com versão e recarrega UMA
+  // Atualização v48: registra o service worker com versão e recarrega UMA
   // vez quando ele assume. Offline ou trocando Wi-Fi <-> dados móveis,
   // nada quebra: registro/update falham em silêncio e tentam de novo ao
   // voltar a conexão. Sessão/localStorage nunca é apagado aqui; caches
   // antigos só saem depois que o service worker novo está ativo, para a
   // casca offline antiga continuar valendo se a atualização não completar.
-  const APP_VERSION = '20270101-v47';
-  const CURRENT_CACHE = 'up-top-pwa-v47';
-  const CURRENT_TILE_CACHE = 'up-top-tiles-v47';
+  const APP_VERSION = '20270101-v48';
+  const CURRENT_CACHE = 'up-top-pwa-v48';
+  const CURRENT_TILE_CACHE = 'up-top-tiles-v48';
   function purgeOldCaches() {
     if (!('caches' in window)) return;
-    // Só limpa com o service worker v47 já no comando; antes disso a
+    // Só limpa com o service worker v48 já no comando; antes disso a
     // casca antiga é a reserva offline e não pode sumir.
     const controller = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
     if (controller && !String(controller.scriptURL || '').includes(APP_VERSION)) return;
