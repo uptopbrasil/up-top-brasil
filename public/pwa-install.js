@@ -95,11 +95,11 @@
   // Atualização forçada (v25, frase da campanha simplificada): registra o service worker com
   // versão, apaga caches antigos e recarrega UMA vez quando ele assume, para o
   // aparelho receber só Mapbox + 3D.
-  const APP_VERSION = '20270101-v39';
-  const CURRENT_CACHE = 'up-top-pwa-v39';
+  const APP_VERSION = '20270101-v40';
+  const CURRENT_CACHE = 'up-top-pwa-v40';
   if ('caches' in window) {
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE && k !== 'up-top-tiles-v39').map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE && k !== 'up-top-tiles-v40').map(k => caches.delete(k))))
       .catch(() => {});
   }
   if ('serviceWorker' in navigator && window.isSecureContext) {

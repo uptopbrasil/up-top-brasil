@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v39"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v39" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v40"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v40" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -518,7 +518,7 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 #locationGateActivate:disabled{opacity:.65}
 body.locationGateOpen{overflow:hidden}
 
-/* v39: Mapbox quando configurado + 3D atual com ruas visíveis */
+/* v40: Mapbox dia/noite automático quando configurado + 3D atual com ruas visíveis */
 .map.mapbox-active .mapTiles,.map.mapbox-active .mapPins,.shoppingMap.mapbox-active .mapTiles,.shoppingMap.mapbox-active .mapPins{display:none!important}
 .map.mapbox-active .map3dCanvas,.shoppingMap.mapbox-active .map3dCanvas{display:block!important}
 .map3dCanvas .mapboxgl-map,.map3dCanvas .mapboxgl-canvas-container,.map3dCanvas .mapboxgl-canvas,.gestaoMap3dHost .mapboxgl-map,.gestaoMap3dHost .mapboxgl-canvas-container,.gestaoMap3dHost .mapboxgl-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
@@ -1681,7 +1681,7 @@ async function gestaoSignupFee(id,act){try{await api('/api/gestao/drivers/'+id+'
 function gPlatformPixSection(j){if((j.actor||{}).type!=='admin_geral')return '';return '<div class="gsec gestaoPixBox" id="platformPixBox"><h3>💠 Pix da plataforma — '+(j.platform_pix_cadastrado?'chave cadastrada':'chave ainda não cadastrada')+'</h3><p class="muted">'+(j.platform_pix_cadastrado?'Chave cadastrada: os fechamentos geram o Pix automaticamente. Toque para conferir ou trocar.':'Cadastre a chave para o sistema gerar o Pix da comissão.')+' Para salvar, confirme com sua <b>senha atual</b> em “Confirmar senha para ações sensíveis” — sem código de operação/proteção separado.</p><div class="row"><input id="platformPixKey" autocomplete="off" placeholder="Chave Pix da Up Top Brasil"><input id="platformPixName" placeholder="Nome do recebedor" value="Up Top Brasil"><input id="platformPixCity" placeholder="Cidade" value="Sao Miguel do Oeste"></div><button onclick="savePlatformPix()">Salvar chave Pix da plataforma</button></div>'}
 function openPlatformPix(){const box=$('platformPixBox');if(!box)return;const det=box.closest('details');if(det)det.open=true;box.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const f=$('platformPixKey');if(f)f.focus()},350)}
 
-function gMapboxSection(j){if((j.actor||{}).type!=='admin_geral')return '';const g=j.mapbox||{};const st=g.enabled?'ligado':g.configured?'token salvo, desligado':'sem token — mapa atual em uso';return '<div class="gsec" id="mapboxBox"><h3>🗺️ Mapbox — '+st+'</h3><p class="muted">Com o token público, <b>Mapa, Satélite e 3D</b> do passageiro, motorista, Shopping e Gestão usam o Mapbox, com carrinhos online por região na Gestão. Sem token, desligado ou se o Mapbox falhar, o <b>mapa atual</b> assume sem travar. Cole só o <b>token público (pk.)</b>, restrito por URL/domínio do aplicativo no Mapbox; nunca token secreto (sk.). Ele <b>não aparece</b> aqui depois de salvo. Conta/cartão/limites no Mapbox são manuais do responsável — salvar o token aqui <b>não ativa cobrança</b>. Para salvar, confirme sua <b>senha atual</b>.</p><div class="row"><input id="mapboxToken" type="password" autocomplete="off" placeholder="Token público Mapbox pk. (cole aqui)"><input id="mapboxStyle" autocomplete="off" placeholder="Estilo opcional mapbox://styles/usuario/estilo"></div><label><input id="mapboxEnabled" type="checkbox" '+(g.enabled||!g.configured?'checked':'')+'> Usar Mapbox quando houver token</label><div class="row"><button onclick="saveMapbox()">Salvar Mapbox</button><button class="ghost" onclick="clearMapbox()">Remover token da Gestão</button></div><p class="muted">Fonte atual: '+esc(g.source||'nenhuma')+(g.style_configured?' · estilo personalizado configurado':'')+'.</p></div>'}
+function gMapboxSection(j){if((j.actor||{}).type!=='admin_geral')return '';const g=j.mapbox||{};const st=g.enabled?'ligado':g.configured?'token salvo, desligado':'sem token — mapa atual em uso';return '<div class="gsec" id="mapboxBox"><h3>🗺️ Mapbox — '+st+'</h3><p class="muted">Com o token público, <b>Mapa, Satélite e 3D</b> do passageiro, motorista, Shopping e Gestão usam o Mapbox, com <b>dia/noite automático</b> pelo sol local (Mapa claro de dia e escuro à noite; 3D claro de dia e noturno à noite; Satélite igual), com carrinhos online por região na Gestão. Estilo personalizado, se salvo, substitui o Mapa dia/noite padrão. Sem token, desligado ou se o Mapbox falhar, o <b>mapa atual</b> assume sem travar. Cole só o <b>token público (pk.)</b>, restrito por URL/domínio do aplicativo no Mapbox; nunca token secreto (sk.). Ele <b>não aparece</b> aqui depois de salvo. Conta/cartão/limites no Mapbox são manuais do responsável — salvar o token aqui <b>não ativa cobrança</b>. Para salvar, confirme sua <b>senha atual</b>.</p><div class="row"><input id="mapboxToken" type="password" autocomplete="off" placeholder="Token público Mapbox pk. (cole aqui)"><input id="mapboxStyle" autocomplete="off" placeholder="Estilo opcional (substitui Mapa dia/noite) mapbox://styles/usuario/estilo"></div><label><input id="mapboxEnabled" type="checkbox" '+(g.enabled||!g.configured?'checked':'')+'> Usar Mapbox quando houver token</label><div class="row"><button onclick="saveMapbox()">Salvar Mapbox</button><button class="ghost" onclick="clearMapbox()">Remover token da Gestão</button></div><p class="muted">Fonte atual: '+esc(g.source||'nenhuma')+(g.style_configured?' · estilo personalizado configurado':'')+'.</p></div>'}
 async function saveMapbox(){try{const j=await api('/api/gestao/mapbox','POST',{access_token:$('mapboxToken').value,style_url:$('mapboxStyle').value,enabled:$('mapboxEnabled').checked,current_password:gSensitivePassword()},'gestao');$('mapboxToken').value='';mapboxState.failed=false;alert(j.note);gOverview()}catch(e){alert(e.message)}}
 async function clearMapbox(){try{const j=await api('/api/gestao/mapbox','POST',{clear:true,current_password:gSensitivePassword()},'gestao');alert(j.note);gOverview()}catch(e){alert(e.message)}}
 function gClosingSection(j){const list=j.driver_closings||[];let h='<div class="gsec"><h3>🧾 Fechamento diário dos motoristas — repasse total 17%</h3><p class="muted">O dia fecha à <b>00h</b>; o Pix do repasse diário total de 17% vence às <b>10h do dia seguinte</b>. Não pagou: <b>inadimplente, sem acesso às corridas</b> até pagar. Pagou: libera na hora.</p>';
@@ -2120,7 +2120,7 @@ function mapCreditText(){
  if(mapMode==='3d')return '3D © OpenFreeMap · © OpenStreetMap contributors';
  return '© OpenStreetMap contributors';
 }
-function mapModeLabel(){return mapMode==='satelite'?'Satélite':mapMode==='3d'?'3D':'Mapa'}
+function mapModeLabel(){const p=mapNightNow()?'noite':'dia';return mapMode==='satelite'?'Satélite':mapMode==='3d'?'3D '+p:'Mapa '+p}
 // Desenha tiles + pinos planos (Mapa/Satélite) reaproveitando imagens/pinos:
 // GPS frequente só move transform/posição, sem recarregar tile nem piscar.
 const flatTileCache=new Map(),flatRouteCache={};
@@ -2287,7 +2287,7 @@ async function initMap3dInstance(containerId,center,zoom){disposeOtherMap3d(cont
 }
 const map3dViewCache={};
 
-// ===== Mapbox opcional (v39) =====
+// ===== Mapbox opcional (v40 dia/noite automático) =====
 // Com token público configurado (ambiente ou Gestão 0001), Mapa/Satélite/3D
 // usam Mapbox em passageiro, motorista, Shopping e Gestão (carrinhos online
 // por região). Sem token, desligado ou se o Mapbox falhar, volta na hora ao
@@ -2318,12 +2318,19 @@ async function ensureMapbox(){
  })().catch(e=>{mapboxState.loading=null;throw e});
  return mapboxState.loading;
 }
+// Dia/noite automático (v40): pelo sol no GPS (mapNightNow, aproximação
+// NOAA sem API; sem GPS, 18h-6h no relógio do aparelho). Mapa claro de dia
+// (Streets) e escuro à noite (Dark); 3D Standard com lightPreset day/night;
+// Satélite não muda. Estilo personalizado da Gestão substitui o Mapa padrão.
+function mapboxDayNight(){return mapNightNow()?'night':'day'}
+function mapboxLightPreset(){return mapNightNow()?'night':'day'}
+function mapboxPeriodKey(){return mapMode==='satelite'?'satellite':mapboxDayNight()}
 function mapboxStyleUrl(){
  const custom=mapboxState.config&&mapboxState.config.style_url;
  if(custom&&mapMode==='mapa')return custom;
  if(mapMode==='satelite')return 'mapbox://styles/mapbox/satellite-streets-v12';
  if(mapMode==='3d')return 'mapbox://styles/mapbox/standard';
- return 'mapbox://styles/mapbox/dark-v11';
+ return mapNightNow()?'mapbox://styles/mapbox/dark-v11':'mapbox://styles/mapbox/streets-v12';
 }
 function mapboxCamera(center,zoom){
  const c=(center&&validMapCoord(+center.lat,+center.lng))?center:BRAZIL_MAP_CENTER;
@@ -2367,10 +2374,11 @@ async function syncMapboxInstance(containerId,opts){
  const center=opts.center||pos||mapCenter||BRAZIL_MAP_CENTER,zoom=opts.zoom||mapZ;
  let map=mapboxState.instances[containerId];
  const view=mapboxState.view[containerId]||{};
- if(map&&view.mode!==mapMode){try{map.remove()}catch(e){}delete mapboxState.instances[containerId];delete mapboxState.markers[containerId];map=null;el.innerHTML=''}
+ const style=mapboxStyleUrl(),period=mapboxPeriodKey();
+ if(map&&(view.mode!==mapMode||view.style!==style||view.period!==period)){try{map.remove()}catch(e){}delete mapboxState.instances[containerId];delete mapboxState.markers[containerId];map=null;el.innerHTML=''}
  if(!map){
   el.innerHTML='';
-  map=new mapboxgl.Map({container:containerId,style:mapboxStyleUrl(),...mapboxCamera(center,zoom),attributionControl:{compact:true},maxPitch:60,antialias:true});
+  map=new mapboxgl.Map({container:containerId,style:style,...mapboxCamera(center,zoom),attributionControl:{compact:true},maxPitch:60,antialias:true});
   mapboxState.instances[containerId]=map;
   await withTimeout(new Promise((ok,no)=>{
    let done=false;const finish=(fn,v)=>{if(done)return;done=true;fn(v)};
@@ -2378,7 +2386,7 @@ async function syncMapboxInstance(containerId,opts){
    map.once('error',e=>finish(no,new Error('Mapbox recusou token/estilo')));
   }),15000);
   if(mapMode==='3d'){
-   try{map.setConfigProperty('basemap','lightPreset','dusk')}catch(e){}
+   try{map.setConfigProperty('basemap','lightPreset',mapboxLightPreset())}catch(e){}
    try{map.setConfigProperty('basemap','show3dObjects',true)}catch(e){}
    try{if(!map.getSource('mapbox-dem'))map.addSource('mapbox-dem',{type:'raster-dem',url:'mapbox://mapbox.mapbox-terrain-dem-v1',tileSize:512,maxzoom:14});map.setTerrain({source:'mapbox-dem',exaggeration:1.2})}catch(e){}
   }
@@ -2393,7 +2401,7 @@ async function syncMapboxInstance(containerId,opts){
   const moved=!view.center||Math.abs(view.center.lat-center.lat)>0.00003||Math.abs(view.center.lng-center.lng)>0.00003||Math.abs((view.zoom||0)-zoom)>0.01;
   if(moved)map.jumpTo(mapboxCamera(center,zoom));
  }
- mapboxState.view[containerId]={center:{lat:+center.lat,lng:+center.lng},zoom,mode:mapMode,size:el.clientWidth+'x'+el.clientHeight};
+ mapboxState.view[containerId]={center:{lat:+center.lat,lng:+center.lng},zoom,mode:mapMode,style,period,size:el.clientWidth+'x'+el.clientHeight};
  mapboxAddRoute(map,opts);
  mapboxSyncMarkers(containerId,map,opts);
  return map;
@@ -2490,7 +2498,7 @@ function updateMapModeUi(){
   const el=$(id);if(!el)continue;
   el.classList.remove('mode-mapa','mode-satelite','mode-3d');
   el.classList.add('mode-'+mapMode);
-  el.classList.toggle('night',mapNightActive());el.classList.toggle('mapbox-active',typeof mapboxWanted==='function'&&mapboxWanted());
+  el.classList.toggle('night',mapMode!=='satelite'&&mapNightNow());el.classList.toggle('day',mapMode!=='satelite'&&!mapNightNow());el.classList.toggle('mapbox-active',typeof mapboxWanted==='function'&&mapboxWanted());
  }
  const groups=[['mapModeMapa','mapModeSatelite','mapMode3d'],['driverMapModeMapa','driverMapModeSatelite','driverMapMode3d'],['shoppingMapModeMapa','shoppingMapModeSatelite','shoppingMapMode3d'],['gestaoMapModeMapa','gestaoMapModeSatelite','gestaoMapMode3d']];
  for(const g of groups)MAP_MODES.forEach((mode,i)=>{const b=$(g[i]);if(b){b.classList.toggle('active',mapMode===mode);b.setAttribute('aria-pressed',mapMode===mode?'true':'false')}});
@@ -2510,8 +2518,8 @@ function setPassengerMapMode(mode){applyMapMode(mode)}
 function setMapMode(mode){applyMapMode(mode)}
 function setShoppingMapMode(mode){applyMapMode(mode)}
 function setGestaoMapMode(mode){applyMapMode(mode)}
-let mapNightState=mapNightActive();
-setInterval(()=>{const n=mapNightActive();if(n!==mapNightState){mapNightState=n;updateMapModeUi();drawMap()}},60000);
+let mapNightState=mapNightNow();
+setInterval(()=>{const n=mapNightNow();if(n!==mapNightState){mapNightState=n;updateMapModeUi();drawMap();try{if(shopSegment==='ecommerce'&&$('foodApp')&&!$('foodApp').classList.contains('hidden')&&$('shoppingMapCard')&&!$('shoppingMapCard').classList.contains('hidden'))drawShoppingMap()}catch(e){}try{if($('gestaoMap')&&$('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}}},60000);
 function mapZoom(d){
  mapZ=Math.max(4,Math.min(19,mapZ+d));
  drawMap();
