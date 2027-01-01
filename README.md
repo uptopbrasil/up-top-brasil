@@ -630,3 +630,58 @@ conversa, em arquivo do repositório ou em print.
   fictícios e tela de localização aprovada preservados.
 - Cache PWA v46 (`up-top-pwa-v46`, `20270101-v46`, tiles
   `up-top-tiles-v46`).
+
+## v47 — Inspeção severa: P0 corrigidos, rede otimizada, mapa limpo (01/01/2027)
+
+- **Banco snapshot**: geração monotônica; restauração valida integridade e
+  grava via temporário+rename; backup só com geração maior (condicional no
+  Postgres) e `dirty` só limpa após sucesso. Se a restauração falhar com
+  `DATABASE_URL`, backup fica bloqueado para nunca sobrescrever snapshot bom.
+  Health em alerta responde **503 `ok:false`** (normal: 200 `ok:true`).
+- **Rede Wi-Fi ↔ dados móveis**: `api()` com timeout (AbortController),
+  retry só GET/idempotente com backoff, `client_request_id` estável por
+  intenção, trava de botões, banner online/offline e ressincronização;
+  passageiro/motorista reabrem e recuperam chamada ativa (`myRides`).
+  Servidor idempotente (corrida/chat/finish/rate/Pix/fechamento/taxa/pedido)
+  e **1 corrida ativa por passageiro**.
+- **Finish/rate**: finish só em viagem, repetição não reaplica
+  cashback/pontos/fechamento/Pix; `final_km` do cliente ignorado (taxímetro
+  do servidor, teto); avaliação só dono/finalizada/uma vez.
+- **Segurança/escopo**: XSS (logo parceiro validada, `data-*` sem onclick
+  interpolado), `/mine` por escopo sem vazar telefone/Pix/coords,
+  rate-limit login/Gestão/convite/cadastro, limite de body JSON,
+  device binding sem contorno omitindo header, trocar senha revoga outras
+  sessões, token Mapbox só `pk.`.
+- **Food/Shopping/Delivery travados também no servidor** (503
+  `service_unavailable`, “Indisponível por enquanto para essa região.”),
+  sem chamar motorista/entregador e **sem apagar configuração/dados**.
+  Trava por serviço/cidade/UF/global em `settings.service_locks`, Gestão
+  0001 destrava por cidade/região no futuro (`/api/gestao/service-locks`,
+  senha atual). Parceiro liberado pendente de aprovação preservado.
+  Reativação de teste local só por env
+  `UPTOP_SERVICES_FOOD_SHOPPING_DELIVERY=enabled` (produção não seta).
+- **Motorista**: tolerância 10h–12h pode ser chamado, trava só após 12h;
+  fechamento de hoje não paga cedo; aprovação manual exige senha atual e
+  seta veículo aprovado; aprovação automática exige documentos/OCR
+  consistentes; aceitar/iniciar revalidam deadline/aprovação/veículo/
+  categoria/taxa e proximidade.
+- **Mapa limpo sem Satélite** (só Mapa/3D Mapbox, fallback seguro):
+  passageiro com tirinha transparente, logo interna sem URBAN + perfil
+  perto (sem texto “Up Top Brasil” ao lado), só três pontinhos verticais à
+  direita, destino transparente no rodapé do mapa com sugestões acima e
+  teclado sem tapar, carrinhos online próximos azulzinhos menores sem
+  bolinha, localização menor azul fundo transparente um só, zoom
+  transparente único (sem fundo branco duplicado), controles da direita
+  transparentes. Motorista: modelo existente, mapa tela cheia, só logo,
+  taxímetro fixo no topo, três pontinhos, zoom transparente e Mapa/3D;
+  perfil pelos três pontinhos; INICIAR/PARAR e chamada 15s por motorista
+  mais próximo preservados.
+- Cache PWA v47 (`up-top-pwa-v47`, `20270101-v47`, tiles
+  `up-top-tiles-v47`). Testes incluem chamadas fictícias locais da Igreja
+  Assembleia de Deus (São Miguel do Oeste/SC) para destinos na cidade e
+  simulação de duplicidade de rede.
+- **Fundo de garantia individual**: 5% das corridas do dia vão, no
+  fechamento/repasse do dia seguinte, para o saldo individual do próprio
+  motorista — nunca pool/grupo/plataforma nem saldo de outro. Extrato do
+  motorista mostra saldo, pendente x já destinado; cobertura limitada ao
+  saldo individual acumulado.
