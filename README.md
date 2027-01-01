@@ -464,3 +464,33 @@ conversa, em arquivo do repositório ou em print.
   aplicativo não ativa cobrança nenhuma.
 - Cache PWA v39 (`up-top-pwa-v39`, `20270101-v39`, tiles
   `up-top-tiles-v39`).
+
+## v40 — Mapbox dia/noite automático
+- **Mapa**: claro de dia (`mapbox://styles/mapbox/streets-v12`) e escuro à
+  noite (`mapbox://styles/mapbox/dark-v11`), trocando sozinho pelo sol no
+  GPS (`mapNightNow`, aproximação NOAA sem API/chave; sem GPS, noite das
+  18h às 6h no relógio do aparelho). Vale para passageiro, motorista,
+  Shopping e Gestão; o rótulo mostra “Mapa dia”/“Mapa noite”.
+- **3D**: Mapbox Standard com `lightPreset` `day` de dia e `night` à noite
+  (antes era sempre `dusk`), mantendo prédios/objetos 3D e terreno.
+- **Satélite**: igual dia e noite (Satellite Streets com nomes).
+- A troca é conferida a cada minuto e redesenha só as telas visíveis, sem
+  recarregar a página, sem perder rota verde, carrinhos, GPS ou taxímetro;
+  a instância Mapbox é refeita só quando modo/estilo/período mudam.
+- Estilo personalizado salvo na Gestão continua substituindo o Mapa padrão
+  (nesse caso o dia/noite automático do Mapa fica por conta do estilo).
+  Sem token/desligado/falha, o mapa atual de reserva segue como na v39.
+- Cache PWA v40 (`up-top-pwa-v40`, `20270101-v40`, tiles
+  `up-top-tiles-v40`).
+
+## v41 — Gestão pelos 5 toques após a tela de telefone
+- Corrige o acesso oculto à Gestão depois da v37: na tela **Insira o número
+  de telefone** do fluxo **Motorista**, tocar **5 vezes no logo** abre a
+  Gestão (login + senha, matrícula 0001), igual ao logo da tela de login do
+  motorista. Antes a tela de telefone ficava por cima e o logo dela não
+  contava os toques, então a Gestão não abria por esse caminho.
+- No fluxo do passageiro os toques no logo não contam; o contador zera ao
+  abrir a tela de telefone e ao voltar dela. Nenhuma regra de login, senha,
+  cadastro ou banco foi alterada.
+- Cache PWA v41 (`up-top-pwa-v41`, `20270101-v41`, tiles
+  `up-top-tiles-v41`).
