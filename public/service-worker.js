@@ -1,7 +1,8 @@
 /* Up Top Brasil — service worker seguro do aplicativo web (PWA).
    Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
    Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v29'; // v26: primeiro mapa Mapa/Satélite/3D restaurado — apaga caches antigos
+const CACHE = 'up-top-pwa-v30'; // v30: mapa leve — só o modo usado carrega
+const TILE_CACHE = 'up-top-tiles-v30'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
 const SHELL = [
   '/',
   '/site',
@@ -29,14 +30,14 @@ self.addEventListener('message', event => {
   if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
   if (event.data.type === 'CLEAR_OLD_CACHES') {
     event.waitUntil(caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))));
+      Promise.all(keys.filter(key => key !== CACHE && key !== TILE_CACHE).map(key => caches.delete(key)))));
   }
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== TILE_CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,7 +47,26 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // Tiles do mapa/3D/GPS/externos: direto na rede
+  // Tiles planos (Mapa OSM / Satélite Esri): cache-first para não baixar de novo
+  // a cada GPS/zoom. 3D vetorial e demais externos seguem direto na rede.
+  if (/^(tile\.openstreetmap\.(org|de)|server\.arcgisonline\.com|services\.arcgisonline\.com)$/.test(url.hostname)) {
+    event.respondWith(
+      caches.open(TILE_CACHE).then(async cache => {
+        const hit = await cache.match(request);
+        if (hit) return hit;
+        const response = await fetch(request);
+        if (response && (response.ok || response.type === 'opaque')) {
+          cache.put(request, response.clone()).then(async () => {
+            const keys = await cache.keys();
+            if (keys.length > 240) await Promise.all(keys.slice(0, keys.length - 200).map(k => cache.delete(k)));
+          }).catch(() => {});
+        }
+        return response;
+      })
+    );
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // 3D/GPS/externos: direto na rede
   if (url.pathname.startsWith('/api/')) return; // login/chamada/dados: nunca em cache
   if (url.pathname === '/service-worker.js') return;
 

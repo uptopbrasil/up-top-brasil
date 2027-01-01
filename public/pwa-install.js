@@ -95,11 +95,11 @@
   // Atualização forçada (v25, frase da campanha simplificada): registra o service worker com
   // versão, apaga caches antigos e recarrega UMA vez quando ele assume, para o
   // aparelho receber só Google Maps livre + 3D.
-  const APP_VERSION = '20270101-v29';
-  const CURRENT_CACHE = 'up-top-pwa-v29';
+  const APP_VERSION = '20270101-v30';
+  const CURRENT_CACHE = 'up-top-pwa-v30';
   if ('caches' in window) {
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE && k !== 'up-top-tiles-v30').map(k => caches.delete(k))))
       .catch(() => {});
   }
   if ('serviceWorker' in navigator && window.isSecureContext) {

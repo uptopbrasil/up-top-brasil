@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v29"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://services.arcgisonline.com" crossorigin><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><script src="/pwa-install.js?v=20270101-v29" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v30"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v30" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -419,6 +419,16 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 #driverMap .mapModes{top:calc(158px + env(safe-area-inset-top));left:12px}
 #driverMap .profilePanel{top:calc(88px + env(safe-area-inset-top));right:10px}
 #driverNotifPanel{top:calc(158px + env(safe-area-inset-top))}
+/* v30: Mapa/Satélite/3D horizontais abaixo da tira logo/nome, fundo transparente */
+.mapModes{flex-direction:row!important;flex-wrap:nowrap!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.mapModes button{white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px #000}
+.mapModes button:not(.active){background:rgba(0,0,0,.28)}
+#driverMap .mapModes{top:calc(88px + env(safe-area-inset-top));left:10px}
+#driverMap #driverTaximeter{top:calc(138px + env(safe-area-inset-top))}
+#driverBellBtn{top:calc(138px + env(safe-area-inset-top))}
+#driverMap .mapDotsBtn{top:calc(138px + env(safe-area-inset-top))}
+#driverMap .mapDotsMenu{top:calc(186px + env(safe-area-inset-top))}
+#driverNotifPanel{top:calc(206px + env(safe-area-inset-top))}
 @media(max-width:520px){.mapBrandName{font-size:16px}#realMap .mapTopName,#driverMap .mapTopName{font-size:16px;max-width:26vw}#realMap .mapLogo,#driverMap .mapLogo{width:46px;height:46px}#realMap .passengerInitial,#driverMap .passengerInitial,#driverMap #driverInitial{width:46px;height:46px;font-size:20px}#realMap .mapTopStrip,#driverMap .mapTopStrip{min-height:62px;padding:7px 11px 7px 7px;gap:8px}}
 </style></head><body>
 <main>
@@ -771,7 +781,7 @@ async function api(path,method='GET',data,role){let r;try{r=await fetch(path,{me
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const err=new Error(j.error||'Erro');err.status=r.status;err.data=j;throw err}return j}
 let gpsWatchId=null,gpsPromise=null,gpsFollow=true,gpsPermissionWatch=false,gpsReturnAt=0;
-function setGpsUi(state){
+let gpsUiState='';function setGpsUi(state){if(state===gpsUiState)return;gpsUiState=state;
  const passenger=$('gpsStrip'),driver=$('dGpsStrip');
  if(passenger){
   passenger.classList.toggle('gpsOn',state==='on');
@@ -793,12 +803,12 @@ function applyGpsPosition(p,center){
  const lat=+p.coords.latitude,lng=+p.coords.longitude;
  if(!isFinite(lat)||!isFinite(lng))throw new Error('Não consegui puxar sua localização agora. Toque em Ligar localização para tentar de novo.');
  const first=!pos,prevPos=pos,nowMs=Date.now();
- pos={lat,lng,accuracy:p.coords.accuracy==null?null:p.coords.accuracy,speed_kmh:p.coords.speed==null?null:p.coords.speed*3.6,heading:p.coords.heading,at:Date.now()};try{localStorage.uptop_last_pos=JSON.stringify({lat,lng,at:pos.at})}catch(e){}
+ pos={lat,lng,accuracy:p.coords.accuracy==null?null:p.coords.accuracy,speed_kmh:p.coords.speed==null?null:p.coords.speed*3.6,heading:p.coords.heading,at:Date.now()};if(first||nowMs-(window.__lastPosSave||0)>=10000){window.__lastPosSave=nowMs;try{localStorage.uptop_last_pos=JSON.stringify({lat,lng,at:pos.at})}catch(e){}}
  if(center||gpsFollow){mapFocus={lat:pos.lat,lng:pos.lng};if(mapZ<16)mapZ=16}
  const origin=$('origin');if(origin)origin.value='Minha localização GPS';
  setGpsUi('on');try{taximeterGps(pos)}catch(e){}
  const movedM=prevPos?Math.hypot((lat-prevPos.lat)*111320,(lng-prevPos.lng)*111320*Math.cos(lat*Math.PI/180)):9999;
- if(first||center||movedM>=1.5||nowMs-(window.__lastGpsDraw||0)>=900){window.__lastGpsDraw=nowMs;(typeof scheduleMapDraw==='function'?scheduleMapDraw():drawMap());try{if(typeof drawShoppingMap==='function'&&shopSegment==='ecommerce')drawShoppingMap()}catch(e){}}
+ if(first||center||movedM>=4||nowMs-(window.__lastGpsDraw||0)>=1500){window.__lastGpsDraw=nowMs;(typeof scheduleMapDraw==='function'?scheduleMapDraw():drawMap());try{if(typeof drawShoppingMap==='function'&&shopSegment==='ecommerce')drawShoppingMap()}catch(e){}}
  if(localStorage.tok_passenger&&localStorage.mode==='passenger'&&(first||movedM>=100||nowMs-(window.__lastAvailGps||0)>=10000)){window.__lastAvailGps=nowMs;try{loadAvailability()}catch(e){}}
  return pos;
 }
@@ -1747,7 +1757,7 @@ const MAP_MODES=['mapa','satelite','3d'];
 let mapMode=MAP_MODES.includes(localStorage.uptop_map_mode)?localStorage.uptop_map_mode:'mapa';
 let passengerMapMode=mapMode;
 let map3dInstances={},map3dMarkers={},map3dReady={},map3dFailed={},map3dLoading={},mapLibreLoading=null,gestaoMap3dHost=null;
-const MAP_APP_VERSION='v29'; // mapa sem chave (força troca de cache)
+const MAP_APP_VERSION='v30'; // mapa sem chave (força troca de cache)
 function lon2x(lon,z){return (lon+180)/360*Math.pow(2,z)}
 function lat2y(lat,z){const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)}
 function locatorSizePx(z){const zz=(z==null?mapZ:z);return Math.round(Math.max(26,Math.min(62,30+(zz-12)*4)))}
@@ -1788,8 +1798,8 @@ function mapModeLabel(){return mapMode==='satelite'?'Satélite':mapMode==='3d'?'
 // Desenha tiles + pinos planos (Mapa/Satélite) reaproveitando imagens/pinos:
 // GPS frequente só move transform/posição, sem recarregar tile nem piscar.
 const flatTileCache=new Map(),flatRouteCache={};
-let mapDrawQueued=false;
-function scheduleMapDraw(){if(mapDrawQueued)return;mapDrawQueued=true;const run=()=>{mapDrawQueued=false;try{drawMap()}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(run);else setTimeout(run,16)}
+let mapDrawQueued=false,mapDrawLast=0;
+function scheduleMapDraw(){if(mapDrawQueued)return;mapDrawQueued=true;const wait=Math.max(0,120-(Date.now()-mapDrawLast));const run=()=>{mapDrawQueued=false;mapDrawLast=Date.now();try{drawMap()}catch(e){}};setTimeout(()=>{if(window.requestAnimationFrame)requestAnimationFrame(run);else run()},wait)}
 const routeGeomCache=new Map();function cachedRoutePoints(){return null}function ensureRouteGeometry(){/* primeiro mapa: rota local, sem serviço externo novo */}
 function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
  const tilesEl=$(tilesId),pinsEl=$(pinsId);
@@ -1801,20 +1811,21 @@ function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
   const key=tilesId+'|'+url;seen.add(key);
   let img=flatTileCache.get(key);
   if(!img){img=document.createElement('img');img.alt='';img.decoding='async';img.draggable=false;img.referrerPolicy='strict-origin-when-cross-origin';img.onerror=()=>{if(img.dataset.fallback)return;img.dataset.fallback='1';if(label){img.style.display='none';return}const m=url.match(/(\d+)\/(\d+)\/(\d+)(?:\.png)?(?:\?.*)?$/);img.src=url.includes('arcgisonline.com')&&m?'https://tile.openstreetmap.org/'+m[1]+'/'+m[3]+'/'+m[2]+'.png':url.includes('tile.openstreetmap.org')?m?'https://tile.openstreetmap.de/'+m[1]+'/'+m[2]+'/'+m[3]+'.png':url:url};img.src=url;if(label)img.className='mapLabelTile';flatTileCache.set(key,img)}
-  img.loading=(Math.abs(left-w/2)<300&&Math.abs(top-h/2)<300)?'eager':'lazy';
+  flatTileCache.delete(key);flatTileCache.set(key,img); // LRU: tile recente fica em memória
+  img.loading=(!label&&Math.abs(left-w/2)<300&&Math.abs(top-h/2)<300)?'eager':'lazy';
   try{img.fetchPriority=img.loading==='eager'?'high':'low'}catch(e){}
   img.style.transform='translate3d('+left+'px,'+top+'px,0)';
   if(img.parentNode!==tilesEl)tilesEl.appendChild(img);
  };
- for(let tx=Math.floor(cx-w/512)-1;tx<=Math.floor(cx+w/512)+1;tx++)
-  for(let ty=Math.floor(cy-h/512)-1;ty<=Math.floor(cy+h/512)+1;ty++){
+ for(let tx=Math.floor(cx-w/512);tx<=Math.floor(cx+w/512);tx++)
+  for(let ty=Math.floor(cy-h/512);ty<=Math.floor(cy+h/512);ty++){
    if(ty<0||ty>=n)continue;
    const x=((tx%n)+n)%n,left=Math.round(w/2+(tx-cx)*256),top=Math.round(h/2+(ty-cy)*256);
    addTile(mapTileUrl(mapMode,z,x,ty),left,top,false);
-   if(mapMode==='satelite')addTile(mapLabelUrl(z,x,ty),left,top,true);
+   if(mapMode==='satelite'&&z>=11)addTile(mapLabelUrl(z,x,ty),left,top,true); // satélite leve: rótulo só de perto
   }
- for(const [key,img] of flatTileCache){if(key.startsWith(tilesId+'|')&&!seen.has(key)){img.remove();flatTileCache.delete(key)}}
- while(flatTileCache.size>320){const k=flatTileCache.keys().next().value;const old=flatTileCache.get(k);if(old)old.remove();flatTileCache.delete(k)}
+ for(const [key,img] of flatTileCache){if(key.startsWith(tilesId+'|')&&!seen.has(key))img.remove()} // fora da tela sai do DOM, fica no cache LRU
+ while(flatTileCache.size>180){const k=flatTileCache.keys().next().value;const old=flatTileCache.get(k);if(old)old.remove();flatTileCache.delete(k)}
  const px=(lat,lng)=>({x:w/2+(lon2x(lng,z)-cx)*256,y:h/2+(lat2y(lat,z)-cy)*256});
  [...pinsEl.children].forEach(el=>{if(!el.classList.contains('mapRouteSvg'))el.remove()});
  let svg=pinsEl.querySelector('.mapRouteSvg');
@@ -1837,9 +1848,11 @@ function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
   pinsEl.appendChild(item.element);
  }
 }
+function preconnectOnce(origin){if(document.querySelector('link[rel="preconnect"][href="'+origin+'"]'))return;const l=document.createElement('link');l.rel='preconnect';l.href=origin;l.crossOrigin='anonymous';document.head.appendChild(l)}
 function loadCssOnce(href){if(document.querySelector('link[href="'+href+'"]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
 function withTimeout(promise,ms){return Promise.race([promise,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))])}
-async function ensureMapLibre(){
+async function ensureMapLibre(){ // 3D sob demanda: biblioteca/estilo só ao tocar em 3D
+ preconnectOnce('https://tiles.openfreemap.org');preconnectOnce('https://unpkg.com');
  if(window.maplibregl)return true;
  if(mapLibreLoading)return mapLibreLoading;
  mapLibreLoading=(async()=>{
@@ -1877,7 +1890,8 @@ function map3dCamera(center,zoom){
  const pitch=z>=15?48:z>=14?42:z>=12?32:z>=10?20:0;
  return {center:[+c.lng,+c.lat],zoom:z,pitch,bearing:z>=12?-18:0,padding:{top:88,bottom:0,left:0,right:0}};
 }
-async function initMap3dInstance(containerId,center,zoom){
+function disposeOtherMap3d(keepId){for(const id of Object.keys(map3dInstances)){if(id===keepId)continue;try{map3dInstances[id].remove()}catch(e){}delete map3dInstances[id];delete map3dReady[id];delete map3dMarkers[id];delete map3dViewCache[id]}}
+async function initMap3dInstance(containerId,center,zoom){disposeOtherMap3d(containerId);
  if(map3dInstances[containerId]||map3dFailed[containerId])return map3dInstances[containerId]||null;
  if(map3dLoading[containerId])return map3dLoading[containerId];
  map3dLoading[containerId]=(async()=>{
@@ -2005,9 +2019,10 @@ function applyMapMode(mode){
  if(mode==='3d')map3dFailed={}; // tocar em 3D de novo tenta outra vez, sem ficar travado
  mapMode=mode;passengerMapMode=mode;
  try{localStorage.uptop_map_mode=mode}catch(e){}
+ if(mode==='satelite'){preconnectOnce('https://server.arcgisonline.com');preconnectOnce('https://services.arcgisonline.com')}
  updateMapModeUi();drawMap();
- try{if(shopSegment==='ecommerce')drawShoppingMap()}catch(e){}
- try{if($('gestaoMap'))syncGestaoMap()}catch(e){}
+ try{if(shopSegment==='ecommerce'&&$('foodApp')&&!$('foodApp').classList.contains('hidden')&&$('shoppingMapCard')&&!$('shoppingMapCard').classList.contains('hidden'))drawShoppingMap()}catch(e){}
+ try{if($('gestaoMap')&&$('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}
 }
 function setPassengerMapMode(mode){applyMapMode(mode)}
 function setMapMode(mode){applyMapMode(mode)}
@@ -2126,18 +2141,16 @@ function syncGestao3d(){return syncGestaoMap()}
 let mapInvalidateTimers=[];
 function invalidateMapSize(){
  mapInvalidateTimers.forEach(clearTimeout);mapInvalidateTimers=[];
- const redraw=()=>{
+ const redraw=()=>{ // só a tela visível redesenha (mapa leve)
   try{drawMap()}catch(e){}
-  try{drawDriverMap()}catch(e){}
-  try{if($('gestaoMap3dSlot'))syncGestaoMap()}catch(e){}
-  try{if(shopSegment==='ecommerce')drawShoppingMap()}catch(e){}
-  for(const map of Object.values(map3dInstances)){try{map.resize()}catch(e){}}
+  try{if($('gestaoMap3dSlot')&&$('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}
+  try{if(shopSegment==='ecommerce'&&$('foodApp')&&!$('foodApp').classList.contains('hidden'))drawShoppingMap()}catch(e){}
  };
  if(window.requestAnimationFrame)requestAnimationFrame(()=>requestAnimationFrame(redraw));
- mapInvalidateTimers=[setTimeout(redraw,60),setTimeout(redraw,300),setTimeout(redraw,900)];
+ mapInvalidateTimers=[setTimeout(redraw,80),setTimeout(redraw,350)];
 }
 if(window.ResizeObserver){
- const ro=new ResizeObserver(()=>{if(window.requestAnimationFrame)requestAnimationFrame(()=>{try{drawMap()}catch(e){}})});
+ let roTimer=null,roSize='';const ro=new ResizeObserver(entries=>{const r=entries[0]&&entries[0].contentRect,size=r?Math.round(r.width)+'x'+Math.round(r.height):'';if(size===roSize)return;roSize=size;clearTimeout(roTimer);roTimer=setTimeout(()=>scheduleMapDraw(),150)});
  document.addEventListener('DOMContentLoaded',()=>{for(const id of['realMap','driverMap']){const e=$(id);if(e)ro.observe(e)}});
 }
 window.addEventListener('orientationchange',invalidateMapSize);
