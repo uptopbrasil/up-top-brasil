@@ -1103,16 +1103,7 @@ function actorPayload(actor){
 const normGestaoLogin=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
 function isGestaoAdminIdentifier(g,idRaw){if(!g)return false;const id=String(idRaw||'').trim(),n=normGestaoLogin(id);
  return n==='0001'||n==='gestao 0001'||n==='administrador geral'||n==='admin geral'||(g.login&&n===normGestaoLogin(g.login))||(g.email&&normEmail(id)===normEmail(g.email))||(g.phone&&normPhone(id)===normPhone(g.phone))}
-// Gestão é só login + senha. Não existe código de operação/proteção separado:
-// ação sensível confirma a senha atual de quem está logado (admin ou gestor).
-function gestaoPasswordMatches(actor,password){
- if(!actor||!password)return false;
- if(actor.type==='admin_geral'){const g=getSet('gestao');return !!(g&&hash(password)===g.pass_hash)}
- if(actor.manager)return hash(password)===actor.manager.pass_hash;
- return false;
-}
-function requireGestaoPassword(actor,b){return gestaoPasswordMatches(actor,b&&b.current_password)}
-function gestaoPasswordError(){return 'Confirme com a sua senha atual da Gestão para continuar. É só login + senha: não há código de operação/proteção separado.'}
+// v73: Gestão é só login inicial matrícula+senha. Nenhuma operação pede código/senha de confirmação; escopos de gestor/admin continuam valendo.
 // Limpeza segura dos motoristas fictícios criados em testes: só entra quem
 // tem a palavra TESTE no nome e não é motorista de parceiro. Motorista real
 // sem TESTE no nome nunca é selecionado por esta rotina.
@@ -1943,12 +1934,12 @@ const gActor=gestaoActor(s);
      :'SEM banco externo: os dados estão em disco temporário e atualização/reinício pode apagar clientes, cashback, pontos, ganhos, Gestão, lojas, pedidos e corridas. Configure DATABASE_URL (Neon gratuito recomendado) no Render.'})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/backup/now'){
    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral salva o backup.'});
-   const b=await body(req);if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+   const b=await body(req);
    if(!DATABASE_URL)return send(res,409,{error:'Banco externo ainda não configurado (DATABASE_URL). Exporte o backup completo e configure o Neon gratuito no Render.'});
    scheduleDbBackup(0);return send(res,202,{ok:true,note:'Backup completo sendo salvo agora no banco externo (Postgres).'})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/backup/export'){
    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral exporta o backup.'});
-   const b=await body(req);if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+   const b=await body(req);
    try{db.exec('PRAGMA wal_checkpoint(TRUNCATE)')}catch(e){}
    const data=fs.readFileSync(DB_PATH);
    res.writeHead(200,{'Content-Type':'application/octet-stream',
@@ -1961,7 +1952,7 @@ const gActor=gestaoActor(s);
    return send(res,200,{devices:rows.map(d=>({...d,name:nameOf(d.role,d.uid),last_seen_at_br:fmtBR(d.last_seen_at),created_at_br:fmtBR(d.created_at)}))})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/devices/revoke'){
    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral revoga aparelho.'});
-   const b=await body(req);if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+   const b=await body(req);
    const role=String(b.role||''),uid=+b.uid,deviceId=String(b.device_id||'');
    if(!role||!deviceId)return send(res,400,{error:'Informe perfil e aparelho.'});
    db.prepare('DELETE FROM sessions WHERE role=? AND uid=? AND device_id=?').run(role,uid,deviceId);
@@ -2012,14 +2003,14 @@ const gActor=gestaoActor(s);
       driver_closings:await (async()=>{processDailyClosings();const rows=db.prepare('SELECT * FROM driver_daily_closings ORDER BY day DESC,id DESC LIMIT 100').all().filter(c=>driverIds.has(c.driver_id));const out=[];for(const c of rows)out.push(await pubClosing(c));return out})(),platform_pix_cadastrado:gActor.type==='admin_geral'?!!platformPix():null,mapbox:gActor.type==='admin_geral'?mapboxStatus():null,auth_mode:'login_senha',operation_code_required:false,dashboard:gestaoDashboard(scope,gActor.type==='admin_geral'),
       totals:{rides:finRides.length,revenue:money(finRides.reduce((a,r)=>a+(r.final_price||0),0)),drivers:money(finRides.reduce((a,r)=>a+(r.driver_share||0),0)),guarantee:money(finRides.reduce((a,r)=>a+(r.guarantee||0),0)),platform:money(finRides.reduce((a,r)=>a+(r.platform_share||0),0)),legal:money(finRides.reduce((a,r)=>a+(r.legal_share||0),0)),partner:money(finRides.reduce((a,r)=>a+(r.partner_share||0),0))}})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/protection-code'){
-    return send(res,410,{error:'Código de operação/proteção removido: a Gestão é só login + senha. Ação sensível confirma a senha atual de quem está logado.',operation_code_removed:true})}
+    return send(res,410,{error:'Código de operação/proteção removido: a Gestão é só login inicial matrícula+senha, sem código/senha de confirmação nas operações.',operation_code_removed:true})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/platform-pix'){const b=await body(req);if(gActor.type!=='admin_geral')return send(res,403,{error:'Só administrador geral cadastra a chave Pix da plataforma.'});
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     if(!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});
     setSet('platform_pix',{pix_key:String(b.pix_key).trim(),pix_name:b.pix_name||'Up Top Brasil',pix_city:b.pix_city||'BRASIL'});
     processDailyClosings();for(const d of db.prepare("SELECT * FROM drivers WHERE signup_fee_status='pendente'").all())ensureDriverSignupFee(d);return send(res,200,{ok:true,note:'Chave Pix da plataforma salva. Os fechamentos e as taxas de cadastro de motorista pendentes já geram o Pix para a central.'})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/mapbox'){const b=await body(req);if(gActor.type!=='admin_geral')return send(res,403,{error:'Só administrador geral configura o Mapbox.'});
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     if(b.clear){setSet('mapbox',{access_token:'',style_url:'',enabled:false});return send(res,200,{ok:true,mapbox:mapboxStatus(),note:'Token do Mapbox removido da Gestão. O mapa atual volta a ser usado.'})}
     const accessToken=String(b.access_token||b.api_key||'').trim(),styleUrl=String(b.style_url||'').trim();
     if(accessToken&&!validMapboxToken(accessToken))return send(res,400,{error:'Token do Mapbox inválido. Cole só o token público (começa com pk.), sem espaços; nunca use token secreto sk.'});
@@ -2031,8 +2022,7 @@ const gActor=gestaoActor(s);
     return send(res,200,{ok:true,mapbox:st,note:st.enabled?'Mapbox configurado. Mapa, 3D e busca digitável de destino passam a usar o Mapbox; se ele falhar, o mapa/busca atual assume.':st.configured?'Token salvo, mas Mapbox desligado. O mapa/busca atual continua em uso.':'Sem token do Mapbox: o mapa/busca atual continua em uso.'})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/fictitious-drivers/clear'){const b=await body(req);
     if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral (Gestão 0001) pode zerar motoristas fictícios.'});
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
-    if(String(b.confirm||'').trim().toUpperCase()!=='ZERAR FICTICIOS')return send(res,400,{error:'Confirmação não confere. Nada foi apagado.'});
+    
     try{const result=clearFictitiousDrivers(gActor);return send(res,200,{ok:true,...result,note:result.removed_drivers?('Fictícios zerados com segurança: '+result.removed_drivers+' motorista(s) TESTE removido(s), '+result.removed_closings+' fechamento(s)/inadimplência(s) e taxas fictícias apagados. Motoristas reais não foram tocados.'):'Nenhum motorista fictício TESTE encontrado. Nada foi apagado.'})}
     catch(e){if(e.code==='FICTITIOUS_ACTIVE')return send(res,409,{error:e.message,ficticios_motoristas:e.summary});throw e}}
   const closingGestao=p.match(/^\/api\/gestao\/driver-closings\/(\d+)\/(paid|reopen)$/);
@@ -2088,7 +2078,7 @@ const gActor=gestaoActor(s);
       note:'Envie o link para o contato da pessoa (WhatsApp ou e-mail). Ela cria a nova senha; você não vê a senha. Link de uso único, expira em 2 horas. Gerar outro link invalida o anterior.'})}
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/cities'){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     const name=String(b.name||'').trim(),uf=String(b.uf||'').trim().toUpperCase(),population=Math.floor(+b.population||0);
     if(!name||!UFS.includes(uf)||population<=0)return send(res,400,{error:'Informe cidade, UF válida e população maior que zero.'});
     const capital=isCapitalCity(name,uf)||!!b.is_capital;
@@ -2108,7 +2098,7 @@ const gActor=gestaoActor(s);
   }
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/city-managers'){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     const scopeType=b.scope_type==='estado'?'estado':'cidade';
     const city=scopeType==='cidade'?db.prepare('SELECT * FROM cities WHERE id=?').get(+b.city_id):null;
     const uf=scopeType==='estado'?String(b.uf||'').trim().toUpperCase():(city?city.uf:null);
@@ -2140,7 +2130,7 @@ const gActor=gestaoActor(s);
   }
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/city-managers/approve'){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     const manager=db.prepare('SELECT * FROM city_managers WHERE id=?').get(+b.manager_id);
     if(!manager)return send(res,404,{error:'Gestor não encontrado.'});
     if(manager.status==='ativo'&&manager.gestao_code)return send(res,409,{error:'Gestor já aprovado com '+manager.gestao_code+'.'});
@@ -2157,7 +2147,7 @@ const gActor=gestaoActor(s);
   }
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&(p==='/api/gestao/city-managers/revoke'||p==='/api/gestao/city-managers/reactivate')){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     const manager=db.prepare('SELECT * FROM city_managers WHERE id=?').get(+b.manager_id);
     if(!manager)return send(res,404,{error:'Gestor/Cidade não encontrado.'});
     if(p.endsWith('/revoke')){
@@ -2174,7 +2164,7 @@ const gActor=gestaoActor(s);
   }
   if(gActor&&req.method==='POST'&&(p==='/api/gestao/change-password'||p==='/api/gestao/city-managers/change-password')){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,401,{error:'Senha atual inválida.'});
+    
     if(String(b.new_password||'').length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
     if(gActor.type==='admin_geral'){const g=getSet('gestao');setSet('gestao',{...g,pass_hash:hash(b.new_password)})}
     else db.prepare('UPDATE city_managers SET pass_hash=? WHERE id=?').run(hash(b.new_password),gActor.manager.id);
@@ -2189,7 +2179,7 @@ const gActor=gestaoActor(s);
   // Sem parceiro: 83/5/10/2.
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/partners'){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     const brand=cleanText(b.brand_name||b.name,120),owner=cleanText(b.owner_name||b.name,120),login=String(b.login||'').trim().replace(/[^A-Za-z0-9._@-]/g,'').slice(0,80);
     if(!brand||!owner||login.length<3)return send(res,400,{error:'Informe marca do parceiro, dono e login do Gestor/Cidade.'});
     const logo=b.logo||null;
@@ -2237,7 +2227,7 @@ const gActor=gestaoActor(s);
   }
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&(p==='/api/gestao/partners/revoke'||p==='/api/gestao/partners/reactivate'||p==='/api/gestao/partners/invite'||p==='/api/gestao/partners/api-key'||p==='/api/gestao/partners/approve')){
     const b=await body(req);
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    
     const partner=db.prepare('SELECT * FROM partners WHERE id=?').get(+b.partner_id);
     if(!partner)return send(res,404,{error:'Parceiro não encontrado.'});
     if(p.endsWith('/approve')){if(partner.status!=='pendente')return send(res,409,{error:'Parceiro não está pendente de aprovação.'});const login=String(partner.login||'').trim();if(login.length<3)return send(res,400,{error:'Parceiro pendente sem login.'});if(db.prepare('SELECT id FROM city_managers WHERE login=?').get(login))return send(res,409,{error:'Login já usado.'});let city=partner.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(partner.city_id):db.prepare('SELECT * FROM cities WHERE name_key=? AND uf=?').get(normPlace(partner.city),partner.uf);if(!city)return send(res,400,{error:'Cidade do parceiro não encontrada.'});const max=cityMaxManagers(city);if(max!==null&&activeCityManagers(city.id)>=max)return send(res,409,{error:city.name+'/'+city.uf+' já tem 1 diretor ativo (cidade até 100 mil).'});const inviteCode='UPTOP-'+crypto.randomBytes(6).toString('hex').toUpperCase();const apiKey='uptop_partner_'+crypto.randomBytes(24).toString('hex');const role=max===1?'diretor':'gestor';const minfo=db.prepare('INSERT INTO city_managers(city_id,name,login,phone,email,pass_hash,role,status,created_at,scope_type,uf,gestao_code) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(city.id,partner.owner_name,login,partner.phone||null,partner.email||null,hash(tok()),role,'ativo',now(),'cidade',city.uf,nextGestaoCode());db.prepare('UPDATE partners SET manager_id=?,invite_hash=?,invite_expires_at=?,api_key_hash=?,status=?,updated_at=? WHERE id=?').run(minfo.lastInsertRowid,hash(inviteCode),new Date(Date.now()+30*864e5).toISOString(),hash(apiKey),'ativo',now(),partner.id);db.prepare('UPDATE city_managers SET partner_id=? WHERE id=?').run(partner.id,minfo.lastInsertRowid);return send(res,200,{ok:true,partner:pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(partner.id)),invite_code:inviteCode,api_key:apiKey,access:{login,cidade:city.name+'/'+city.uf,area:'Gestor/Cidade'},integracao:{header:'x-partner-key: <api_key>',localizacao:'POST /api/partner/integration/drivers/location',chamadas:'GET /api/partner/integration/calls',gestao_viagem:'POST /api/partner/integration/rides/:id/accept|reject|start|finish|cancel'},note:'Parceiro aprovado pela Gestão. Envie o convite para ele criar a senha e a chave para integrar o aplicativo.'})}
@@ -2252,7 +2242,7 @@ const gActor=gestaoActor(s);
     if(req.method==='GET')return send(res,200,{ok:true,service_locks:getServiceLocks(),env_enabled:FOOD_SERVICES_ENV_ENABLED,note:'Padrão: tudo travado. Libere por cidade/UF/global quando for a hora; configuração e dados salvos são preservados.'});
     if(req.method==='POST'){
       const b=await body(req);
-      if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+      
       const current=getServiceLocks();
       const incoming=b.service_locks||b.services||b.locks||(b.service?{[b.service]:{enabled_global:b.enabled_global,cities:b.cities,ufs:b.ufs}}:b);
       const merged={...current};
@@ -2270,7 +2260,7 @@ const gActor=gestaoActor(s);
     const b=await body(req),driver=db.prepare('SELECT * FROM drivers WHERE id=?').get(+b.driver_id);
     if(!driver)return send(res,404,{error:'Motorista não encontrado.'});
     if(gActor.type!=='admin_geral'&&!scopeOk(driver,gActor.scope))return send(res,403,{error:'Você só aprova motorista da sua cidade ('+scopeLabel(gActor.scope)+').'}); // v70 sem atalho parceiro
-    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    // v73: aprovar motorista não pede código nem senha atual; basta estar logado na Gestão (escopo mantido).
     db.prepare("UPDATE drivers SET status='aprovado',vehicle_approved=1 WHERE id=?").run(driver.id);
     const approved=pubDriver(db.prepare('SELECT * FROM drivers WHERE id=?').get(driver.id));
     return send(res,200,{ok:true,driver:approved,whatsapp_central:driverApprovedWhatsApp(approved),note:'Motorista aprovado. Use o botão WhatsApp da Central para enviar a mensagem de aprovação ao motorista.'})}
@@ -2281,10 +2271,10 @@ const gActor=gestaoActor(s);
     db.prepare("UPDATE food_restaurants SET status='aprovado' WHERE id=?").run(rest.id);return send(res,200,{ok:true})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/driver-registration'){
     if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral (Gestão 0001) altera a fase inicial de cadastro de motoristas.'});
-    const b=await body(req);if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});if(typeof b.initial_phase_documents_only!=='boolean')return send(res,400,{error:'Informe initial_phase_documents_only true/false.'});setSet('driver_initial_phase_documents_only',b.initial_phase_documents_only);return send(res,200,{ok:true,driver_registration:driverRegistrationConfig(),note:b.initial_phase_documents_only?'Fase inicial ligada: primeiros motoristas aprovam só com documentos; vídeo/fotos do carro opcionais.':'Fase inicial desligada: novos motoristas voltam a precisar do vídeo 360° obrigatório; quem entrou na fase inicial continua aprovado sem vídeo.'})}
+    const b=await body(req);if(typeof b.initial_phase_documents_only!=='boolean')return send(res,400,{error:'Informe initial_phase_documents_only true/false.'});setSet('driver_initial_phase_documents_only',b.initial_phase_documents_only);return send(res,200,{ok:true,driver_registration:driverRegistrationConfig(),note:b.initial_phase_documents_only?'Fase inicial ligada: primeiros motoristas aprovam só com documentos; vídeo/fotos do carro opcionais.':'Fase inicial desligada: novos motoristas voltam a precisar do vídeo 360° obrigatório; quem entrou na fase inicial continua aprovado sem vídeo.'})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/fares'){
     if(gActor.type!=='admin_geral')return send(res,403,{error:'Gestor/Cidade não altera tarifas gerais. Só o administrador geral.'});
-    const b=await body(req);if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});if(b.fares)setSet('fares',b.fares);if(b.food_fees){const cur=foodFees();const nf={...cur,...b.food_fees};for(const c of['moto','economico','executivo','viagem'])if(b.food_fees[c]&&typeof b.food_fees[c]==='object')nf[c]={...cur[c],...b.food_fees[c]};nf.included_items=Math.max(0,Math.floor(+nf.included_items||0));nf.extra_item_pct=Math.max(0,+nf.extra_item_pct||0);setSet('food_fees',nf)}if(b.food_split)setSet('food_split',b.food_split);if(b.cashback_pct!==undefined)setSet('cashback_pct',+b.cashback_pct);return send(res,200,{ok:true,fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER})}
+    const b=await body(req);if(b.fares)setSet('fares',b.fares);if(b.food_fees){const cur=foodFees();const nf={...cur,...b.food_fees};for(const c of['moto','economico','executivo','viagem'])if(b.food_fees[c]&&typeof b.food_fees[c]==='object')nf[c]={...cur[c],...b.food_fees[c]};nf.included_items=Math.max(0,Math.floor(+nf.included_items||0));nf.extra_item_pct=Math.max(0,+nf.extra_item_pct||0);setSet('food_fees',nf)}if(b.food_split)setSet('food_split',b.food_split);if(b.cashback_pct!==undefined)setSet('cashback_pct',+b.cashback_pct);return send(res,200,{ok:true,fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER})}
   if(p.startsWith('/api/'))return send(res,404,{error:'Rota não encontrada.'});
   const file=p==='/'?'index.html':(p==='/site'||p==='/site/'?'site.html':p.slice(1));let full=path.join(__dirname,'public',file);
   if(!full.startsWith(path.join(__dirname,'public'))||!fs.existsSync(full)||fs.statSync(full).isDirectory())full=path.join(__dirname,'public','index.html');
