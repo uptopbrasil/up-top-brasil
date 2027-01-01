@@ -380,3 +380,22 @@ conversa, em arquivo do repositório ou em print.
   cadastro/login/corrida; o botão Ligar localização/GPS continua na tela e
   reabre esta tela. Cache PWA v36 (`up-top-pwa-v36`, `20270101-v36`, tiles
   `up-top-tiles-v36`).
+
+## v37 — tela de telefone Up Top Brasil
+- Ao tocar **Cadastre-se/Entrar** (ou abrir `/passageiro`/`/motorista`) sem
+  estar logado neste aparelho, aparece primeiro a tela própria Up Top Brasil
+  de telefone: fundo preto, logo oficial, voltar, **“Insira o número de
+  telefone”**, código **+55**, campo grande formatado (`49 99999 9999`) com
+  botão limpar (×), aceite dos **Termos de Uso** e da **Política de
+  Privacidade** (textos abrem na própria tela, sem perder o número) e botão
+  **Próximo** (só libera com telefone válido e aceite marcado; o aceite fica
+  salvo neste aparelho). Sem copiar arte nem marca de outro aplicativo.
+- Integração sem quebrar os fluxos: o telefone preenche os formulários que já
+  existiam. Passageiro no cadastro continua com nome + CPF + celular; no
+  login, o Próximo tenta entrar pelo telefone e, se não encontrar, mostra o
+  formulário atual para entrar com **CPF** ou fazer o primeiro cadastro.
+  Motorista no cadastro recebe o telefone preenchido e continua com
+  documentos/senha; no login, o telefone vira o login e o foco vai para a
+  **senha**. Quem já está logado neste aparelho entra direto, sem a tela.
+- Cache PWA v37 (`up-top-pwa-v37`, `20270101-v37`, tiles
+  `up-top-tiles-v37`).
