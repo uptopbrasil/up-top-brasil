@@ -6,9 +6,9 @@
    Mutação (POST/PUT/PATCH/DELETE) e GET de /api/ vão sempre direto na
    rede (network-only), sem cache. Atualizar o service worker só troca
    caches da Up Top: localStorage/sessão do aparelho nunca é tocado. */
-const CACHE = 'up-top-pwa-v71';
-const TILE_CACHE = 'up-top-tiles-v71'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
-const VERSION = '20270101-v71';
+const CACHE = 'up-top-pwa-v72';
+const TILE_CACHE = 'up-top-tiles-v72'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
+const VERSION = '20270101-v72';
 const SHELL = [
   '/',
   '/site',
@@ -142,7 +142,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Arquivos estáticos do próprio site: rede primeiro; cache só como reserva.
-  // Arquivo com versão na URL (?v=20270101-v71) pode vir do cache direto.
+  // Arquivo com versão na URL (?v=20270101-v72) pode vir do cache direto.
   if (/\.(?:png|webp|jpg|jpeg|svg|ico|css|js|webmanifest)$/i.test(url.pathname)) {
     const versioned = url.searchParams.get('v') === VERSION;
     event.respondWith(

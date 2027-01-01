@@ -1,7 +1,7 @@
 {
   "name": "Up Top Brasil",
   "short_name": "Up Top",
-  "version": "20270101-v71",
+  "version": "20270101-v72",
   "description": "Mobilidade urbana para todo o Brasil: peça sua corrida ou trabalhe como motorista.",
   "id": "/",
   "start_url": "/?source=pwa",
