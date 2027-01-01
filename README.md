@@ -279,3 +279,18 @@ Opções gratuitas conferidas em 30/12/2026:
 - **Parceiro sincronizado:** site mostra Parceiro Up Top liberado e aponta para `/parceiro`; aplicativo abre a mesma ativação/login; Gestão aprova/gera convite e chave no mesmo banco; base de motoristas do parceiro fica separada e sincronizada. Up Food, Up Shopping e Up Delivery seguem “Indisponível por enquanto para essa região.”, com código/dados salvos.
 - **Baixar aplicativo:** botão PWA no site e na tela inicial do aplicativo, mesmo manifesto/ícones da logo pública; instalação depende do navegador/aparelho e não é APK/AAB de loja.
 - Correção de auditoria: a busca de cidade do site estava dentro do bloco JSON-LD e não executava; foi separada em script próprio e o JSON-LD voltou a ser válido. O site também deixou de dizer que Negócios/Parceiro estava indisponível.
+
+## Mapa 3D enquadrado + tira superior maior (v29, 01/01/2027)
+
+- **3D sem céu azul:** a câmera 3D (`map3dCamera`) ajusta pitch/zoom pelo nível: sem GPS/zoom de país, vista de cima (pitch 0, centro do Brasil); com GPS/rua, pitch 42–48 para ver prédios. Padding superior compensa a tira do topo. Mapa OpenStreetMap e Satélite Esri seguem sem chave; GPS sincronizado passageiro/motorista preservado.
+- **Tira superior maior:** logo Up Top (52px) + texto "Up Top" + foto/inicial e **nome da pessoa logada** visíveis no passageiro e no motorista (inclusive online). Taxímetro, sininho, modos Mapa/Satélite/3D e zoom descem para não ficar atrás da tira.
+- Cache PWA subiu para **v29** (`up-top-pwa-v29`, `20270101-v29`).
+
+## Mapa leve (v30, 01/01/2027)
+
+- **Só o modo usado carrega:** abertura conecta só no OpenStreetMap; Satélite (Esri) e 3D (MapLibre/OpenFreeMap) só conectam/carregam ao tocar neles. Mapa, Satélite e 3D continuam os três disponíveis, sem chave.
+- **3D sob demanda e único:** biblioteca/estilo 3D só ao abrir o 3D e só uma instância 3D viva por vez (passageiro/motorista/Gestão/Shopping não acumulam WebGL).
+- **Tiles em cache:** tiles Mapa/Satélite reutilizados em memória (LRU 180, fora da tela sai do DOM) e no service worker (`up-top-tiles-v30`, cache-first, teto ~240); só os tiles da tela são pedidos, sem anel extra. Satélite leve: rótulos só do zoom 11 para cima e sempre preguiçosos.
+- **Menos redesenho no GPS:** desenho agrupado (mín. 120 ms), GPS só redesenha ao mover ≥4 m ou a cada 1,5 s (taxímetro segue recebendo cada posição), UI de GPS e última posição sem reescrever a cada fix; resize/orientação só redesenha a tela visível.
+- **Opções horizontais transparentes:** Mapa/Satélite/3D lado a lado (nunca verticais), logo abaixo da tira logo/nome no passageiro e no motorista, com fundo transparente (sem faixa branca); taxímetro/sininho do motorista descem para não sobrepor.
+- Cache PWA subiu para **v30** (`up-top-pwa-v30`, `20270101-v30`).
