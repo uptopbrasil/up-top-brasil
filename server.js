@@ -152,7 +152,7 @@ if(getSet('food_fees_version')!==3){const ff=foodFeesSafe();if(!ff.viagem)ff.via
 const FOOD_PLATFORM_PCT=5;
 const FOOD_MIN_ORDER=19.90; // pedido mínimo em comida, antes da entrega
 const FOOD_CASHBACK_MIN=49.90;
-const VEHICLE_MAX_AGE_YEARS=20;const VEHICLE_IMMEDIATE_MAX_AGE_YEARS=15;const APP_VERSION='20270101-v76'; // carros até 20 anos, em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional)
+const VEHICLE_MAX_AGE_YEARS=20;const VEHICLE_IMMEDIATE_MAX_AGE_YEARS=15;const APP_VERSION='20270101-v77'; // carros até 20 anos, em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional)
 const DRIVER_SIGNUP_FEE=49.99;const DRIVER_SIGNUP_FEE_DAYS=5;const DRIVER_SIGNUP_FEE_ENABLED=false; // v68: taxa inicial NÃO é cobrada agora; só após as lojas
 const DRIVER_REFERRAL_HOURS=24; // taxa cadastral inicial do motorista (primeiro cadastro), para a central // compra a partir de R$ 49,90 gera 15% de desconto do estabelecimento na próxima compra
 if(!getSet('food_split')||getSet('food_split').plataforma!==5)setSet('food_split',{restaurante:95,plataforma:5,entregador:'taxa_entrega_separada'});
