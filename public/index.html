@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v44"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v44" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v45"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v45" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -555,7 +555,9 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 body.locationGateOpen{overflow:hidden}
 
 /* v40: Mapbox dia/noite automático quando configurado + 3D atual com ruas visíveis */
-.map.mapbox-active .mapTiles,.map.mapbox-active .mapPins,.shoppingMap.mapbox-active .mapTiles,.shoppingMap.mapbox-active .mapPins{display:none!important}
+/* v45: um mapa só por tela — Mapbox ativo esconde e desmonta tiles/pinos planos */
+.map.mapbox-active .mapTiles,.map.mapbox-active .mapPins,.shoppingMap.mapbox-active .mapTiles,.shoppingMap.mapbox-active .mapPins,#gestaoMap.mapbox-active .mapTiles,#gestaoMap.mapbox-active .mapPins{display:none!important}
+.map.mapbox-active .map3dCanvas,.shoppingMap.mapbox-active .map3dCanvas{z-index:2}
 .map.mapbox-active .map3dCanvas,.shoppingMap.mapbox-active .map3dCanvas{display:block!important}
 .map3dCanvas .mapboxgl-map,.map3dCanvas .mapboxgl-canvas-container,.map3dCanvas .mapboxgl-canvas,.gestaoMap3dHost .mapboxgl-map,.gestaoMap3dHost .mapboxgl-canvas-container,.gestaoMap3dHost .mapboxgl-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
 .map3dCanvas,.gestaoMap3dHost{width:100%;height:100%;min-height:100%}
@@ -2086,7 +2088,7 @@ async function sendChat(){const text=$('chatText').value.trim();if(!chatId){aler
 function pixHtml(payload){try{const x=JSON.parse(payload||'{}');if(!x.pix_payload)return '';return (x.qr?'<br><img alt="QR Code Pix" style="width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px" src="'+x.qr+'">':'')+'<br><textarea readonly rows="3">'+esc(x.pix_payload)+'</textarea><button onclick="navigator.clipboard.writeText(this.previousElementSibling.value);alert(\'Código Pix copiado. Cole no seu banco.\')">Copiar código Pix</button>'}catch(e){return ''}}
 async function loadChat(silent){if(!chatId){if(!silent)alert('O chat abre quando o motorista/entregador aceita.');return}try{const j=await api(chatPath(),'GET',null,chatRole);const box=$('chat');box.innerHTML=j.messages.length?j.messages.map(m=>'<div class="msg"><b>'+esc(chatSenderLabel(m.sender))+':</b> '+esc(m.text)+pixHtml(m.payload)+(m.created_at_br?'<br><span class="muted">'+esc(m.created_at_br)+'</span>':'')+'</div>').join(''):'<div class="chatEmpty">Conversa aberta. Envie a primeira mensagem.</div>';box.scrollTop=box.scrollHeight}catch(e){if(!silent)alert(e.message)}}
 let cart=[],cartRest=null;let regionalShopsCache=[];
-function drawShoppingMap(){const card=$('shoppingMapCard'),el=$('shoppingMap');if(!card||!el)return;const shop=shopSegment==='ecommerce';card.classList.toggle('hidden',!shop);if(!shop)return;updateMapModeUi();const stores=regionalShopsCache.filter(r=>r&&r.lat!=null&&r.lng!=null);const center=pos||(stores[0]?{lat:+stores[0].lat,lng:+stores[0].lng}:{lat:-26.7226,lng:-53.5186});const markers=[];if(pos)markers.push({lat:pos.lat,lng:pos.lng,element:mapMeElement(),title:'Você está aqui'});stores.slice(0,40).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='mapShop3d';b.textContent='🛍️ '+r.name;b.title=r.name;b.setAttribute('aria-label','Ver produtos de '+r.name);b.onclick=()=>focusRegionalShop(r.id);markers.push({lat:+r.lat,lng:+r.lng,element:b,anchor:'bottom',title:r.name})});if(mapMode==='3d'||mapboxWanted())syncMap3dInstance('shoppingMap3d',{center,zoom:14,markers});else renderFlatMap('shoppingMapTiles','shoppingMapPins',el,center,14,markers,null);const info=$('shoppingMapInfo');if(info)info.textContent=stores.length?stores.length+' lojinha(s) regional(is) no '+mapModeLabel()+(pos?' · você está no ponto azul.':' · ligue o GPS para ver sua posição.'):'Nenhuma lojinha regional aprovada com GPS ainda. As lojas cadastradas aparecem aqui.';renderRegionalShops()}
+function drawShoppingMap(){maybeMapboxBootstrap();const card=$('shoppingMapCard'),el=$('shoppingMap');if(!card||!el)return;const shop=shopSegment==='ecommerce';card.classList.toggle('hidden',!shop);if(!shop)return;updateMapModeUi();const stores=regionalShopsCache.filter(r=>r&&r.lat!=null&&r.lng!=null);const center=pos||(stores[0]?{lat:+stores[0].lat,lng:+stores[0].lng}:{lat:-26.7226,lng:-53.5186});const markers=[];if(pos)markers.push({lat:pos.lat,lng:pos.lng,element:mapMeElement(),title:'Você está aqui'});stores.slice(0,40).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='mapShop3d';b.textContent='🛍️ '+r.name;b.title=r.name;b.setAttribute('aria-label','Ver produtos de '+r.name);b.onclick=()=>focusRegionalShop(r.id);markers.push({lat:+r.lat,lng:+r.lng,element:b,anchor:'bottom',title:r.name})});if(mapMode==='3d'||mapboxWanted())syncMap3dInstance('shoppingMap3d',{center,zoom:14,markers});else renderFlatMap('shoppingMapTiles','shoppingMapPins',el,center,14,markers,null);const info=$('shoppingMapInfo');if(info)info.textContent=stores.length?stores.length+' lojinha(s) regional(is) no '+mapModeLabel()+(pos?' · você está no ponto azul.':' · ligue o GPS para ver sua posição.'):'Nenhuma lojinha regional aprovada com GPS ainda. As lojas cadastradas aparecem aqui.';renderRegionalShops()}
 function renderRegionalShops(){const box=$('regionalShops');if(!box)return;box.innerHTML=regionalShopsCache.map(r=>{const dist=(pos&&r.lat!=null&&r.lng!=null)?haversineKm(pos.lat,pos.lng,+r.lat,+r.lng):null;return '<button type="button" class="regionalShop" onclick="focusRegionalShop('+r.id+')"><b>🛍️ '+esc(r.name)+'</b><br>'+esc([r.neighborhood,r.city,r.uf].filter(Boolean).join(' · '))+(dist!=null?'<br>'+kmFmt(dist)+' de você':'')+(r.service_area?'<br>Atende: '+esc(r.service_area):'')+(r.opening_hours?'<br>'+esc(r.opening_hours):'')+'<br><span class="muted">Ver produtos desta lojinha</span></button>'}).join('')||'<div class="stateEmpty">Nenhuma lojinha regional aprovada ainda.</div>'}
 function focusRegionalShop(id){const r=regionalShopsCache.find(x=>x.id===id);if(!r)return;if($('foodSearch'))$('foodSearch').value=r.name;loadFood();const e=$('foodList');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 let foodArea='restaurantes';function setFoodArea(a){foodArea=a;applyShopSegment();loadFood()}
@@ -2271,6 +2273,7 @@ function routeGeomKey(route){return [+route.fromLat,+route.fromLng,+route.toLat,
 function cachedRoutePoints(route){return routeGeomCache.get(routeGeomKey(route))||null}
 function ensureRouteGeometry(route){const key=routeGeomKey(route);if(routeGeomCache.has(key)||routeGeomPending.has(key))return;routeGeomPending.add(key);const url='https://router.project-osrm.org/route/v1/driving/'+route.fromLng+','+route.fromLat+';'+route.toLng+','+route.toLat+'?overview=full&geometries=geojson&steps=false';fetch(url).then(r=>r.ok?r.json():null).then(j=>{const coords=j&&j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates;if(Array.isArray(coords)&&coords.length>1){routeGeomCache.set(key,coords.map(c=>({lat:+c[1],lng:+c[0]})));if(routeGeomCache.size>24)routeGeomCache.delete(routeGeomCache.keys().next().value);try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}}}).catch(()=>{}).finally(()=>routeGeomPending.delete(key))}
 function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
+ if(typeof mapboxWanted==='function'&&mapboxWanted())return; // v45: com Mapbox, OSM/Esri nunca monta atrás
  const tilesEl=$(tilesId),pinsEl=$(pinsId);
  if(!tilesEl||!pinsEl||!containerEl)return;
  const z=Math.max(4,Math.min(19,Math.round(zoom||mapZ)));
@@ -2434,12 +2437,19 @@ const map3dViewCache={};
 // mapa atual (OpenStreetMap/Esri/MapLibre), sem travar cadastro/login/corrida.
 // O token não fica no código nem é mostrado: servidor só entrega a sessão
 // logada, sem cache, para carregar o Mapbox GL JS.
-let mapboxState={configured:false,enabled:false,failed:false,loading:null,config:null,configLoading:null,instances:{},markers:{},view:{},searchSessions:{}};
-function applyMapboxStatus(st){if(!st)return;mapboxState.configured=!!st.configured;mapboxState.enabled=!!st.enabled;try{updateMapModeUi()}catch(e){}}
-function mapboxWanted(){return !!(mapboxState.configured&&mapboxState.enabled&&!mapboxState.failed)}
+let mapboxState={configured:false,enabled:false,failed:false,failedAt:0,loading:null,config:null,configLoading:null,instances:{},markers:{},view:{},searchSessions:{},syncing:{},pending:{},bootstrapped:false};
+const MAP_SURFACES={map3d:{tiles:'mapTiles',pins:'mapPins',host:'realMap'},driverMap3d:{tiles:'driverMapTiles',pins:'driverMapPins',host:'driverMap'},shoppingMap3d:{tiles:'shoppingMapTiles',pins:'shoppingMapPins',host:'shoppingMap'},gestaoMap3d:{tiles:'gestaoMapTiles',pins:'gestaoMapPins',host:'gestaoMap'}};
+function clearFlatMapSurface(containerId){const sf=MAP_SURFACES[containerId];if(!sf)return;const t=$(sf.tiles),pn=$(sf.pins);if(t)t.innerHTML='';if(pn)pn.innerHTML='';for(const [key,img] of [...flatTileCache])if(key.startsWith(sf.tiles+'|')){try{img.remove()}catch(e){}flatTileCache.delete(key)}}
+function disposeMaplibreSurface(containerId){if(map3dInstances[containerId]){try{map3dInstances[containerId].remove()}catch(e){}delete map3dInstances[containerId]}delete map3dMarkers[containerId];delete map3dReady[containerId];delete map3dViewCache[containerId]}
+function disposeMapboxSurface(containerId){if(mapboxState.instances[containerId]){try{mapboxState.instances[containerId].remove()}catch(e){}delete mapboxState.instances[containerId]}delete mapboxState.markers[containerId];delete mapboxState.view[containerId]}
+function enforceSingleMap(containerId,provider){const sf=MAP_SURFACES[containerId],host=sf?$(sf.host):null,el=$(containerId);if(provider==='mapbox'){clearFlatMapSurface(containerId);disposeMaplibreSurface(containerId)}else if(provider==='maplibre'){clearFlatMapSurface(containerId);disposeMapboxSurface(containerId)}else{disposeMapboxSurface(containerId);disposeMaplibreSurface(containerId);if(el)el.innerHTML=''}if(host)host.classList.toggle('mapbox-active',provider==='mapbox')}
+function redrawVisibleMaps(){setTimeout(()=>{try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}try{if($('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}},0)}
+function maybeMapboxBootstrap(){if(mapboxState.config||mapboxState.configLoading||mapboxState.bootstrapped)return;const role=mapboxRole();const tok={passenger:localStorage.tok_passenger,driver:localStorage.tok_driver,gestao:localStorage.tok_gestao,restaurant:localStorage.tok_restaurant}[role];if(!tok)return;mapboxState.bootstrapped=true;ensureMapboxConfig(role).then(()=>{if(mapboxWanted())redrawVisibleMaps()}).catch(()=>{mapboxState.bootstrapped=false})}
+function applyMapboxStatus(st){if(!st)return;const was=mapboxWanted();mapboxState.configured=!!st.configured;mapboxState.enabled=!!st.enabled;try{updateMapModeUi()}catch(e){}if(mapboxWanted()!==was)redrawVisibleMaps()}
+function mapboxWanted(){return !!(mapboxState.configured&&mapboxState.enabled&&!(mapboxState.failed&&Date.now()-mapboxState.failedAt<45000))}
 function mapboxRole(){if($('gestao')&&!$('gestao').classList.contains('hidden')&&localStorage.tok_gestao)return'gestao';if($('driverApp')&&!$('driverApp').classList.contains('hidden')&&localStorage.tok_driver)return'driver';if(localStorage.tok_passenger)return'passenger';if(localStorage.tok_driver)return'driver';if(localStorage.tok_gestao)return'gestao';if(localStorage.tok_restaurant)return'restaurant';return'passenger'}
 function mapboxNotice(msg){let box=document.getElementById('mapboxNotice');if(!box){box=document.createElement('div');box.id='mapboxNotice';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:16px;right:16px;bottom:18px;z-index:9999;background:#111;color:#fff;border:2px solid #f59e0b;border-radius:16px;padding:14px;font-size:16px;font-weight:800;box-shadow:0 14px 40px #000c;text-align:center';document.body.appendChild(box)}box.textContent=msg;clearTimeout(box._t);box._t=setTimeout(()=>box.remove(),6000)}
-function mapboxFail(){if(mapboxState.failed)return;mapboxState.failed=true;for(const id of Object.keys(mapboxState.instances)){try{mapboxState.instances[id].remove()}catch(e){}const el=$(id);if(el)el.innerHTML=''}mapboxState.instances={};mapboxState.markers={};mapboxState.view={};try{updateMapModeUi()}catch(e){}mapboxNotice('Mapbox indisponível agora. Abrindo o mapa atual da Up Top Brasil.');setTimeout(()=>{try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}try{if($('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}},0)}
+function mapboxFail(){if(mapboxState.failed&&Date.now()-mapboxState.failedAt<45000)return;mapboxState.failed=true;mapboxState.failedAt=Date.now();for(const id of Object.keys(mapboxState.instances)){try{mapboxState.instances[id].remove()}catch(e){}const el=$(id);if(el)el.innerHTML=''}mapboxState.instances={};mapboxState.markers={};mapboxState.view={};try{updateMapModeUi()}catch(e){}mapboxNotice('Mapbox indisponível agora. Abrindo o mapa atual da Up Top Brasil.');redrawVisibleMaps()}
 async function ensureMapboxConfig(role){
  if(mapboxState.config)return mapboxState.config;
  if(mapboxState.configLoading)return mapboxState.configLoading;
@@ -2547,6 +2557,7 @@ function mapboxCamera(center,zoom){
 }
 function disposeOtherMapbox(keepId){for(const id of Object.keys(mapboxState.instances)){if(id===keepId)continue;try{mapboxState.instances[id].remove()}catch(e){}delete mapboxState.instances[id];delete mapboxState.markers[id];delete mapboxState.view[id];const el=$(id);if(el)el.innerHTML=''}}
 function mapboxAddRoute(map,opts){
+ if(map.isStyleLoaded&&!map.isStyleLoaded()){map.once('style.load',()=>{try{mapboxAddRoute(map,opts)}catch(e){}});return}
  const route=opts.route;let data={type:'Feature',geometry:{type:'LineString',coordinates:[]}};
  if(route&&validMapCoord(+route.fromLat,+route.fromLng)&&validMapCoord(+route.toLat,+route.toLng)){
   ensureRouteGeometry(route);
@@ -2574,8 +2585,9 @@ function mapboxSyncMarkers(containerId,map,opts){
  for(const [key,marker] of Object.entries(old))if(!next[key])marker.remove();
  mapboxState.markers[containerId]=next;
 }
-async function syncMapboxInstance(containerId,opts){
- await ensureMapbox();
+async function syncMapboxInstance(containerId,opts){opts=opts||{};if(mapboxState.syncing[containerId]){mapboxState.pending[containerId]=opts;return mapboxState.syncing[containerId]}const run=(async()=>{let current=opts;while(true){mapboxState.pending[containerId]=null;const result=await syncMapboxInstanceOnce(containerId,current);if(!mapboxState.pending[containerId])return result;current=mapboxState.pending[containerId]}})();mapboxState.syncing[containerId]=run;try{return await run}finally{if(mapboxState.syncing[containerId]===run)delete mapboxState.syncing[containerId]}}
+async function syncMapboxInstanceOnce(containerId,opts){
+ await ensureMapbox();enforceSingleMap(containerId,'mapbox');
  const el=$(containerId);if(!el)throw new Error('container Mapbox ausente');
  disposeOtherMapbox(containerId);
  const center=opts.center||pos||mapCenter||BRAZIL_MAP_CENTER,zoom=opts.zoom||mapZ;
@@ -2594,7 +2606,8 @@ async function syncMapboxInstance(containerId,opts){
   await withTimeout(new Promise((ok,no)=>{
    let done=false;const finish=(fn,v)=>{if(done)return;done=true;fn(v)};
    map.once('load',()=>finish(ok));
-   map.once('error',e=>finish(no,new Error('Mapbox recusou token/estilo')));
+   map.once('style.load',()=>finish(ok));
+   map.on('error',e=>{const st=e&&e.error&&e.error.status;if(st===401||st===403)finish(no,new Error('Mapbox recusou token/estilo'))});
   }),15000);
   if(mapMode==='3d'){
    try{map.setConfigProperty('basemap','lightPreset',mapboxLightPreset())}catch(e){}
@@ -2604,7 +2617,7 @@ async function syncMapboxInstance(containerId,opts){
   map.resize();
   await withTimeout(new Promise(ok=>map.once('idle',ok)),15000).catch(()=>{});
   const cv=map.getCanvas();
-  if(!cv||cv.clientHeight<Math.max(120,el.clientHeight*0.5)||cv.clientWidth<el.clientWidth*0.5)throw new Error('Mapbox não pintou a tela');
+  if(el.clientHeight>0&&(!cv||cv.clientHeight<Math.max(120,el.clientHeight*0.5)||cv.clientWidth<el.clientWidth*0.5))throw new Error('Mapbox não pintou a tela');
   if(containerId==='map3d')map.on('moveend',()=>{const cc=map.getCenter();mapFocus={lat:cc.lat,lng:cc.lng};mapCenter={...mapFocus};mapZ=Math.max(5,Math.min(19,Math.round(map.getZoom()+1)))});
   if(containerId==='gestaoMap3d')map.on('moveend',e=>{if(!e||!e.originalEvent)return;const cc=map.getCenter();gMapUserCenter={lat:cc.lat,lng:cc.lng};gMapUserZoom=Math.max(5,Math.min(19,Math.round(map.getZoom()+1)))});
  }else{
@@ -2619,6 +2632,7 @@ async function syncMapboxInstance(containerId,opts){
  return map;
 }
 function fallbackRenderMap(containerId,opts){
+ enforceSingleMap(containerId,mapMode==='3d'?'maplibre':'flat');
  if(mapMode==='3d')return syncFallbackMap3dInstance(containerId,opts);
  const map={'map3d':['mapTiles','mapPins','realMap'],'driverMap3d':['driverMapTiles','driverMapPins','driverMap'],'shoppingMap3d':['shoppingMapTiles','shoppingMapPins','shoppingMap'],'gestaoMap3d':['gestaoMapTiles','gestaoMapPins','gestaoMap']}[containerId];
  if(!map)return Promise.resolve(null);
@@ -2655,7 +2669,7 @@ function styleMap3dDark(map){
  }catch(e){}
 }
 function syncFallbackMap3dInstance(containerId,opts){
- opts=opts||{};
+ opts=opts||{};enforceSingleMap(containerId,'maplibre');
  const el=$(containerId);if(!el)return Promise.resolve(null);
  if(map3dFailed[containerId])return Promise.resolve(null);
  const center=opts.center||pos||mapCenter||BRAZIL_MAP_CENTER;
@@ -2718,7 +2732,7 @@ function updateMapModeUi(){
 }
 function applyMapMode(mode){
  if(!MAP_MODES.includes(mode))return;
- if(mode==='3d')map3dFailed={}; // tocar em 3D de novo tenta outra vez, sem ficar travado
+ if(mode==='3d')map3dFailed={};mapboxState.failed=false; // trocar de modo tenta o Mapbox de novo
  mapMode=mode;passengerMapMode=mode;
  try{localStorage.uptop_map_mode=mode}catch(e){}
  if(mode==='satelite'){preconnectOnce('https://server.arcgisonline.com');preconnectOnce('https://services.arcgisonline.com')}
@@ -2766,7 +2780,7 @@ function vehicleElement(d,label){
 }
 function setTrackedRide(r){trackedDriver=(r&&r.driver&&['chamando','aceita','em_viagem'].includes(r.status))?r.driver:null;if(trackedDriver)drawMap()}
 let trackingBusy=false;function startPassengerTracking(){clearInterval(trackingTimer);trackingTimer=setInterval(async()=>{if(localStorage.mode!=='passenger'||!localStorage.tok_passenger||trackingBusy||document.hidden)return;trackingBusy=true;try{const j=await api('/api/rides/mine','GET',null,'passenger');const r=j.rides.find(x=>['chamando','aceita','em_viagem'].includes(x.status)&&x.driver);setTrackedRide(r||null)}catch(e){}finally{trackingBusy=false}},3000)}
-function drawMap(){
+function drawMap(){maybeMapboxBootstrap();
  if($('passengerApp')&&$('passengerApp').classList.contains('hidden')){drawDriverMap();return}
  const el=$('realMap');if(!el)return;
  updateMapModeUi();
@@ -2799,7 +2813,7 @@ function drawMap(){
  const info=$('mapInfo');
  if(info&&!destSearchPins.length)info.textContent=pos?'Você está aqui · '+mapModeLabel():'Mapa · Satélite · 3D — ligue a localização';
 }
-function drawDriverMap(){
+function drawDriverMap(){maybeMapboxBootstrap();
  const el=$('driverMap');if(!el||$('driverApp').classList.contains('hidden'))return;
  updateMapModeUi();
  const center=pos||mapCenter||BRAZIL_MAP_CENTER;
@@ -2826,7 +2840,7 @@ function drawDriverMap(){
 function gMapZoom(cars){if(!cars.length)return 5;if(typeof gFilterCity!=='undefined'&&gFilterCity)return 13;
  const lats=cars.map(c=>+c.lat),lngs=cars.map(c=>+c.lng),span=Math.max(Math.max(...lats)-Math.min(...lats),Math.max(...lngs)-Math.min(...lngs));
  if(span<0.05)return 13;if(span<0.3)return 11;if(span<1.5)return 9;if(span<5)return 7;if(span<15)return 6;return 5}
-function syncGestaoMap(){
+function syncGestaoMap(){maybeMapboxBootstrap();
  const slot=$('gestaoMap3dSlot');if(!slot)return Promise.resolve(null);
  if(!gestaoMap3dHost){
   gestaoMap3dHost=document.createElement('div');
