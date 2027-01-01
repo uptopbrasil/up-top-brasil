@@ -1970,11 +1970,13 @@ const gActor=gestaoActor(s);
     if(!gActor||s.role!=='city_manager'||gActor.type==='admin_geral')return send(res,403,{error:'Negócios/Parceiros é só para gestor/parceiro com login individual. Administração geral não aparece aqui.'});
     const city=gActor.city||(gActor.manager&&gActor.manager.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(gActor.manager.city_id):null);
     const partnerId=gActor.manager&&gActor.manager.partner_id?gActor.manager.partner_id:null;
-    const drivers=city?db.prepare('SELECT * FROM drivers ORDER BY name').all().filter(d=>inCityScope(d,city)&&(!partnerId||d.partner_id===partnerId)):[]; 
+    // v76: base do gestor/parceiro = cidade, região (cidade vinculada) ou estado;
+    // parceiro só a própria base dentro desse escopo. Nunca Brasil/geral.
+    const drivers=db.prepare('SELECT * FROM drivers ORDER BY name').all().filter(d=>scopeOk(d,gActor.scope)&&(!partnerId||d.partner_id===partnerId));
     return send(res,200,{ok:true,actor:actorPayload(gActor),city:city?pubCity(city):null,geral:false,administracao_geral:false,
       drivers:drivers.map(d=>{const x=pubDriver(d);return{id:x.id,matricula:x.matricula,name:x.name,category:x.category,city:x.city,uf:x.uf,vehicle:x.vehicle,plate:x.plate,status:x.status,online:x.online,vehicle_approved:x.vehicle_approved,partner_id:x.partner_id}}),
       totals:{drivers:drivers.length,online:drivers.filter(d=>d.online).length,pending:drivers.filter(d=>d.status!=='aprovado').length},
-      note:city?'Painel só dos motoristas de '+city.name+'/'+city.uf+'.':'Sem cidade vinculada: nenhum motorista aparece. Fale com a Gestão 0001.'})}
+      note:'Painel só dos motoristas da sua base ('+scopeLabel(gActor.scope)+'). Sair da tela exige login+senha de novo.'})}
   if(gActor&&req.method==='GET'&&p==='/api/gestao/backup/status'){
    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral vê o backup.'});
    const count=t=>{try{return db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c}catch(e){return 0}};
