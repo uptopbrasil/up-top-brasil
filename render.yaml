@@ -10,8 +10,11 @@ services:
         value: "22"
       - key: DB_PATH
         value: /tmp/uptop.db
-      # Banco persistente externo gratuito (Neon recomendado): cole a
-      # connection string do Postgres aqui no painel do Render.
-      # Sem isto, o disco /tmp zera em deploy/reinício e apaga os cadastros.
+      # ⛔ PROIBIDO remover/renomear/esvaziar DATABASE_URL em produção:
+      # é a ligação banco-servidor (Neon). Sem ela, o disco /tmp zera
+      # em deploy/reinício e apaga os cadastros. Valor só no painel do
+      # Render (segredo, nunca no repositório/conversa). Checklist de
+      # deploy no README (v34): conferir presença antes e /api/health
+      # com alert:false + status:sincronizado depois.
       - key: DATABASE_URL
         sync: false

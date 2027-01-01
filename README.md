@@ -294,3 +294,69 @@ Opções gratuitas conferidas em 30/12/2026:
 - **Menos redesenho no GPS:** desenho agrupado (mín. 120 ms), GPS só redesenha ao mover ≥4 m ou a cada 1,5 s (taxímetro segue recebendo cada posição), UI de GPS e última posição sem reescrever a cada fix; resize/orientação só redesenha a tela visível.
 - **Opções horizontais transparentes:** Mapa/Satélite/3D lado a lado (nunca verticais), logo abaixo da tira logo/nome no passageiro e no motorista, com fundo transparente (sem faixa branca); taxímetro/sininho do motorista descem para não sobrepor.
 - Cache PWA subiu para **v30** (`up-top-pwa-v30`, `20270101-v30`).
+
+## Motorista tela cheia escura (v31, 01/01/2027)
+
+- **Modelo do print, identidade própria:** mapa do motorista escuro em tela cheia (modo Mapa OpenStreetMap com escurecimento visual no aparelho; Satélite Esri e 3D MapLibre/OpenFreeMap preservados, sem chave), sem marca, logo ou texto de outro aplicativo.
+- **Topo:** botão de menu (☰) no canto esquerdo, tira maior com logo **Up Top Brasil** + foto/inicial e nome da pessoa logada, opções Mapa/Satélite/3D horizontais com fundo transparente logo abaixo da tira e pílula de ganhos/taxímetro no topo.
+- **Lateral direita:** alvo de localização (◎), botão de camadas (alterna Mapa/Satélite/3D), sininho de notificações e zoom, em botões escuros sobre o mapa.
+- **Pendências:** cartão inferior com contagem real (taxa de cadastro, aprovação de cadastro/veículo e chave Pix quando faltarem); sem pendência, mostra fundo de garantia e apoio jurídico Up Top Brasil. Some quando o motorista está online, para a tela de corrida ficar limpa.
+- **Conectar/online inferior:** folha inferior escura com estado (offline/online), botão grande **INICIAR** (offline) que vira **PARAR** verde (online) e atalhos laterais de opções e minhas corridas/chat. Taxímetro só conta após o passageiro entrar e o motorista tocar Iniciar viagem; GPS sincronizado passageiro/motorista preservado.
+- **Passageiro no mesmo modelo:** mapa escuro em tela cheia, menu no canto esquerdo, tira logo **Up Top Brasil** + nome, opções horizontais transparentes, alvo/camadas/zoom na lateral direita e cartão de destino escuro. Mapa escuro é o padrão leve; 3D e Satélite só carregam ao tocar (Satélite mantido sob demanda, sem pesar na abertura).
+- **Rota verde BR-282:** a linha da rota é verde viva (`#00e676`) com contorno escuro sobre a via, sólida (sem tracejado), no Mapa/Satélite e no 3D; a geometria segue as vias (OSRM, com cache no aparelho) e cai para linha reta só se a rota não responder.
+- Cache PWA subiu para **v31** (`up-top-pwa-v31`, `20270101-v31`, tiles `up-top-tiles-v31`).
+
+## Carros próximos no mapa do passageiro (v32, 01/01/2027)
+
+- **Carros nas vias próximas:** o mapa escuro do passageiro mostra os motoristas online/livres próximos como carrinhos vistos de cima, orientados pela direção (heading), no Mapa, Satélite e 3D, atualizando a cada 5 segundos a partir do mesmo servidor/banco.
+- **Privacidade:** só passageiro logado com GPS recebe posição **aproximada** (arredondada, ~100 m) e orientação arredondada; sem nome, placa, telefone, CPF ou matrícula. A disponibilidade pública do site continua sem posição.
+- Cache PWA subiu para **v32** (`up-top-pwa-v32`, `20270101-v32`, tiles `up-top-tiles-v32`).
+
+## Mapa aberto da Gestão por região (v33, 01/01/2027)
+
+- **Mapa aberto no topo da Gestão:** logo após o resumo, sem precisar abrir tirinha — o administrador vê os veículos online em carrinhos em miniatura (vistos de cima, orientados pela direção) no Mapa, Satélite e 3D, sincronizados com o banco/servidor a cada 5 segundos (mesma fonte do monitoramento).
+- **Filtros hierarquia Brasil › estado › cidade:** botões de região com contagem (Brasil todo, cada estado com veículos e cada cidade com veículos/livres) filtram o mapa e a lista; a região é a cidade/UF **atual do GPS** do motorista. Tocar num carrinho filtra pela cidade dele. O zoom acompanha o filtro (cidade perto, Brasil amplo).
+- Cache PWA subiu para **v33** (`up-top-pwa-v33`, `20270101-v33`, tiles `up-top-tiles-v33`).
+
+## Proteção banco-servidor, sincronização sempre (v34, 01/01/2027)
+
+- **Não trava:** a proteção é só **não desconectar** banco e servidor.
+  Cadastros, login e corridas **nunca são bloqueados** por falta de banco
+  externo e não há página de manutenção travando o uso.
+- **Sincronização sempre:** com `DATABASE_URL` (Neon), o servidor restaura
+  ao subir, salva após alterações (debounce curto), a cada 60s e ao
+  encerrar; se uma sincronização falhar, tenta de novo automaticamente
+  (30s) sem derrubar o serviço.
+- **Alerta sem expor segredo:** `/api/health` traz `alert` e
+  `persistence.status` (`sincronizado`, `alerta_sem_banco_externo` ou
+  `alerta_erro_sincronizacao`), `database_url_configured` (só sim/não,
+  nunca o valor), `disconnect_protection: true`, `sync_always: true` e
+  `registrations_blocked: false`. Em produção sem `DATABASE_URL`, o log
+  do servidor também alerta na subida.
+- Cache PWA subiu para **v34** (`up-top-pwa-v34`, `20270101-v34`, tiles
+  `up-top-tiles-v34`).
+
+### ⛔ PROIBIDO remover a DATABASE_URL
+
+**Nunca remover, renomear ou esvaziar a variável `DATABASE_URL`** no
+Render (Environment) em produção. Ela é a ligação banco-servidor: sem
+ela, cadastros/cashback/ganhos/Gestão ficam em disco temporário e podem
+zerar em deploy/reinício. Nenhum deploy, limpeza de variáveis ou
+"otimização" autoriza mexer nela. O valor é segredo: nunca colar na
+conversa, em arquivo do repositório ou em print.
+
+### Checklist de deploy (toda publicação)
+
+1. Antes: conferir no Render → Environment que `DATABASE_URL` existe
+   (só a presença, sem abrir/expor o valor) e `DB_PATH=/tmp/uptop.db`.
+2. Publicar os arquivos no GitHub (`main`) e Manual Deploy gratuito no
+   Render, mesmo link, sem pagar e **sem tocar em variáveis**.
+3. Depois: abrir `/api/health` e confirmar `alert: false`,
+   `persistence.mode: "postgres"`, `persistent: true`,
+   `database_url_configured: true`, `status: "sincronizado"`.
+4. Se `alert: true` / `alerta_sem_banco_externo`: religar a
+   `DATABASE_URL` (Neon, projeto `up-top-brasil`, branch `production`)
+   no Render → Environment → Save/rebuild/deploy e repetir o passo 3.
+   Não apagar dados nem resetar o banco.
+5. Conferir no link público: inicial, `/site`, passageiro e motorista
+   abrindo; login/cadastro continuam liberados durante o alerta.
