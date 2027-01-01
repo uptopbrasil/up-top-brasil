@@ -399,3 +399,35 @@ conversa, em arquivo do repositório ou em print.
   **senha**. Quem já está logado neste aparelho entra direto, sem a tela.
 - Cache PWA v37 (`up-top-pwa-v37`, `20270101-v37`, tiles
   `up-top-tiles-v37`).
+
+
+## v38 — Google Maps configurável + 3D com ruas visíveis
+- Correção do print de 01/01/2027 (3D escuro, só uma faixa de mapa no topo):
+  canvas do 3D forçado a ocupar toda a tela, inclinação menor, sem
+  deslocamento da câmera, conferência de que pintou (senão tenta outro
+  estilo e, se falhar, volta ao **Mapa**) e estilo escuro próprio com
+  **ruas claras e largas**, rodovias amarelas, água/verde distinguíveis,
+  prédios visíveis e nomes com contorno legível. Vale para passageiro,
+  motorista, Shopping e Gestão.
+- **Google Maps preparado, sem ativar cobrança:** com chave configurada,
+  **Mapa** (ruas Google em tema escuro), **Satélite** (híbrido Google com
+  nomes) e **3D** (Google inclinado; com Map ID vetorial, prédios 3D) usam
+  o Google em passageiro, motorista, Shopping e Gestão, mantendo carrinhos,
+  rota verde, marcadores e GPS sincronizados. Sem chave, com Google
+  desligado ou se o Google recusar/falhar, o **mapa atual**
+  (OpenStreetMap/Esri/MapLibre) assume na hora, sem travar o aplicativo.
+- Chave configurável de dois jeitos, nunca no repositório/conversa/log:
+  1. **Gestão 0001 → Google Maps**: colar a chave (e Map ID opcional),
+     confirmar a senha atual e salvar; depois ela não é mostrada de novo.
+  2. **Ambiente do servidor**: `GOOGLE_MAPS_API_KEY` e, opcional,
+     `GOOGLE_MAPS_MAP_ID` (ambiente tem prioridade sobre a Gestão).
+  A configuração pública e a visão geral da Gestão mostram só
+  configurado/ligado/fonte; a chave só é entregue, sem cache, a uma sessão
+  logada para carregar a Maps JavaScript API no navegador.
+- Antes de usar: no Google Cloud, restringir a chave por **domínio do
+  aplicativo (HTTP referrer)** e só às APIs necessárias (Maps JavaScript
+  API; Map ID vetorial se quiser prédios 3D). Cadastrar cartão e ativar
+  faturamento é **manual do responsável** no Google — salvar a chave no
+  aplicativo não ativa cobrança nenhuma.
+- Cache PWA v38 (`up-top-pwa-v38`, `20270101-v38`, tiles
+  `up-top-tiles-v38`).

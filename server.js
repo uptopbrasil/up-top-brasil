@@ -356,6 +356,26 @@ const PAYMENT_METHODS={pix:'Pix',cartao:'Cartão',dinheiro:'Dinheiro'};
 const paymentMethod=v=>{const x=String(v||'pix').trim().toLowerCase();return PAYMENT_METHODS[x]?x:null};
 const paymentLabel=v=>({pix:'Pix',cartao:'Cartão (maquininha do motorista)',dinheiro:'Dinheiro'}[paymentMethod(v)||'pix']);
 function platformPix(){return getSet('platform_pix')||null}
+// Google Maps (v38): chave configurável por ambiente ou Gestão 0001.
+// Sem chave, o aplicativo usa o mapa atual (OpenStreetMap/Esri/MapLibre).
+// A chave nunca vai no repositório, log, health, configuração pública ou
+// visão geral da Gestão; só é entregue, sem cache, a sessão logada para o
+// navegador carregar a Maps JavaScript API. Restringir a chave por domínio
+// (HTTP referrer) e só às APIs usadas no Google Cloud. Nada aqui ativa
+// faturamento/cobrança: isso é decisão manual do responsável no Google.
+function googleMapsStored(){const v=getSet('google_maps');return v&&typeof v==='object'?v:{}}
+function googleMapsConfig(){
+ const envKey=String(process.env.GOOGLE_MAPS_API_KEY||process.env.GOOGLE_MAPS_BROWSER_KEY||'').trim();
+ const envMapId=String(process.env.GOOGLE_MAPS_MAP_ID||'').trim();
+ const stored=googleMapsStored();
+ const apiKey=envKey||String(stored.api_key||'').trim();
+ const mapId=envMapId||String(stored.map_id||'').trim();
+ const enabled=stored.enabled!==false&&String(process.env.GOOGLE_MAPS_ENABLED||'').toLowerCase()!=='false';
+ return {api_key:apiKey,map_id:mapId,configured:!!apiKey,enabled:!!apiKey&&enabled,source:envKey?'ambiente':apiKey?'gestao':'nenhuma',map_id_configured:!!mapId};
+}
+function googleMapsStatus(){const c=googleMapsConfig();return {configured:c.configured,enabled:c.enabled,source:c.source,map_id_configured:c.map_id_configured,provider:c.enabled?'google':'atual',fallback:'OpenStreetMap/Esri/MapLibre'}}
+function validGoogleMapsKey(v){return /^[A-Za-z0-9_-]{20,200}$/.test(String(v||'').trim())}
+function validGoogleMapId(v){return !String(v||'').trim()||/^[A-Za-z0-9_-]{4,100}$/.test(String(v).trim())}
 // Taxa cadastral inicial do motorista: R$ 49,99 no primeiro cadastro, para a
 // central, com 5 dias para pagar. Nesse prazo o motorista já pode ficar
 // online e fazer corrida/entrega; só depois do vencimento, sem pagar, ele
@@ -527,7 +547,7 @@ const PUBLIC_SITE_URL=PUBLIC_APP_URL+'site';
 const PUBLIC_CONTACT={phone_display:'(49) 99996-9277',phone_e164:'+5549999969277',whatsapp_url:'https://wa.me/5549999969277?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20na%20Up%20Top',email:'contatouptopbrasil@gmail.com'};
 function registrationCampaignConfig(){return{available:true,scope:'todas_as_cidades_do_brasil_com_vias',passenger:true,driver:true,population_limit:null,city_approval_required:false,label:'Corridas liberadas para todo o Brasil',note:'Corridas liberadas para todo o Brasil'}}
 const PUBLIC_SERVICES={passenger:{label:'Passageiro',available:true},driver:{label:'Motorista',available:true},partner:{label:'Parceiro Up Top',available:true,path:'/parceiro'},food:{label:'Up Food',available:false},shopping:{label:'Up Shopping',available:false},delivery:{label:'Up Delivery',available:false}};
-function publicConfig(){return{ok:true,...serverTime(),brand:'Up Top Brasil',app_url:PUBLIC_APP_URL,site_url:PUBLIC_SITE_URL,logo_public:'/logo.png',logo_app:'/logo-app.png',contact:{...PUBLIC_CONTACT},services:JSON.parse(JSON.stringify(PUBLIC_SERVICES)),unavailable_message:'Indisponível por enquanto para essa região.',call:{gps_required:true,first_round_max_km:CALL_FIRST_ROUND_MAX_KM,second_round_max_km:CALL_SECOND_ROUND_MAX_KM,ordering:'osrm_vias_fallback_linha_reta',test_call_without_driver:true},availability_api:'/api/public/availability',partners_api:'/api/partners',registration_campaign:registrationCampaignConfig(),driver_registration:driverRegistrationConfig(),install:{available:true,manifest:'/manifest.webmanifest',label:'⬇ Baixar / instalar aplicativo'}}}
+function publicConfig(){return{ok:true,...serverTime(),brand:'Up Top Brasil',app_url:PUBLIC_APP_URL,site_url:PUBLIC_SITE_URL,logo_public:'/logo.png',logo_app:'/logo-app.png',contact:{...PUBLIC_CONTACT},services:JSON.parse(JSON.stringify(PUBLIC_SERVICES)),unavailable_message:'Indisponível por enquanto para essa região.',call:{gps_required:true,first_round_max_km:CALL_FIRST_ROUND_MAX_KM,second_round_max_km:CALL_SECOND_ROUND_MAX_KM,ordering:'osrm_vias_fallback_linha_reta',test_call_without_driver:true},availability_api:'/api/public/availability',partners_api:'/api/partners',registration_campaign:registrationCampaignConfig(),driver_registration:driverRegistrationConfig(),install:{available:true,manifest:'/manifest.webmanifest',label:'⬇ Baixar / instalar aplicativo'},maps:googleMapsStatus()}}
 function validGps(lat,lng){return lat!==null&&lat!==undefined&&lat!==''&&lng!==null&&lng!==undefined&&lng!==''&&Number.isFinite(+lat)&&Number.isFinite(+lng)&&Math.abs(+lat)<=90&&Math.abs(+lng)<=180}
 function callRoundMaxKm(round){return +round>=2?CALL_SECOND_ROUND_MAX_KM:CALL_FIRST_ROUND_MAX_KM}
 function rideCallRound(ride){return Math.min(2,Math.max(1,+((ride&&ride.call_round)||1)))}
@@ -895,6 +915,11 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   }
   if(p==='/api/fares'){if(!gestaoActor(session(req)))return send(res,403,{error:'Tabelas só na Gestão.'});return send(res,200,{...serverTime(),fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split')})}
   
+  if(req.method==='GET'&&p==='/api/maps/google-config'){
+    if(!session(req))return send(res,401,{error:'Entre para carregar o mapa.'});
+    const c=googleMapsConfig();
+    return send(res,200,{ok:true,configured:c.configured,enabled:c.enabled,provider:c.enabled?'google':'atual',api_key:c.enabled?c.api_key:null,map_id:c.enabled?(c.map_id||null):null,fallback:'OpenStreetMap/Esri/MapLibre'});
+  }
   if(req.method==='GET'&&p==='/api/public/config')return send(res,200,publicConfig());
   if(req.method==='GET'&&p==='/api/public/driver-registration')return send(res,200,{ok:true,...driverRegistrationConfig()});
   if(req.method==='GET'&&p==='/api/public/availability'){const cat=u.searchParams.get('category')||undefined;const target=await resolveCitySearch(u.searchParams.get('q')||u.searchParams.get('search'),u.searchParams.get('city'),u.searchParams.get('uf')||u.searchParams.get('state'),u.searchParams.get('city_code'));
@@ -1490,7 +1515,7 @@ const gActor=gestaoActor(s);
       drivers:drivers.map(pubDriver),rides:rides.slice(0,50).map(r=>pubRide(r,gActor.type==='admin_geral')),
       restaurants:restaurants.map(r=>pubRestaurant(r,gActor.type==='admin_geral'?{role:'gestao'}:null)),food_orders:foodOrders.slice(0,50).map(pubFoodOrder),
       fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split'),driver_registration:driverRegistrationConfig(),registration_campaign:registrationCampaignConfig(),cashback_pct:gActor.type==='admin_geral'?getSet('cashback_pct'):null,
-      driver_closings:await (async()=>{processDailyClosings();const rows=db.prepare('SELECT * FROM driver_daily_closings ORDER BY day DESC,id DESC LIMIT 100').all().filter(c=>driverIds.has(c.driver_id));const out=[];for(const c of rows)out.push(await pubClosing(c));return out})(),platform_pix_cadastrado:!!platformPix(),auth_mode:'login_senha',operation_code_required:false,dashboard:gestaoDashboard(scope,gActor.type==='admin_geral'),
+      driver_closings:await (async()=>{processDailyClosings();const rows=db.prepare('SELECT * FROM driver_daily_closings ORDER BY day DESC,id DESC LIMIT 100').all().filter(c=>driverIds.has(c.driver_id));const out=[];for(const c of rows)out.push(await pubClosing(c));return out})(),platform_pix_cadastrado:!!platformPix(),google_maps:googleMapsStatus(),auth_mode:'login_senha',operation_code_required:false,dashboard:gestaoDashboard(scope,gActor.type==='admin_geral'),
       totals:{rides:finRides.length,revenue:money(finRides.reduce((a,r)=>a+(r.final_price||0),0)),drivers:money(finRides.reduce((a,r)=>a+(r.driver_share||0),0)),guarantee:money(finRides.reduce((a,r)=>a+(r.guarantee||0),0)),platform:money(finRides.reduce((a,r)=>a+(r.platform_share||0),0)),legal:money(finRides.reduce((a,r)=>a+(r.legal_share||0),0)),partner:money(finRides.reduce((a,r)=>a+(r.partner_share||0),0))}})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/protection-code'){
     return send(res,410,{error:'Código de operação/proteção removido: a Gestão é só login + senha. Ação sensível confirma a senha atual de quem está logado.',operation_code_removed:true})}
@@ -1499,6 +1524,16 @@ const gActor=gestaoActor(s);
     if(!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});
     setSet('platform_pix',{pix_key:String(b.pix_key).trim(),pix_name:b.pix_name||'Up Top Brasil',pix_city:b.pix_city||'BRASIL'});
     processDailyClosings();for(const d of db.prepare("SELECT * FROM drivers WHERE signup_fee_status='pendente'").all())ensureDriverSignupFee(d);return send(res,200,{ok:true,note:'Chave Pix da plataforma salva. Os fechamentos e as taxas de cadastro de motorista pendentes já geram o Pix para a central.'})}
+  if(gActor&&req.method==='POST'&&p==='/api/gestao/google-maps'){const b=await body(req);if(gActor.type!=='admin_geral')return send(res,403,{error:'Só administrador geral configura o Google Maps.'});
+    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    if(b.clear){setSet('google_maps',{api_key:'',map_id:'',enabled:false});return send(res,200,{ok:true,google_maps:googleMapsStatus(),note:'Chave do Google Maps removida da Gestão. O mapa atual volta a ser usado.'})}
+    const apiKey=String(b.api_key||'').trim(),mapId=String(b.map_id||'').trim();
+    if(apiKey&&!validGoogleMapsKey(apiKey))return send(res,400,{error:'Chave do Google Maps inválida. Cole só a chave, sem espaços.'});
+    if(!validGoogleMapId(mapId))return send(res,400,{error:'Map ID inválido.'});
+    const old=googleMapsStored();
+    setSet('google_maps',{api_key:apiKey||String(old.api_key||''),map_id:mapId,enabled:b.enabled!==false});
+    const st=googleMapsStatus();
+    return send(res,200,{ok:true,google_maps:st,note:st.enabled?'Google Maps configurado. Mapa, Satélite e 3D passam a usar o Google; se ele falhar, o mapa atual assume.':st.configured?'Chave salva, mas Google Maps desligado. O mapa atual continua em uso.':'Sem chave do Google Maps: o mapa atual continua em uso.'})}
   const closingGestao=p.match(/^\/api\/gestao\/driver-closings\/(\d+)\/(paid|reopen)$/);
   if(gActor&&req.method==='POST'&&closingGestao){const b=await body(req);processDailyClosings();
     const c=db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(+closingGestao[1]);
