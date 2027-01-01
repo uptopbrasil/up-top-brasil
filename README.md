@@ -609,3 +609,24 @@ conversa, em arquivo do repositório ou em print.
   Econômico R$ 11,99 / Executivo R$ 14,90 e zerar fictícios na Gestão.
 - Cache PWA v45 (`up-top-pwa-v45`, `20270101-v45`, tiles
   `up-top-tiles-v45`).
+
+## v46 — Carrinhos online em miniatura azul Up Top no mapa
+
+- Pedido de Cleilton (01/01/2027 09:26, cor reforçada às 09:28): os carros
+  online aparecem como **carrinho em miniatura AZUL Up Top bem visível nas
+  vias** — desenho próprio tipo emoji/visto de cima, corpo azul `#1683ff`,
+  vidros claros e contorno escuro (ideia da referência que ele mandou; sem
+  copiar marca/identidade de outro aplicativo).
+- Mesmo marcador no **passageiro** (carros próximos e motorista a caminho) e
+  na **Gestão por região**, em **Mapbox (Mapa/Satélite/3D), fallback plano e
+  3D reserva**, dia e noite: **sem bolinha/círculo ao redor** (pedido de
+  Cleilton às 09:30), só o carrinho azul menor direto no mapa (24px;
+  moto/entrega azul 20px), com contorno escuro e sombra leve para enxergar
+  à noite.
+- Carrinho azul sempre em pé e legível; a **direção (heading)** vai numa setinha
+  verde discreta ao redor do carrinho, sem virar o carrinho de cabeça para baixo.
+- Um marcador só por veículo (mesmo elemento nos três renderizadores);
+  v45 (mapa único/Mapbox), Search Box, taxímetro no topo, tarifas, zerar
+  fictícios e tela de localização aprovada preservados.
+- Cache PWA v46 (`up-top-pwa-v46`, `20270101-v46`, tiles
+  `up-top-tiles-v46`).
