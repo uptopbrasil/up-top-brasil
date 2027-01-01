@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v37"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v37" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v38"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v38" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -518,6 +518,12 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 #locationGateActivate:disabled{opacity:.65}
 body.locationGateOpen{overflow:hidden}
 
+/* v38: Google Maps quando configurado + 3D atual com ruas visíveis */
+.map.google-active .mapTiles,.map.google-active .mapPins,.shoppingMap.google-active .mapTiles,.shoppingMap.google-active .mapPins{display:none!important}
+.map.google-active .map3dCanvas,.shoppingMap.google-active .map3dCanvas{display:block!important}
+.map3dCanvas,.gestaoMap3dHost{width:100%;height:100%;min-height:100%}
+.map3dCanvas .maplibregl-map,.map3dCanvas .maplibregl-canvas-container,.map3dCanvas .maplibregl-canvas,.gestaoMap3dHost .maplibregl-map,.gestaoMap3dHost .maplibregl-canvas-container,.gestaoMap3dHost .maplibregl-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.map3dCanvas .gm-style,.gestaoMap3dHost .gm-style{width:100%!important;height:100%!important}
 /* v37 tela de telefone Up Top Brasil (preto/logo, sem arte de outro app) */
 #phoneGate{position:fixed;inset:0;z-index:990;background:#000;color:#fff;display:flex;overflow-y:auto}
 #phoneGate.hidden{display:none!important}
@@ -817,7 +823,7 @@ const UP_SERVICES=[['passenger','🧳 Passageiro — pedir corrida','corrida via
    ao clicar. Para reativar cada um, retire-o desta lista. */
 let UNAVAILABLE_SERVICES={food:'Up Food',delivery:'Up Delivery',ecommerce:'Up Shopping'};
 let PUBLIC_CONFIG=null;
-function applyPublicConfig(cfg){if(!cfg)return;PUBLIC_CONFIG=cfg;const svc=cfg.services||{};const map={food:'food',delivery:'delivery',ecommerce:'shopping'};UNAVAILABLE_SERVICES={};for(const k in map)if(svc[map[k]]&&svc[map[k]].available===false)UNAVAILABLE_SERVICES[k]=svc[map[k]].label||k;const c=cfg.contact||{};document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+(c.phone_e164||''));document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=c.whatsapp_url||e.href);document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+(c.email||'');if(e.textContent.includes('@'))e.textContent=c.email||e.textContent});if(cfg.driver_registration)applyDriverRegistrationConfig(cfg.driver_registration);const rc=cfg.registration_campaign;if(rc&&rc.label)document.querySelectorAll('[data-registration-campaign]').forEach(e=>{e.textContent=rc.label})}
+function applyPublicConfig(cfg){if(!cfg)return;PUBLIC_CONFIG=cfg;const svc=cfg.services||{};const map={food:'food',delivery:'delivery',ecommerce:'shopping'};UNAVAILABLE_SERVICES={};for(const k in map)if(svc[map[k]]&&svc[map[k]].available===false)UNAVAILABLE_SERVICES[k]=svc[map[k]].label||k;const c=cfg.contact||{};document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+(c.phone_e164||''));document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=c.whatsapp_url||e.href);document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+(c.email||'');if(e.textContent.includes('@'))e.textContent=c.email||e.textContent});if(cfg.maps)applyGoogleMapsStatus(cfg.maps);if(cfg.driver_registration)applyDriverRegistrationConfig(cfg.driver_registration);const rc=cfg.registration_campaign;if(rc&&rc.label)document.querySelectorAll('[data-registration-campaign]').forEach(e=>{e.textContent=rc.label})}
 async function loadPublicConfig(){try{applyPublicConfig(await api('/api/public/config'))}catch(e){/* fallback local sincronizado */}}
 function serviceUnavailable(name){const label=UNAVAILABLE_SERVICES[name]||(name==='negocios'?'Negócios':'Serviço');let box=document.getElementById('serviceUnavailableMsg');if(!box){box=document.createElement('div');box.id='serviceUnavailableMsg';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:16px;right:16px;bottom:18px;z-index:9999;background:#111;color:#fff;border:2px solid #f59e0b;border-radius:16px;padding:16px;font-size:17px;font-weight:800;box-shadow:0 14px 40px #000c;text-align:center';document.body.appendChild(box)}box.innerHTML='';const txt=document.createElement('span');txt.textContent=label+': Indisponível por enquanto para essa região.';const close=document.createElement('button');close.type='button';close.textContent='Entendi';close.style.cssText='display:block;width:100%;margin-top:12px;background:#f59e0b;color:#111';close.onclick=()=>box.remove();box.append(txt,close);box.scrollIntoView({block:'nearest',behavior:'smooth'});close.focus();return false}
 function serviceButtonsHtml(){return UP_SERVICES.map(x=>'<button type="button" class="ghost" data-service-name="'+esc(normTxt(x[1]+' '+x[2]))+'" onclick="openService(\''+x[0]+'\')">'+esc(x[1])+'</button>').join('')}
@@ -1673,6 +1679,10 @@ function gSignupFeeSection(j){const drivers=(j.drivers||[]).filter(d=>d.taxa_cad
 async function gestaoSignupFee(id,act){try{await api('/api/gestao/drivers/'+id+'/signup-fee/'+act,'POST',{},'gestao');gLoad()}catch(e){alert(e.message)}}
 function gPlatformPixSection(j){if((j.actor||{}).type!=='admin_geral')return '';return '<div class="gsec gestaoPixBox" id="platformPixBox"><h3>💠 Pix da plataforma — '+(j.platform_pix_cadastrado?'chave cadastrada':'chave ainda não cadastrada')+'</h3><p class="muted">'+(j.platform_pix_cadastrado?'Chave cadastrada: os fechamentos geram o Pix automaticamente. Toque para conferir ou trocar.':'Cadastre a chave para o sistema gerar o Pix da comissão.')+' Para salvar, confirme com sua <b>senha atual</b> em “Confirmar senha para ações sensíveis” — sem código de operação/proteção separado.</p><div class="row"><input id="platformPixKey" autocomplete="off" placeholder="Chave Pix da Up Top Brasil"><input id="platformPixName" placeholder="Nome do recebedor" value="Up Top Brasil"><input id="platformPixCity" placeholder="Cidade" value="Sao Miguel do Oeste"></div><button onclick="savePlatformPix()">Salvar chave Pix da plataforma</button></div>'}
 function openPlatformPix(){const box=$('platformPixBox');if(!box)return;const det=box.closest('details');if(det)det.open=true;box.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const f=$('platformPixKey');if(f)f.focus()},350)}
+
+function gGoogleMapsSection(j){if((j.actor||{}).type!=='admin_geral')return '';const g=j.google_maps||{};const st=g.enabled?'ligado':g.configured?'chave salva, desligado':'sem chave — mapa atual em uso';return '<div class="gsec" id="googleMapsBox"><h3>🗺️ Google Maps — '+st+'</h3><p class="muted">Com a chave, <b>Mapa, Satélite e 3D</b> do passageiro, motorista, Shopping e Gestão usam o Google. Sem chave, desligado ou se o Google falhar, o <b>mapa atual</b> assume sem travar. A chave <b>não aparece</b> aqui depois de salva; restrinja no Google Cloud por domínio do aplicativo e só às APIs usadas. Cadastrar cartão/faturamento no Google é manual do responsável — salvar a chave aqui <b>não ativa cobrança</b>. Para salvar, confirme sua <b>senha atual</b>.</p><div class="row"><input id="googleMapsKey" type="password" autocomplete="off" placeholder="Chave do Google Maps (cole aqui)"><input id="googleMapsMapId" autocomplete="off" placeholder="Map ID (opcional, para 3D vetorial)"></div><label><input id="googleMapsEnabled" type="checkbox" '+(g.enabled||!g.configured?'checked':'')+'> Usar Google Maps quando houver chave</label><div class="row"><button onclick="saveGoogleMaps()">Salvar Google Maps</button><button class="ghost" onclick="clearGoogleMaps()">Remover chave da Gestão</button></div><p class="muted">Fonte atual: '+esc(g.source||'nenhuma')+(g.map_id_configured?' · Map ID configurado':'')+'.</p></div>'}
+async function saveGoogleMaps(){try{const j=await api('/api/gestao/google-maps','POST',{api_key:$('googleMapsKey').value,map_id:$('googleMapsMapId').value,enabled:$('googleMapsEnabled').checked,current_password:gSensitivePassword()},'gestao');$('googleMapsKey').value='';alert(j.note);gOverview()}catch(e){alert(e.message)}}
+async function clearGoogleMaps(){try{const j=await api('/api/gestao/google-maps','POST',{clear:true,current_password:gSensitivePassword()},'gestao');alert(j.note);gOverview()}catch(e){alert(e.message)}}
 function gClosingSection(j){const list=j.driver_closings||[];let h='<div class="gsec"><h3>🧾 Fechamento diário dos motoristas — repasse total 17%</h3><p class="muted">O dia fecha à <b>00h</b>; o Pix do repasse diário total de 17% vence às <b>10h do dia seguinte</b>. Não pagou: <b>inadimplente, sem acesso às corridas</b> até pagar. Pagou: libera na hora.</p>';
  if(!list.length)return h+'<div class="stateEmpty">Nenhum fechamento ainda.</div></div>';
  h+=list.map(c=>'<div class="msg"><b>'+esc(c.driver_name||'-')+'</b> (matrícula '+esc(c.matricula||'-')+') · '+esc(c.day_br)+' · '+c.rides_count+' corrida(s) · bruto '+money(c.gross)+'<br>Pix diário: <b>'+money(c.amount_due)+'</b> = <b>'+String(c.repasse_pct??17).replace('.',',')+'%</b> do bruto do dia (plataforma '+money(c.platform_share)+(c.partner_share>0?' + parceiro '+money(c.partner_share):'')+' + fundo '+money(c.guarantee)+' + jurídico '+money(c.legal_share)+')'+'<br>'+esc(c.status_label)+' · vence '+esc(c.due_at_br||'-')+(c.paid_at_br?' · pago '+esc(c.paid_at_br)+' ('+esc(c.paid_by||'')+')':'')+'<br>'+(c.status!=='pago'?'<button onclick="gestaoClosing('+c.id+',\'paid\')">Confirmar pagamento e liberar</button>':'<button onclick="gestaoClosing('+c.id+',\'reopen\')">Reabrir (Pix não caiu)</button>')+'</div>').join('');
@@ -1693,7 +1703,7 @@ function gRender(){if(!gData)return;const _keep={};['platformPixKey','platformPi
  const statusPill=c=>c.ocupado?'<span class="pill warn">ocupado</span>':(c.disponivel?'<span class="pill on">online livre</span>':(c.online?'<span class="pill warn">online sem GPS atual</span>':'<span class="pill off">offline</span>'));
  let h='<p><b>'+esc((j.actor||{}).label||'Gestão')+'</b> · só login + senha</p>'
   +'<div class="gSummary"><span>🟢 '+d.online.total+' online</span><span>Hoje '+money(per.dia.faturamento_total)+'</span><span>🚗 '+d.motoristas.ativos+' motoristas ativos</span><span>⏳ '+d.motoristas.pendentes_aprovacao+' aguardando aprovação</span><span>⚠️ '+d.inadimplentes.length+' inadimplente(s)</span><span>'+esc(j.server_time_br||'')+'</span></div>'
-  +gMapOpenSection(j)+gCitySection(j)+gPlatformPixSection(j)+gOnlinePanelSection(j)+gDemandSection(j)+gSignupFeeSection(j)+gClosingSection(j)+gResetSection(j)+gPartnerSection(j)
+  +gMapOpenSection(j)+gCitySection(j)+gPlatformPixSection(j)+gGoogleMapsSection(j)+gOnlinePanelSection(j)+gDemandSection(j)+gSignupFeeSection(j)+gClosingSection(j)+gResetSection(j)+gPartnerSection(j)
   +'<p class="muted">Divisão das corridas: motorista '+d.split_pct.motorista+'% · fundo '+d.split_pct.fundo_garantia+'% · empresa '+d.split_pct.empresa+'% · jurídico '+d.split_pct.juridico+'% · Up Food: plataforma só '+d.food.plataforma_pct+'% sobre a comida.</p>';
  h+='<details class="stripCard gFold" data-gkey="indicadores"><summary>📊 Indicadores resumidos</summary><div class="kpis">'+kpi(d.online.total,'carros online agora')+kpi(d.online.disponiveis,'livres para chamada')+kpi(d.online.ocupados,'ocupados em corrida/entrega')
   +kpi(money(per.dia.faturamento_total),'faturamento de hoje')+kpi(money(per.semana.faturamento_total),'faturamento da semana')+kpi(money(per.mes.faturamento_total),'faturamento do mês')
@@ -1935,7 +1945,7 @@ async function sendChat(){const text=$('chatText').value.trim();if(!chatId){aler
 function pixHtml(payload){try{const x=JSON.parse(payload||'{}');if(!x.pix_payload)return '';return (x.qr?'<br><img alt="QR Code Pix" style="width:220px;max-width:100%;background:#fff;padding:8px;border-radius:12px" src="'+x.qr+'">':'')+'<br><textarea readonly rows="3">'+esc(x.pix_payload)+'</textarea><button onclick="navigator.clipboard.writeText(this.previousElementSibling.value);alert(\'Código Pix copiado. Cole no seu banco.\')">Copiar código Pix</button>'}catch(e){return ''}}
 async function loadChat(silent){if(!chatId){if(!silent)alert('O chat abre quando o motorista/entregador aceita.');return}try{const j=await api(chatPath(),'GET',null,chatRole);const box=$('chat');box.innerHTML=j.messages.length?j.messages.map(m=>'<div class="msg"><b>'+esc(chatSenderLabel(m.sender))+':</b> '+esc(m.text)+pixHtml(m.payload)+(m.created_at_br?'<br><span class="muted">'+esc(m.created_at_br)+'</span>':'')+'</div>').join(''):'<div class="chatEmpty">Conversa aberta. Envie a primeira mensagem.</div>';box.scrollTop=box.scrollHeight}catch(e){if(!silent)alert(e.message)}}
 let cart=[],cartRest=null;let regionalShopsCache=[];
-function drawShoppingMap(){const card=$('shoppingMapCard'),el=$('shoppingMap');if(!card||!el)return;const shop=shopSegment==='ecommerce';card.classList.toggle('hidden',!shop);if(!shop)return;updateMapModeUi();const stores=regionalShopsCache.filter(r=>r&&r.lat!=null&&r.lng!=null);const center=pos||(stores[0]?{lat:+stores[0].lat,lng:+stores[0].lng}:{lat:-26.7226,lng:-53.5186});const markers=[];if(pos)markers.push({lat:pos.lat,lng:pos.lng,element:mapMeElement(),title:'Você está aqui'});stores.slice(0,40).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='mapShop3d';b.textContent='🛍️ '+r.name;b.title=r.name;b.setAttribute('aria-label','Ver produtos de '+r.name);b.onclick=()=>focusRegionalShop(r.id);markers.push({lat:+r.lat,lng:+r.lng,element:b,anchor:'bottom',title:r.name})});if(mapMode==='3d')syncMap3dInstance('shoppingMap3d',{center,zoom:14,markers});else renderFlatMap('shoppingMapTiles','shoppingMapPins',el,center,14,markers,null);const info=$('shoppingMapInfo');if(info)info.textContent=stores.length?stores.length+' lojinha(s) regional(is) no '+mapModeLabel()+(pos?' · você está no ponto azul.':' · ligue o GPS para ver sua posição.'):'Nenhuma lojinha regional aprovada com GPS ainda. As lojas cadastradas aparecem aqui.';renderRegionalShops()}
+function drawShoppingMap(){const card=$('shoppingMapCard'),el=$('shoppingMap');if(!card||!el)return;const shop=shopSegment==='ecommerce';card.classList.toggle('hidden',!shop);if(!shop)return;updateMapModeUi();const stores=regionalShopsCache.filter(r=>r&&r.lat!=null&&r.lng!=null);const center=pos||(stores[0]?{lat:+stores[0].lat,lng:+stores[0].lng}:{lat:-26.7226,lng:-53.5186});const markers=[];if(pos)markers.push({lat:pos.lat,lng:pos.lng,element:mapMeElement(),title:'Você está aqui'});stores.slice(0,40).forEach(r=>{const b=document.createElement('button');b.type='button';b.className='mapShop3d';b.textContent='🛍️ '+r.name;b.title=r.name;b.setAttribute('aria-label','Ver produtos de '+r.name);b.onclick=()=>focusRegionalShop(r.id);markers.push({lat:+r.lat,lng:+r.lng,element:b,anchor:'bottom',title:r.name})});if(mapMode==='3d'||googleMapsWanted())syncMap3dInstance('shoppingMap3d',{center,zoom:14,markers});else renderFlatMap('shoppingMapTiles','shoppingMapPins',el,center,14,markers,null);const info=$('shoppingMapInfo');if(info)info.textContent=stores.length?stores.length+' lojinha(s) regional(is) no '+mapModeLabel()+(pos?' · você está no ponto azul.':' · ligue o GPS para ver sua posição.'):'Nenhuma lojinha regional aprovada com GPS ainda. As lojas cadastradas aparecem aqui.';renderRegionalShops()}
 function renderRegionalShops(){const box=$('regionalShops');if(!box)return;box.innerHTML=regionalShopsCache.map(r=>{const dist=(pos&&r.lat!=null&&r.lng!=null)?haversineKm(pos.lat,pos.lng,+r.lat,+r.lng):null;return '<button type="button" class="regionalShop" onclick="focusRegionalShop('+r.id+')"><b>🛍️ '+esc(r.name)+'</b><br>'+esc([r.neighborhood,r.city,r.uf].filter(Boolean).join(' · '))+(dist!=null?'<br>'+kmFmt(dist)+' de você':'')+(r.service_area?'<br>Atende: '+esc(r.service_area):'')+(r.opening_hours?'<br>'+esc(r.opening_hours):'')+'<br><span class="muted">Ver produtos desta lojinha</span></button>'}).join('')||'<div class="stateEmpty">Nenhuma lojinha regional aprovada ainda.</div>'}
 function focusRegionalShop(id){const r=regionalShopsCache.find(x=>x.id===id);if(!r)return;if($('foodSearch'))$('foodSearch').value=r.name;loadFood();const e=$('foodList');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 let foodArea='restaurantes';function setFoodArea(a){foodArea=a;applyShopSegment();loadFood()}
@@ -2104,6 +2114,7 @@ function mapTileUrl(mode,z,x,y){
 }
 function mapLabelUrl(z,x,y){return 'https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+z+'/'+y+'/'+x}
 function mapCreditText(){
+ if(typeof googleMapsWanted==='function'&&googleMapsWanted())return 'Google Maps';
  if(mapMode==='satelite')return 'Imagens © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
  if(mapMode==='3d')return '3D © OpenFreeMap · © OpenStreetMap contributors';
  return '© OpenStreetMap contributors';
@@ -2204,8 +2215,8 @@ function map3dCamera(center,zoom){
  const z=Math.max(4,Math.min(18,(zoom||mapZ)-1));
  // Sem GPS/zoom de país: vista de cima (pitch 0), senão o horizonte/céu azul
  // toma a tela e o terreno some no topo. Rua/GPS: inclina para ver prédios.
- const pitch=z>=15?48:z>=14?42:z>=12?32:z>=10?20:0;
- return {center:[+c.lng,+c.lat],zoom:z,pitch,bearing:z>=12?-18:0,padding:{top:88,bottom:0,left:0,right:0}};
+ const pitch=z>=15?38:z>=14?34:z>=12?26:z>=10?16:0;
+ return {center:[+c.lng,+c.lat],zoom:z,pitch,bearing:z>=12?-18:0};
 }
 function disposeOtherMap3d(keepId){for(const id of Object.keys(map3dInstances)){if(id===keepId)continue;try{map3dInstances[id].remove()}catch(e){}delete map3dInstances[id];delete map3dReady[id];delete map3dMarkers[id];delete map3dViewCache[id]}}
 async function initMap3dInstance(containerId,center,zoom){disposeOtherMap3d(containerId);
@@ -2225,7 +2236,10 @@ async function initMap3dInstance(containerId,center,zoom){disposeOtherMap3d(cont
      attributionControl:{compact:true},maxPitch:60
     });
     await withTimeout(new Promise(ok=>{map.once('load',ok)}),12000);
-    break;
+     map.resize();await withTimeout(new Promise(ok=>{map.once('idle',ok)}),12000);
+     const cv=map.getCanvas(),host=$(containerId);
+     if(!cv||!host||cv.clientHeight<Math.max(120,host.clientHeight*0.5)||cv.clientWidth<host.clientWidth*0.5)throw new Error('3D não pintou a tela');
+     break;
    }catch(e){lastStyleErr=e;if(map){try{map.remove()}catch(_){}map=null}}
   }
   if(!map)throw lastStyleErr||new Error('estilo 3D indisponível');
@@ -2255,6 +2269,8 @@ async function initMap3dInstance(containerId,center,zoom){disposeOtherMap3d(cont
     },firstSymbol);
    }
   }catch(e){/* O estilo Liberty pode já trazer prédios 3D. */}
+  styleMap3dDark(map);
+  [80,350,900].forEach(ms=>setTimeout(()=>{try{map.resize()}catch(e){}},ms));
   map3dReady[containerId]=true;
   return map;
  })().catch(e=>{
@@ -2269,7 +2285,142 @@ async function initMap3dInstance(containerId,center,zoom){disposeOtherMap3d(cont
  return map3dLoading[containerId];
 }
 const map3dViewCache={};
+
+// ===== Google Maps opcional (v38) =====
+// Com chave configurada (ambiente ou Gestão 0001), Mapa/Satélite/3D usam
+// Google Maps em passageiro, motorista, Shopping e Gestão. Sem chave, com
+// Google desligado ou se o Google falhar, volta na hora ao mapa atual
+// (OpenStreetMap/Esri/MapLibre), sem travar cadastro, login ou corrida.
+// A chave não fica no código nem é mostrada na tela: o servidor só entrega
+// a sessão logada, sem cache, para carregar a Maps JavaScript API.
+let googleMapsState={configured:false,enabled:false,failed:false,loading:null,config:null,instances:{},markers:{},routes:{},view:{}};
+function applyGoogleMapsStatus(st){if(!st)return;googleMapsState.configured=!!st.configured;googleMapsState.enabled=!!st.enabled;try{updateMapModeUi()}catch(e){}}
+function googleMapsWanted(){return !!(googleMapsState.configured&&googleMapsState.enabled&&!googleMapsState.failed)}
+function googleMapsRole(){if($('gestao')&&!$('gestao').classList.contains('hidden')&&localStorage.tok_gestao)return'gestao';if($('driverApp')&&!$('driverApp').classList.contains('hidden')&&localStorage.tok_driver)return'driver';if(localStorage.tok_passenger)return'passenger';if(localStorage.tok_driver)return'driver';if(localStorage.tok_gestao)return'gestao';if(localStorage.tok_restaurant)return'restaurant';return'passenger'}
+function googleMapsNotice(msg){let box=document.getElementById('googleMapsNotice');if(!box){box=document.createElement('div');box.id='googleMapsNotice';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:16px;right:16px;bottom:18px;z-index:9999;background:#111;color:#fff;border:2px solid #f59e0b;border-radius:16px;padding:14px;font-size:16px;font-weight:800;box-shadow:0 14px 40px #000c;text-align:center';document.body.appendChild(box)}box.textContent=msg;clearTimeout(box._t);box._t=setTimeout(()=>box.remove(),6000)}
+function googleMapsFail(){if(googleMapsState.failed)return;googleMapsState.failed=true;googleMapsState.instances={};googleMapsState.markers={};googleMapsState.routes={};try{updateMapModeUi()}catch(e){}googleMapsNotice('Google Maps indisponível agora. Abrindo o mapa atual da Up Top Brasil.');setTimeout(()=>{try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}try{if($('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}},0)}
+async function ensureGoogleMaps(){
+ if(window.google&&window.google.maps&&window.google.maps.Map)return true;
+ if(googleMapsState.loading)return googleMapsState.loading;
+ googleMapsState.loading=(async()=>{
+  const cfg=await api('/api/maps/google-config','GET',null,googleMapsRole());
+  googleMapsState.config=cfg;googleMapsState.configured=!!cfg.configured;googleMapsState.enabled=!!cfg.enabled;
+  if(!cfg.enabled||!cfg.api_key)throw new Error('Google Maps sem chave');
+  await withTimeout(new Promise((ok,no)=>{
+   window.__uptopGoogleMapsReady=()=>ok();
+   window.gm_authFailure=()=>no(new Error('Google Maps recusou a chave'));
+   const sc=document.createElement('script');
+   sc.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(cfg.api_key)+'&v=weekly&loading=async&callback=__uptopGoogleMapsReady';
+   sc.async=true;sc.defer=true;sc.onerror=()=>no(new Error('Google Maps não carregou'));
+   document.head.appendChild(sc);
+  }),15000);
+  if(!(window.google&&window.google.maps&&window.google.maps.Map))throw new Error('Google Maps indisponível');
+  return true;
+ })().catch(e=>{googleMapsState.loading=null;throw e});
+ return googleMapsState.loading;
+}
+function googleMapOptions(center,zoom){
+ const cfg=googleMapsState.config||{},z=Math.max(4,Math.min(19,zoom||mapZ));
+ const base={center:{lat:+center.lat,lng:+center.lng},zoom:z,disableDefaultUI:true,zoomControl:false,mapTypeControl:false,streetViewControl:false,fullscreenControl:false,clickableIcons:true,gestureHandling:'greedy',keyboardShortcuts:false};
+ if(cfg.map_id)base.mapId=cfg.map_id;
+ if(mapMode==='satelite'){base.mapTypeId='hybrid';base.tilt=0;base.heading=0}
+ else if(mapMode==='3d'){base.mapTypeId=cfg.map_id?'roadmap':'hybrid';base.tilt=z>=12?45:0;base.heading=z>=12?-18:0}
+ else{base.mapTypeId='roadmap';base.tilt=0;base.heading=0}
+ if(mapMode==='mapa'&&!cfg.map_id)base.styles=[
+  {elementType:'geometry',stylers:[{color:'#162238'}]},
+  {elementType:'labels.text.fill',stylers:[{color:'#e5eefc'}]},
+  {elementType:'labels.text.stroke',stylers:[{color:'#0b1220'}]},
+  {featureType:'road',elementType:'geometry',stylers:[{color:'#f8fafc'}]},
+  {featureType:'road',elementType:'geometry.stroke',stylers:[{color:'#334155'}]},
+  {featureType:'road.highway',elementType:'geometry',stylers:[{color:'#fde68a'}]},
+  {featureType:'water',elementType:'geometry',stylers:[{color:'#0b3556'}]},
+  {featureType:'poi.park',elementType:'geometry',stylers:[{color:'#17301f'}]},
+  {featureType:'transit',stylers:[{visibility:'off'}]}];
+ return base;
+}
+function googleMarkerIcon(item){
+ const el=item.element;let svg=el&&el.querySelector?el.querySelector('svg'):null;
+ if(svg){const xml=new XMLSerializer().serializeToString(svg);return{url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(xml),scaledSize:new google.maps.Size(38,38),anchor:new google.maps.Point(19,19)}}
+ const txt=(el&&el.textContent||'📍').trim().slice(0,18);
+ const label=txt.length>2?txt.slice(0,2):txt;
+ const pin='<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" fill="#1683ff" stroke="#fff" stroke-width="3"/><text x="22" y="29" text-anchor="middle" font-size="18" font-family="Arial">'+label.replace(/[<>&]/g,'')+'</text></svg>';
+ return{url:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(pin),scaledSize:new google.maps.Size(44,44),anchor:new google.maps.Point(22,item.anchor==='bottom'?42:22)};
+}
+function disposeOtherGoogleMaps(keepId){for(const id of Object.keys(googleMapsState.instances)){if(id===keepId)continue;(googleMapsState.markers[id]||[]).forEach(m=>m.setMap(null));if(googleMapsState.routes[id])googleMapsState.routes[id].forEach(l=>l.setMap(null));delete googleMapsState.instances[id];delete googleMapsState.markers[id];delete googleMapsState.routes[id];delete googleMapsState.view[id];const el=$(id);if(el)el.innerHTML=''}}
+async function syncGoogleMapInstance(containerId,opts){
+ await ensureGoogleMaps();
+ const el=$(containerId);if(!el)throw new Error('container Google ausente');
+ disposeOtherGoogleMaps(containerId);
+ const center=opts.center||pos||mapCenter||BRAZIL_MAP_CENTER,zoom=opts.zoom||mapZ;
+ let map=googleMapsState.instances[containerId];
+ if(!map){
+  el.innerHTML='';
+  map=new google.maps.Map(el,googleMapOptions(center,zoom));
+  googleMapsState.instances[containerId]=map;
+  await withTimeout(new Promise(ok=>google.maps.event.addListenerOnce(map,'tilesloaded',ok)),15000);
+ }else{
+  const o=googleMapOptions(center,zoom);map.setOptions(o);
+  const view=googleMapsState.view[containerId]||{},size=el.clientWidth+'x'+el.clientHeight;
+  if(view.size!==size)google.maps.event.trigger(map,'resize');
+  if(!view.center||Math.abs(view.center.lat-center.lat)>0.00003||Math.abs(view.center.lng-center.lng)>0.00003||Math.abs((view.zoom||0)-zoom)>0.01||view.mode!==mapMode)map.moveCamera({center:{lat:+center.lat,lng:+center.lng},zoom:Math.max(4,Math.min(19,zoom)),tilt:o.tilt||0,heading:o.heading||0});
+  googleMapsState.view[containerId]={center:{lat:+center.lat,lng:+center.lng},zoom,mode:mapMode,size};
+ }
+ // Rota verde pelas vias, igual ao mapa atual.
+ (googleMapsState.routes[containerId]||[]).forEach(l=>l.setMap(null));googleMapsState.routes[containerId]=[];
+ const route=opts.route;
+ if(route&&validMapCoord(+route.fromLat,+route.fromLng)&&validMapCoord(+route.toLat,+route.toLng)){
+  ensureRouteGeometry(route);
+  const pts=cachedRoutePoints(route)||[{lat:+route.fromLat,lng:+route.fromLng},{lat:+route.toLat,lng:+route.toLng}];
+  const path=pts.map(pt=>({lat:+pt.lat,lng:+pt.lng}));
+  googleMapsState.routes[containerId]=[
+   new google.maps.Polyline({map,path,strokeColor:'#0b2e1f',strokeWeight:11,strokeOpacity:.9}),
+   new google.maps.Polyline({map,path,strokeColor:'#00e676',strokeWeight:6,strokeOpacity:.98})];
+ }
+ (googleMapsState.markers[containerId]||[]).forEach(m=>m.setMap(null));
+ googleMapsState.markers[containerId]=(opts.markers||[]).filter(m=>validMapCoord(+m.lat,+m.lng)).map(item=>{
+  const marker=new google.maps.Marker({map,position:{lat:+item.lat,lng:+item.lng},title:item.title||'',icon:googleMarkerIcon(item),optimized:false});
+  if(item.element&&item.element.onclick)marker.addListener('click',()=>item.element.onclick());
+  return marker;
+ });
+ return map;
+}
+function fallbackRenderMap(containerId,opts){
+ if(mapMode==='3d')return syncFallbackMap3dInstance(containerId,opts);
+ const map={'map3d':['mapTiles','mapPins','realMap'],'driverMap3d':['driverMapTiles','driverMapPins','driverMap'],'shoppingMap3d':['shoppingMapTiles','shoppingMapPins','shoppingMap'],'gestaoMap3d':['gestaoMapTiles','gestaoMapPins','gestaoMap']}[containerId];
+ if(!map)return Promise.resolve(null);
+ renderFlatMap(map[0],map[1],$(map[2]),opts.center||pos||mapCenter||BRAZIL_MAP_CENTER,opts.zoom||mapZ,opts.markers||[],opts.route||null);
+ return Promise.resolve(null);
+}
 function syncMap3dInstance(containerId,opts){
+ opts=opts||{};
+ if(!googleMapsWanted())return fallbackRenderMap(containerId,opts);
+ return syncGoogleMapInstance(containerId,opts).catch(()=>{googleMapsFail();return fallbackRenderMap(containerId,opts)});
+}
+// 3D atual (reserva): fundo escuro, mas ruas claras e largas, água/verde
+// distinguíveis e nomes legíveis — nunca tela escura sem vias.
+function styleMap3dDark(map){
+ try{
+  const layers=(map.getStyle()||{}).layers||[];
+  for(const l of layers){
+   const id=String(l.id||'').toLowerCase(),src=String(l['source-layer']||'').toLowerCase();
+   try{
+    if(l.type==='background')map.setPaintProperty(l.id,'background-color','#162238');
+    else if(src==='water'||id.includes('water'))map.setPaintProperty(l.id,'fill-color','#0b3556');
+    else if(src==='landuse'||src==='landcover'||id.includes('park')||id.includes('landuse')){if(l.type==='fill')map.setPaintProperty(l.id,'fill-color','#1d2b3a');if(l.type==='fill')map.setPaintProperty(l.id,'fill-opacity',0.75)}
+    else if(l.type==='fill-extrusion'){map.setPaintProperty(l.id,'fill-extrusion-color','#7d8ea6');map.setPaintProperty(l.id,'fill-extrusion-opacity',0.92)}
+    else if(l.type==='line'&&(src==='transportation'||id.includes('road')||id.includes('highway')||id.includes('bridge')||id.includes('tunnel'))){
+     const casing=id.includes('casing')||id.includes('outline');
+     map.setPaintProperty(l.id,'line-color',casing?'#0b1220':(id.includes('motorway')||id.includes('highway')?'#fde68a':'#f8fafc'));
+     map.setPaintProperty(l.id,'line-width',['interpolate',['linear'],['zoom'],10,casing?3:2,14,casing?8:5.5,17,casing?14:10]);
+     map.setPaintProperty(l.id,'line-opacity',1);
+    }
+    else if(l.type==='symbol'){map.setPaintProperty(l.id,'text-color','#ffffff');map.setPaintProperty(l.id,'text-halo-color','#0b1220');map.setPaintProperty(l.id,'text-halo-width',1.4)}
+    else if(l.type==='fill'&&src==='building'){map.setPaintProperty(l.id,'fill-color','#52657d');map.setPaintProperty(l.id,'fill-opacity',0.9)}
+   }catch(e){}
+  }
+ }catch(e){}
+}
+function syncFallbackMap3dInstance(containerId,opts){
  opts=opts||{};
  const el=$(containerId);if(!el)return Promise.resolve(null);
  if(map3dFailed[containerId])return Promise.resolve(null);
@@ -2325,7 +2476,7 @@ function updateMapModeUi(){
   const el=$(id);if(!el)continue;
   el.classList.remove('mode-mapa','mode-satelite','mode-3d');
   el.classList.add('mode-'+mapMode);
-  el.classList.toggle('night',mapNightActive());
+  el.classList.toggle('night',mapNightActive());el.classList.toggle('google-active',typeof googleMapsWanted==='function'&&googleMapsWanted());
  }
  const groups=[['mapModeMapa','mapModeSatelite','mapMode3d'],['driverMapModeMapa','driverMapModeSatelite','driverMapMode3d'],['shoppingMapModeMapa','shoppingMapModeSatelite','shoppingMapMode3d'],['gestaoMapModeMapa','gestaoMapModeSatelite','gestaoMapMode3d']];
  for(const g of groups)MAP_MODES.forEach((mode,i)=>{const b=$(g[i]);if(b){b.classList.toggle('active',mapMode===mode);b.setAttribute('aria-pressed',mapMode===mode?'true':'false')}});
@@ -2409,7 +2560,7 @@ function drawMap(){
   markers.push({lat:dlat,lng:dlng,element:b,anchor:'bottom',title:'Destino'});
   if(pos)route={fromLat:pos.lat,fromLng:pos.lng,toLat:dlat,toLng:dlng};
  }
- if(mapMode==='3d')syncMap3dInstance('map3d',{center:mapCenter,zoom:mapZ,markers,route});
+ if(mapMode==='3d'||googleMapsWanted())syncMap3dInstance('map3d',{center:mapCenter,zoom:mapZ,markers,route});
  else renderFlatMap('mapTiles','mapPins',el,mapCenter,mapZ,markers,route);
  const info=$('mapInfo');
  if(info&&!destSearchPins.length)info.textContent=pos?'Você está aqui · '+mapModeLabel():'Mapa · Satélite · 3D — ligue a localização';
@@ -2433,7 +2584,7 @@ function drawDriverMap(){
   }
  }
  const zoom=pos?Math.max(mapZ,15):mapZ;
- if(mapMode==='3d')syncMap3dInstance('driverMap3d',{center,zoom,markers,route});
+ if(mapMode==='3d'||googleMapsWanted())syncMap3dInstance('driverMap3d',{center,zoom,markers,route});
  else renderFlatMap('driverMapTiles','driverMapPins',el,center,zoom,markers,route);
  const info=$('driverMapInfo');
  if(info)info.textContent=pos?'Você está aqui · '+mapModeLabel():'Mapa · Satélite · 3D — ligue o GPS';
@@ -2461,7 +2612,7 @@ function syncGestaoMap(){
  });
  updateMapModeUi();
  const zoom=gMapZoom(cars);
- if(mapMode==='3d')return syncMap3dInstance('gestaoMap3d',{center,zoom,markers});
+ if(mapMode==='3d'||googleMapsWanted())return syncMap3dInstance('gestaoMap3d',{center,zoom,markers});
  renderFlatMap('gestaoMapTiles','gestaoMapPins',$('gestaoMap'),center,zoom,markers,null);
  return Promise.resolve(null);
 }
