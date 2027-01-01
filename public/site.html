@@ -242,7 +242,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
       <div data-service="food"><b>🍽️ Up Food</b>Restaurantes da sua cidade.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
       <div data-service="shopping"><b>🛍️ Up Shopping</b>Produtos das lojas da região.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
       <div data-service="delivery"><b>📦 Up Delivery</b>Entregas e encomendas na cidade.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
-      <div data-service="partner" id="parceiro"><b>🤝 Parceiro Up Top</b>Outro aplicativo pode anexar/entrar, manter marca e base de motoristas e usar localização, chamadas e gestão da Up Top.<span class="tag" data-service-tag>Liberado</span><p style="margin-top:12px"><a class="btn btn-driver" href="/parceiro">Ativar cadastro ou entrar como parceiro</a></p></div>
+      <div data-service="partner" id="parceiro"><b>🤝 Parceiro Up Top</b>Outro aplicativo pode anexar/entrar, manter marca e base de motoristas e usar localização, chamadas e gestão da Up Top.<span class="tag" data-service-tag>Liberado</span><figure style="margin:14px 0 0;position:relative;overflow:hidden;border-radius:16px"><img src="/motorista-cliente.webp" alt="Motorista parceiro recebendo passageira ao lado do carro" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover"><img src="/logo.png" alt="Logo oficial Up Top Brasil" style="position:absolute;right:12px;top:12px;width:74px;height:74px;object-fit:contain;border-radius:14px;background:#000"></figure><p style="margin-top:14px"><a href="/parceiro" id="sitePartnerInviteLink" style="color:#7db8ff;font-weight:800;font-size:18px">Seja um parceiro integrado da Up Top Brasil com seu aplicativo</a></p><p id="sitePartnerInviteUrl">/parceiro</p><div class="actions"><button class="btn btn-app copyBtn" type="button" onclick="copyPartnerInviteLink(this)">📋 Copiar link</button><button class="btn btn-ghost copyBtn" type="button" onclick="sharePartnerInviteLink(this)">📤 Compartilhar</button><a class="btn btn-driver" href="/parceiro">Ativar cadastro ou entrar como parceiro</a></div><span class="copyFeedback" id="sitePartnerFeedback" aria-live="polite"></span></div>
     </div>
   </section>
 
@@ -320,6 +320,12 @@ async function shareAccessLink(btn){
   if(navigator.share){try{await navigator.share({title:'Up Top Brasil',text:'Up Top Brasil — peça sua corrida aqui:',url:ACCESS_LINK});return}catch(e){if(e&&e.name==='AbortError')return}}
   copyAccessLink(btn);
 }
+const PARTNER_INVITE_TEXT='Seja um parceiro integrado da Up Top Brasil com seu aplicativo';
+function partnerInviteUrl(){return location.origin+'/parceiro'}
+function partnerFeedback(text){const el=document.getElementById('sitePartnerFeedback');if(el)el.textContent=text;const u=document.getElementById('sitePartnerInviteUrl');if(u)u.textContent=partnerInviteUrl()}
+async function copyPartnerInviteLink(btn){try{await navigator.clipboard.writeText(partnerInviteUrl());partnerFeedback('Link de parceiro copiado!')}catch(e){partnerFeedback('Toque no link para abrir: '+partnerInviteUrl())}}
+async function sharePartnerInviteLink(btn){if(navigator.share){try{await navigator.share({title:PARTNER_INVITE_TEXT,text:PARTNER_INVITE_TEXT,url:partnerInviteUrl()});partnerFeedback('Link compartilhado.');return}catch(e){if(e&&e.name==='AbortError')return}}copyPartnerInviteLink(btn)}
+partnerFeedback('');
 </script>
 </body>
 </html>

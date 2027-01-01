@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20261231-v26"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><script src="/pwa-install.js?v=20261231-v26" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20261231-v26"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><link rel="preconnect" href="https://basemaps.cartocdn.com" crossorigin><link rel="preconnect" href="https://server.arcgisonline.com" crossorigin><link rel="preconnect" href="https://services.arcgisonline.com" crossorigin><link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin><link rel="preconnect" href="https://unpkg.com" crossorigin><script src="/pwa-install.js?v=20261231-v26" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -346,7 +346,7 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 @media (max-width:520px){#driverTaximeterValue{font-size:25px}#driverMap #driverTaximeter{padding:7px 16px 6px;max-width:56vw}#driverStartBtn{width:108px;height:108px;min-height:108px}}
 /* Primeiro mapa Up Top restaurado: Mapa (OpenStreetMap), Satélite (Esri) e 3D (MapLibre/OpenFreeMap), limpo, sem chave. */
 .mapTiles{position:absolute;inset:0;z-index:1;overflow:hidden;background:#e8eef2}
-.mapTiles img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}
+.mapTiles img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none;will-change:transform;image-rendering:auto}.map.mode-mapa .mapTiles img{filter:contrast(1.07) saturate(1.09)}.mapTiles img.mapLabelTile{filter:contrast(1.18) drop-shadow(0 1px 1px #000c);opacity:.98}.mapPinSmooth{transition:left .45s linear,top .45s linear}.mapRouteLine{filter:drop-shadow(0 1px 2px #fff)}
 .mapPins{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .mapPins>*{pointer-events:auto}
 .mapPinFlat{position:absolute;transform:translate(-50%,-100%)}
@@ -456,7 +456,7 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 <div id="mphotoPreview"></div><div id="mnet" class="muted"></div>
 <button onclick="addMenu()">Adicionar item</button><p class="muted">Editar nome/preço/foto pelo botão Editar no cardápio abaixo.</p></div></div></section>
 
-<section id="gestao" class="card authCenter hidden"><div id="gestaoAuth"><h2>Gestão</h2><p class="muted"><b>Gestão:</b> só <b>login + senha</b>. Administrador geral entra com <b>0001</b>, celular ou e-mail + senha. <b>Sem código de operação/proteção separado.</b></p><div id="gAuthMsg" class="muted" role="status"></div><div class="row"><button class="green" onclick="authChoice('g','register')">Primeiro cadastro</button><button class="ghost" onclick="authChoice('g','login')">Já tenho cadastro</button></div><input id="glogin" autocomplete="username" placeholder="0001, celular, e-mail ou login"><div id="gRegisterBox" class="hidden"><input id="gphone" type="tel" placeholder="Celular do administrador (primeiro cadastro)"><input id="gemail" type="email" autocomplete="email" placeholder="E-mail do administrador (primeiro cadastro)"></div><span class="passWrap"><input id="gpass" type="password" placeholder="Senha mínimo 8 caracteres"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('gpass',this)">👁️</button></span><div class="row"><button id="gSetupBtn" class="hidden" onclick="gSetup()">Cadastrar e entrar</button><button id="gLoginBtn" onclick="gLogin()">Entrar</button></div><details class="stripCard" id="gRecoverBox"><summary>🔐 Esqueceu a senha do administrador 0001?</summary><p class="muted">A Gestão é só <b>login + senha</b>, sem código de operação/proteção separado. Quem está logado troca a senha dentro da Gestão, confirmando a senha atual. Sem a senha e sem sessão logada, é preciso restaurar um backup do banco onde o acesso estava salvo.</p></details><button class="ghost" onclick="forgotPassword('gestao','glogin')">Esqueci minha senha (Gestor/Cidade)</button><details class="stripCard" id="partnerAcceptBox"><summary>🤝 Parceiro/Gestor com convite — ativar cadastro</summary><input id="partnerInviteCode" autocomplete="off" placeholder="Código de convite do Parceiro Up Top"><span class="passWrap"><input id="partnerAcceptPass" type="password" placeholder="Crie sua senha (mínimo 8 caracteres)"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('partnerAcceptPass',this)">👁️</button></span><button class="choice green" onclick="partnerAccept()">Ativar cadastro e entrar</button></details></div><div id="gestaoDashboard" class="hidden"><details class="stripCard" id="gConfirmBox"><summary>🔐 Confirmar senha para ações sensíveis</summary><p class="muted">Só login + senha, sem código de operação/proteção. Para salvar Pix, cidade, gestor, parceiro, tarifas, backup e revogações, digite sua <b>senha atual da Gestão</b> aqui uma vez nesta sessão.</p><span class="passWrap"><input id="gConfirmPass" type="password" autocomplete="current-password" placeholder="Senha atual da Gestão"><button type="button" class="eyeBtn" aria-label="Mostrar senha" onclick="togglePass('gConfirmPass',this)">👁️</button></span><button class="ghost" onclick="if($('gConfirmPass'))$('gConfirmPass').value=''">Limpar senha digitada</button></details><details id="cityAdmin" class="stripCard hidden"><summary>🏙️ Cadastrar cidade, diretor/gestor e parceiro</summary>
+<section id="gestao" class="card authCenter hidden"><div id="gestaoAuth"><h2>Gestão</h2><p class="muted"><b>Gestão:</b> só <b>login + senha</b>. Administrador geral entra com <b>0001</b>, celular ou e-mail + senha. <b>Sem código de operação/proteção separado.</b></p><div id="gAuthMsg" class="muted" role="status"></div><div class="row"><button class="green" onclick="authChoice('g','register')">Primeiro cadastro</button><button class="ghost" onclick="authChoice('g','login')">Já tenho cadastro</button></div><input id="glogin" autocomplete="username" placeholder="0001, celular, e-mail ou login"><div id="gRegisterBox" class="hidden"><input id="gphone" type="tel" placeholder="Celular do administrador (primeiro cadastro)"><input id="gemail" type="email" autocomplete="email" placeholder="E-mail do administrador (primeiro cadastro)"></div><span class="passWrap"><input id="gpass" type="password" placeholder="Senha mínimo 8 caracteres"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('gpass',this)">👁️</button></span><div class="row"><button id="gSetupBtn" class="hidden" onclick="gSetup()">Cadastrar e entrar</button><button id="gLoginBtn" onclick="gLogin()">Entrar</button></div><details class="stripCard" id="gRecoverBox"><summary>🔐 Esqueceu a senha do administrador 0001?</summary><p class="muted">A Gestão é só <b>login + senha</b>, sem código de operação/proteção separado. Quem está logado troca a senha dentro da Gestão, confirmando a senha atual. Sem a senha e sem sessão logada, é preciso restaurar um backup do banco onde o acesso estava salvo.</p></details><button class="ghost" onclick="forgotPassword('gestao','glogin')">Esqueci minha senha (Gestor/Cidade)</button><details class="stripCard" id="partnerAcceptBox"><summary>🤝 Parceiro/Gestor com convite — ativar cadastro</summary><input id="partnerInviteCode" autocomplete="off" placeholder="Código de convite do Parceiro Up Top"><span class="passWrap"><input id="partnerAcceptPass" type="password" placeholder="Crie sua senha (mínimo 8 caracteres)"><button type="button" class="eyeBtn" aria-label="Mostrar senha" title="Mostrar/ocultar senha" onclick="togglePass('partnerAcceptPass',this)">👁️</button></span><button class="choice green" onclick="partnerAccept()">Ativar cadastro e entrar</button></details><details class="stripCard" id="partnerSignupBox"><summary>🤝 Integrar meu aplicativo — cadastrar parceiro</summary><p class="muted">Envie ou cole a logo do seu aplicativo. O cadastro fica <b>pendente de aprovação da Gestão</b>; depois de aprovado, você recebe convite para criar a senha e a chave de integração.</p><input id="psBrand" placeholder="Nome do seu aplicativo / marca"><input id="psOwner" placeholder="Nome do dono/responsável"><input id="psLogin" placeholder="Login que você quer usar"><input id="psCity" placeholder="Cidade"><input id="psUf" placeholder="UF (ex.: SC)" maxlength="2"><input id="psPopulation" type="number" min="0" placeholder="População da cidade (opcional)"><input id="psPhone" type="tel" placeholder="Celular"><input id="psEmail" type="email" placeholder="E-mail"><label>Enviar logo do seu aplicativo<input id="psLogoFile" type="file" accept="image/*" onchange="partnerLogoFromFile(this)"></label><div id="psLogoPaste" tabindex="0" contenteditable="true" style="border:2px dashed #7db8ff;border-radius:14px;padding:16px;text-align:center" onpaste="partnerLogoPaste(event)" ondragover="event.preventDefault()" ondrop="partnerLogoDrop(event)">Cole a logo aqui (Ctrl+V) ou arraste a imagem</div><figure id="psLogoPreviewBox" class="hidden" style="margin:12px 0;text-align:center"><img id="psLogoPreview" alt="Prévia da logo do parceiro" style="max-width:220px;max-height:220px;border-radius:16px;background:#fff"><figcaption class="muted">Prévia da sua logo</figcaption></figure><button class="choice green" onclick="registerPartnerPublic()">Enviar cadastro para aprovação da Gestão</button><div id="psMsg" class="msg hidden" role="status"></div></details></div><div id="gestaoDashboard" class="hidden"><details class="stripCard" id="gConfirmBox"><summary>🔐 Confirmar senha para ações sensíveis</summary><p class="muted">Só login + senha, sem código de operação/proteção. Para salvar Pix, cidade, gestor, parceiro, tarifas, backup e revogações, digite sua <b>senha atual da Gestão</b> aqui uma vez nesta sessão.</p><span class="passWrap"><input id="gConfirmPass" type="password" autocomplete="current-password" placeholder="Senha atual da Gestão"><button type="button" class="eyeBtn" aria-label="Mostrar senha" onclick="togglePass('gConfirmPass',this)">👁️</button></span><button class="ghost" onclick="if($('gConfirmPass'))$('gConfirmPass').value=''">Limpar senha digitada</button></details><details class="stripCard" id="partnerShareBox"><summary>🤝 Parceiros — enviar para outros aplicativos</summary><p class="muted">Envie este link para o dono de outro aplicativo de mobilidade se cadastrar como parceiro integrado, mantendo a marca e a base dele.</p><p><a href="/parceiro" id="partnerInviteLink" style="color:#7db8ff;font-weight:800;font-size:18px">Seja um parceiro integrado da Up Top Brasil com seu aplicativo</a></p><p class="muted" id="partnerInviteUrl">/parceiro</p><div class="row"><button type="button" class="green" onclick="copyPartnerInviteLink()">📋 Copiar link</button><button type="button" class="ghost" onclick="sharePartnerInviteLink()">📤 Compartilhar</button></div><div id="partnerShareMsg" class="msg hidden" role="status"></div></details><details id="cityAdmin" class="stripCard hidden"><summary>🏙️ Cadastrar cidade, diretor/gestor e parceiro</summary>
 <p class="muted">Só o <b>administrador geral</b> cadastra cidade e diretor/gestor, e pode revogar o acesso. Confirme com sua <b>senha atual</b> em “Confirmar senha para ações sensíveis” ao salvar/revogar. <b>Corridas liberadas para todo o Brasil.</b> Gestor de cidade <b>acima de 5 mil habitantes</b> é aprovado automaticamente; nas demais, a Gestão 0001 aprova o gestor, que continua vendo só a própria área. Cidade até <b>100 mil habitantes</b>: <b>1 diretor ativo</b>. Capital ou cidade com mais de 100 mil: <b>vários gestores</b>.</p>
 <div class="row"><input id="cityName" placeholder="Cidade (ex.: São Miguel do Oeste)"><input id="cityUf" maxlength="2" placeholder="UF" style="text-transform:uppercase;max-width:90px"><input id="cityPop" type="number" min="1" placeholder="População"></div>
 <label><input id="cityCapital" type="checkbox" style="width:auto"> É capital (capitais conhecidas são marcadas automaticamente)</label>
@@ -734,7 +734,7 @@ async function choose(m,business=false){if(UNAVAILABLE_SERVICES[m])return servic
   else{$('foodLogin').classList.remove('hidden');setFoodTab(business?'comercio':'food')}}
 }
 async function chooseBusiness(segment,type){return serviceUnavailable('negocios');await choose(segment,true);setFoodTab(localStorage.tok_restaurant&&!$('foodApp').classList.contains('hidden')?'comercio':'comercio');if(type&&$('rtype'))$('rtype').value=type;applyShopSegment();if(type&&$('rtype'))$('rtype').value=type}
-function choosePartner(){hideAll();hideBeforeLogin();localStorage.mode='partner';$('gestao').classList.remove('hidden');authChoice('g','login');setGestaoLoggedIn(!!localStorage.tok_gestao);if(!localStorage.tok_gestao)authChoice('g','login');const box=$('partnerAcceptBox');if(box)box.open=!localStorage.tok_gestao;const prof=savedProfile('gestao');if(prof&&$('glogin')&&!$('glogin').value)$('glogin').value=prof.login_id||prof.email||prof.phone||'';if(localStorage.tok_gestao)gOverview();else if($('partnerInviteCode'))$('partnerInviteCode').focus()}
+function choosePartner(){hideAll();hideBeforeLogin();localStorage.mode='partner';$('gestao').classList.remove('hidden');authChoice('g','login');setGestaoLoggedIn(!!localStorage.tok_gestao);if(!localStorage.tok_gestao)authChoice('g','login');const box=$('partnerAcceptBox');if(box)box.open=!localStorage.tok_gestao;const signup=$('partnerSignupBox');if(signup)signup.open=!localStorage.tok_gestao;const prof=savedProfile('gestao');if(prof&&$('glogin')&&!$('glogin').value)$('glogin').value=prof.login_id||prof.email||prof.phone||'';if(localStorage.tok_gestao)gOverview();else if($('partnerInviteCode'))$('partnerInviteCode').focus()}
 function logoTap(){if(!$('driverLogin').classList.contains('hidden')){logoTaps++;if(logoTaps>=5){logoTaps=0;hideAll();hideBeforeLogin();$('gestao').classList.remove('hidden');authChoice('g','login');setGestaoLoggedIn(!!localStorage.tok_gestao);if(!localStorage.tok_gestao)authChoice('g','login');
  const prof=savedProfile('gestao');if(prof&&$('glogin')&&!$('glogin').value)$('glogin').value=prof.login_id||prof.email||prof.phone||'';
  if(localStorage.tok_gestao)gOverview()}}}
@@ -764,16 +764,14 @@ function gpsErrorMessage(e){
 function applyGpsPosition(p,center){
  const lat=+p.coords.latitude,lng=+p.coords.longitude;
  if(!isFinite(lat)||!isFinite(lng))throw new Error('Não consegui puxar sua localização agora. Toque em Ligar localização para tentar de novo.');
- const first=!pos;
+ const first=!pos,prevPos=pos,nowMs=Date.now();
  pos={lat,lng,accuracy:p.coords.accuracy==null?null:p.coords.accuracy,speed_kmh:p.coords.speed==null?null:p.coords.speed*3.6,heading:p.coords.heading,at:Date.now()};
  if(center||gpsFollow){mapFocus={lat:pos.lat,lng:pos.lng};if(mapZ<16)mapZ=16}
  const origin=$('origin');if(origin)origin.value='Minha localização GPS';
  setGpsUi('on');try{taximeterGps(pos)}catch(e){}
- try{drawMap()}catch(e){}
- try{if(typeof drawShoppingMap==='function')drawShoppingMap()}catch(e){}
- if(window.requestAnimationFrame)window.requestAnimationFrame(()=>{try{drawMap()}catch(e){}});
- if(first||center){}
- if(localStorage.tok_passenger&&localStorage.mode==='passenger'){try{loadAvailability()}catch(e){}}
+ const movedM=prevPos?Math.hypot((lat-prevPos.lat)*111320,(lng-prevPos.lng)*111320*Math.cos(lat*Math.PI/180)):9999;
+ if(first||center||movedM>=1.5||nowMs-(window.__lastGpsDraw||0)>=900){window.__lastGpsDraw=nowMs;(typeof scheduleMapDraw==='function'?scheduleMapDraw():drawMap());try{if(typeof drawShoppingMap==='function'&&shopSegment==='ecommerce')drawShoppingMap()}catch(e){}}
+ if(localStorage.tok_passenger&&localStorage.mode==='passenger'&&(first||movedM>=100||nowMs-(window.__lastAvailGps||0)>=10000)){window.__lastAvailGps=nowMs;try{loadAvailability()}catch(e){}}
  return pos;
 }
 function startGpsWatch(){
@@ -1080,7 +1078,7 @@ function renderAvailability(a){if(!a)return;const cityTxt=a.city?(' em <b>'+esc(
  if(box)box.innerHTML=first?('🟢 <b>'+first+' motorista(s) na 1ª rodada (até 15 km)</b>'+cityTxt+(a.nearest_first_round_km!==null&&a.nearest_first_round_km!==undefined?' · o mais próximo em linha reta a '+kmFmt(a.nearest_first_round_km):'')+' <span class="muted">GPS obrigatório. A fila é ordenada pela distância nas vias; se a rota não responder, vale a linha reta. Se ninguém aceitar, a 2ª rodada amplia para até 20 km — nunca além de 20 km. (atualizado '+esc(a.server_time_br||'')+')</span>'):(second?('🟡 <b>Nenhum motorista na 1ª rodada (até 15 km); '+second+' na 2ª rodada (até 20 km)</b>'+cityTxt+' <span class="muted">GPS obrigatório. Ao chamar, a 2ª rodada procura pelas vias até 20 km — nunca além de 20 km nem em região distante. (atualizado '+esc(a.server_time_br||'')+')</span>'):('🔴 Nenhum motorista livre em até 20 km'+cityTxt+' agora. <span class="muted">Você pode pedir em qualquer lugar do Brasil com o GPS ligado: 1ª rodada até 15 km, 2ª rodada até 20 km, e a chamada aguarda nesse raio. (atualizado '+esc(a.server_time_br||'')+')</span>'));
  const by=$('availByCat');if(by&&!$('rideOptions').classList.contains('hidden')){const labels={moto:'Moto',economico:'Econômico',executivo:'Executivo',viagem:'Viagem',todos:'Todos'};const parts=Object.keys(a.by_category||{}).map(c=>labels[c]+': '+a.by_category[c]);const parts2=Object.keys(a.by_category_second_round||{}).map(c=>labels[c]+': '+a.by_category_second_round[c]);by.textContent=(parts.length?('1ª rodada até 15 km por categoria — '+parts.join(' · ')):'')+(parts2.length?((parts.length?' · ':'')+'2ª rodada até 20 km — '+parts2.join(' · ')):'')}}
 async function searchCityAvailability(){const input=$('citySearchInput'),out=$('citySearchResult');const q=(input&&input.value||'').trim();if(!q){if(out)out.textContent='Digite uma cidade/UF ou um estado, por exemplo: São Miguel do Oeste/SC.';return}if(out)out.textContent='Buscando motoristas em '+q+'…';try{const a=await api('/api/public/availability?q='+encodeURIComponent(q));const place=a.city?(a.city+(a.uf?'/'+a.uf:'')):(a.state||a.uf||q);if(out)out.innerHTML=(a.available_count?'🟢 ':'🔴 ')+'<b>'+a.available_count+' motorista(s) disponível(is) em '+esc(place)+'</b>'+(a.city_code?' <span class="muted">(código IBGE '+esc(a.city_code)+')</span>':'')+'<br><span class="muted">'+esc(a.note||'Para pedir, ligue o GPS: 1ª rodada até 15 km e 2ª rodada até 20 km.')+'</span>'}catch(e){if(out)out.textContent=e.message}}
-async function loadAvailability(){if(!localStorage.tok_passenger)return;try{const q=pos?('?lat='+pos.lat+'&lng='+pos.lng):'';renderAvailability(await api('/api/availability'+q,'GET',null,'passenger'))}catch(e){}
+let availBusy=false;async function loadAvailability(){if(!localStorage.tok_passenger||availBusy)return;availBusy=true;try{const q=pos?('?lat='+pos.lat+'&lng='+pos.lng):'';renderAvailability(await api('/api/availability'+q,'GET',null,'passenger'))}catch(e){}finally{availBusy=false}
  clearInterval(availTimer);availTimer=setInterval(()=>{if(!document.hidden&&!$('passengerApp').classList.contains('hidden'))loadAvailability()},10000)}
 // Taxímetro em tempo real: acumula o GPS no aparelho entre sincronizações e
 // reconcilia com o valor do servidor (mesmo p/ motorista e passageiro).
@@ -1178,7 +1176,7 @@ function renderDriverStatus(user,available,busy,serverBr){const el=$('driverStat
  $('dinfo').textContent=user.online?'Online, aguardando chamadas. Mantenha esta tela aberta.':'Offline.';renderDriverMenu(user,driverMenuFee)}
 async function refreshDriverStatus(){if(!localStorage.tok_driver)return;try{const j=await api('/api/driver/me','GET',null,'driver');renderDriverStatus(j.user,j.available,j.busy,j.server_time_br);renderDriverMenu(j.user,j.signup_fee);renderSignupFee(j.signup_fee);
  if(j.user.online&&localStorage.driver_online_pref!=='off'&&!driverTimer)startDriverHeartbeat()}catch(e){}}
-async function driverHeartbeat(){try{try{await gps()}catch(ge){if(!pos)throw ge}const j=await api('/api/location','POST',{lat:pos.lat,lng:pos.lng,online:true,speed_kmh:pos.speed_kmh,heading:pos.heading,background:document.hidden},'driver');renderDriverStatus(j.user,j.available,false,j.server_time_br);myRides();checkFoodCall()}catch(e){const el=$('driverStatus');if(el){el.className='statusBadge warn';el.textContent='🟡 Online — GPS/sinal falhou, tentando de novo'}}}
+let driverHeartbeatBusy=false;async function driverHeartbeat(){if(driverHeartbeatBusy)return;driverHeartbeatBusy=true;try{try{await gps()}catch(ge){if(!pos)throw ge}const j=await api('/api/location','POST',{lat:pos.lat,lng:pos.lng,online:true,speed_kmh:pos.speed_kmh,heading:pos.heading,background:document.hidden},'driver');renderDriverStatus(j.user,j.available,false,j.server_time_br);myRides();checkFoodCall()}catch(e){const el=$('driverStatus');if(el){el.className='statusBadge warn';el.textContent='🟡 Online — GPS/sinal falhou, tentando de novo'}}finally{driverHeartbeatBusy=false}}
 function startDriverHeartbeat(){clearInterval(driverTimer);driverTimer=setInterval(driverHeartbeat,10000)}
 async function driverOnline(on){try{localStorage.driver_online_pref=on?'on':'off';if(on){unlockCallAlerts(true);requestDriverNotifications();startDriverCallPoll();await gps();const j=await api('/api/driver/availability','POST',{online:true,lat:pos.lat,lng:pos.lng,speed_kmh:pos.speed_kmh,heading:pos.heading},'driver');renderDriverStatus(j.user,j.available,j.busy,j.server_time_br);startDriverHeartbeat();myRides()}
  else{clearInterval(driverTimer);driverTimer=null;const j=await api('/api/driver/availability','POST',{online:false},'driver');renderDriverStatus(j.user,false,j.busy,j.server_time_br)}}catch(e){alert(e.message);refreshDriverStatus()}}
@@ -1211,6 +1209,17 @@ async function changeManagerPassword(){try{const j=await api('/api/gestao/change
 
 async function loadPartners(){try{const j=await api('/api/partners');const sel=$('dpartner');if(!sel)return;const cur=sel.value;sel.innerHTML='<option value="">Sem parceiro — base Up Top</option>'+(j.partners||[]).map(x=>'<option value="'+x.id+'">Parceiro: '+esc(x.brand_name)+' · '+esc(x.city)+'/'+esc(x.uf)+'</option>').join('');if(cur)sel.value=cur}catch(e){}}
 function readLogoFile(input){return new Promise(resolve=>{const f=input.files&&input.files[0];if(!f)return resolve(null);const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),max=360,sc=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.85))};img.onerror=()=>resolve(null);img.src=url})}
+let partnerSignupLogo=null;
+function readLogoBlob(f){return new Promise(resolve=>{if(!f)return resolve(null);const img=new Image(),url=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),max=360,sc=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.85))};img.onerror=()=>resolve(null);img.src=url})}
+async function setPartnerSignupLogo(file){partnerSignupLogo=await readLogoBlob(file);const box=$('psLogoPreviewBox'),img=$('psLogoPreview');if(partnerSignupLogo&&box&&img){img.src=partnerSignupLogo;box.classList.remove('hidden')}else if(box)box.classList.add('hidden')}
+async function partnerLogoFromFile(input){await setPartnerSignupLogo(input.files&&input.files[0])}
+async function partnerLogoPaste(e){const item=[...(e.clipboardData||{}).items||[]].find(x=>x.type&&x.type.startsWith('image/'));if(item){e.preventDefault();await setPartnerSignupLogo(item.getAsFile())}}
+async function partnerLogoDrop(e){e.preventDefault();await setPartnerSignupLogo(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0])}
+async function registerPartnerPublic(){try{const j=await api('/api/partners/register','POST',{brand_name:$('psBrand').value,owner_name:$('psOwner').value,login:$('psLogin').value,city:$('psCity').value,uf:$('psUf').value,population:+$('psPopulation').value||0,phone:$('psPhone').value,email:$('psEmail').value,logo:partnerSignupLogo});const m=$('psMsg');m.classList.remove('hidden');m.textContent=j.note;alert(j.note)}catch(e){alert(e.message)}}
+function partnerInviteUrl(){return location.origin+'/parceiro'}
+function partnerShareStatus(t){const m=$('partnerShareMsg');if(m){m.textContent=t;m.classList.remove('hidden')}const u=$('partnerInviteUrl');if(u)u.textContent=partnerInviteUrl()}
+async function copyPartnerInviteLink(){const url=partnerInviteUrl();try{await navigator.clipboard.writeText(url);partnerShareStatus('Link copiado: '+url)}catch(e){const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');partnerShareStatus('Link copiado: '+url)}catch(_){partnerShareStatus('Copie este link: '+url)}ta.remove()}}
+async function sharePartnerInviteLink(){const url=partnerInviteUrl(),text='Seja um parceiro integrado da Up Top Brasil com seu aplicativo';if(navigator.share){try{await navigator.share({title:text,text,url});partnerShareStatus('Link compartilhado.')}catch(e){if(e&&e.name!=='AbortError')await copyPartnerInviteLink()}}else await copyPartnerInviteLink()}
 async function savePartner(){try{const logo=await readLogoFile($('partnerLogo'));const j=await api('/api/gestao/partners','POST',{brand_name:$('partnerBrand').value,owner_name:$('partnerOwner').value,login:$('partnerLogin').value,phone:$('partnerPhone').value,email:$('partnerEmail').value,logo,city_id:+$('managerCity').value,current_password:gSensitivePassword()},'gestao');
  const box=$('partnerAccess');box.classList.remove('hidden');box.innerHTML='<b>'+esc(j.partner.brand_name)+'</b> cadastrado em '+esc(j.partner.city_name)+'/'+esc(j.partner.uf)+'.<br>Login Gestor/Cidade: <b>'+esc(j.access.login)+'</b>'+(j.invite_code?'<br>Código de convite (envie ao parceiro): <b>'+esc(j.invite_code)+'</b>':'')+'<br>Chave de integração da base dele (guarde, só aparece agora): <b>'+esc(j.api_key)+'</b><br><span class="muted">Sem cadastro individual dos motoristas na Up Top: o aplicativo dele envia localização e recebe chamadas/gestão da viagem com essa chave.</span>';
  alert(j.note);gOverview()}catch(e){alert(e.message)}}
@@ -1218,11 +1227,11 @@ async function partnerDriver(partnerId,remove){const mat=prompt(remove?'Matrícu
 async function partnerAction(id,act){if(act==='revoke'&&!confirm('Revogar parceiro, acesso Gestor/Cidade e chave de integração?'))return;try{const j=await api('/api/gestao/partners/'+act,'POST',{partner_id:id,current_password:gSensitivePassword()},'gestao');alert(j.note+(j.invite_code?' Convite: '+j.invite_code:'')+(j.api_key?' Nova chave: '+j.api_key:''));gOverview()}catch(e){alert(e.message)}}
 function gPartnerSection(j){const list=j.partners||[];let h='<div class="gsec"><h3>🤝 Parceiros Up Top — marca própria, base separada sincronizada</h3><p class="muted">Corridas da base do parceiro: <b>motorista 83% · fundo 5% · parceiro 5% · Up Top 5% · jurídico 2%</b>. Sem parceiro: <b>83/5/10/2</b>. Motoristas do parceiro podem operar sem cadastro individual na Up Top, sincronizando localização/chamadas/viagem pela integração.</p>';
  if(!list.length)return h+'<div class="stateEmpty">Nenhum parceiro cadastrado ainda.</div></div>';
- h+=list.map(x=>'<div class="msg">'+(x.logo?'<img src="'+x.logo+'" alt="" style="height:42px;vertical-align:middle;border-radius:8px;margin-right:8px">':'')+'<b>'+esc(x.brand_name)+'</b> · dono '+esc(x.owner_name)+' · '+esc(x.city_name)+'/'+esc(x.uf)+' · '+(x.status==='ativo'?'🟢 ativo':'🔴 revogado')
+ h+=list.map(x=>'<div class="msg">'+(x.logo?'<img src="'+x.logo+'" alt="" style="height:42px;vertical-align:middle;border-radius:8px;margin-right:8px">':'')+'<b>'+esc(x.brand_name)+'</b> · dono '+esc(x.owner_name)+' · '+esc(x.city_name)+'/'+esc(x.uf)+' · '+(x.status==='ativo'?'🟢 ativo':x.status==='pendente'?'🟡 pendente de aprovação da Gestão':'🔴 revogado')
   +'<br>Base: <b>'+x.motoristas_total+' motorista(s)</b> ('+x.motoristas_online+' online)'+(x.motoristas.length?': '+x.motoristas.map(m=>esc(m.name)+' (mat. '+m.matricula+(m.online?', online':'')+')').join(', '):'')
   +'<br>Ganhos da base: '+x.ganhos.corridas_finalizadas+' corrida(s) · faturamento <b>'+money(x.ganhos.faturamento)+'</b> · parceiro 5%: <b>'+money(x.ganhos.parceiro_5)+'</b> · Up Top 5%: <b>'+money(x.ganhos.uptop_5)+'</b>'
   +'<br><button onclick="partnerDriver('+x.id+',false)">Adicionar motorista à base</button> <button class="ghost" onclick="partnerDriver('+x.id+',true)">Tirar da base</button>'
-  +((j.actor||{}).type==='admin_geral'?' <button class="ghost" onclick="partnerAction('+x.id+',\'invite\')">Novo convite</button> <button class="ghost" onclick="partnerAction('+x.id+',\'api-key\')">Nova chave integração</button> '+(x.status==='ativo'?'<button class="red" onclick="partnerAction('+x.id+',\'revoke\')">Revogar parceiro</button>':'<button onclick="partnerAction('+x.id+',\'reactivate\')">Reativar</button>'):'')
+  +((j.actor||{}).type==='admin_geral'?' '+(x.status==='pendente'?'<button class="green" onclick="partnerAction('+x.id+',\'approve\')">Aprovar parceiro e gerar integração</button> ':'')+'<button class="ghost" onclick="partnerAction('+x.id+',\'invite\')">Novo convite</button> <button class="ghost" onclick="partnerAction('+x.id+',\'api-key\')">Nova chave integração</button> '+(x.status==='ativo'?'<button class="red" onclick="partnerAction('+x.id+',\'revoke\')">Revogar parceiro</button>':'<button onclick="partnerAction('+x.id+',\'reactivate\')">Reativar</button>'):'')
   +'</div>').join('');
  return h+'</div>'}
 function gDriverLine(d){return '<div class="msg"><b>'+esc(d.name)+'</b> · matrícula '+esc(d.matricula)+' · '+esc(d.category||'')+' · '+(d.online?'🟢 online':'⚪ offline')+' · '+esc(d.status||'')+(d.vehicle?' · '+esc(d.vehicle):'')+(d.plate?' '+esc(d.plate):'')+(d.city?' · '+esc(d.city)+(d.uf?'/'+esc(d.uf):''):'')+(d.status!=='aprovado'?' <button onclick="approve('+d.id+')">Aprovar motorista</button>':'')+'</div>'}
@@ -1409,7 +1418,7 @@ async function revokeDevice(role,uid,deviceId){if(!confirm('Revogar este aparelh
 async function driverLogout(){await logoutRole('driver');showInitial()}
 async function restaurantLogout(){await logoutRole('restaurant');showInitial()}
 async function gestaoLogout(){if($('gConfirmPass'))$('gConfirmPass').value='';await logoutRole('gestao');clearInterval(gTimer);showInitial()}
-async function gOverviewSilent(){try{const ae=document.activeElement;if(ae&&$('gestao').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;gData=await api('/api/gestao/overview','GET',null,'gestao');gApplyActor();gRender()}catch(e){if(isAuthError(e))gOverview()}}
+let gOverviewBusy=false;async function gOverviewSilent(){if(gOverviewBusy)return;gOverviewBusy=true;try{const ae=document.activeElement;if(ae&&$('gestao').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;gData=await api('/api/gestao/overview','GET',null,'gestao');gApplyActor();gRender()}catch(e){if(isAuthError(e))gOverview()}finally{gOverviewBusy=false}}
 async function approve(id){await api('/api/gestao/approve-driver','POST',{driver_id:id},'gestao');gOverview()}
 async function approveRest(id){await api('/api/gestao/approve-restaurant','POST',{restaurant_id:id},'gestao');gOverview()}
 
@@ -1442,7 +1451,7 @@ function showPassengerCall(r){if(!r)return;activeCallId=r.id;$('passengerCall').
   if(r.status==='aceita'||r.status==='em_viagem'){$('pCallTitle').textContent='Motorista a caminho!';$('pCallStatus').textContent=r.driver?('Motorista: '+r.driver.name+' · '+r.driver.vehicle+' · placa '+r.driver.plate):'Motorista aceitou sua chamada.';openChat('ride',r.id,'passenger')}
   else if(r.status==='sem_motorista'){$('pCallTitle').textContent='Aguardando motorista no raio…';$('pCallStatus').textContent='Nenhum livre em até 20 km · aguardando…';$('pCallDetail').textContent='Nenhum motorista livre em até 20 km agora. A chamada aguarda nesse raio e chama automaticamente quando alguém ficar online.'}
   else{$('pCallTitle').textContent='Chamada encerrada';$('pCallStatus').textContent='Status: '+r.status;$('pCallDetail').textContent='Status: '+r.status}}}
-function startCallPoll(){clearInterval(callPoll);callPoll=setInterval(async()=>{if(!activeCallId)return;try{const j=await api('/api/rides/'+activeCallId,'GET',null,'passenger');showPassengerCall(j.ride);if(!['buscando','chamando','sem_motorista'].includes(j.ride.status))myRides()}catch(e){}},1500)}
+let callPollBusy=false;function startCallPoll(){clearInterval(callPoll);callPoll=setInterval(async()=>{if(!activeCallId||callPollBusy||document.hidden)return;callPollBusy=true;try{const j=await api('/api/rides/'+activeCallId,'GET',null,'passenger');showPassengerCall(j.ride);if(!['buscando','chamando','sem_motorista'].includes(j.ride.status))myRides()}catch(e){}finally{callPollBusy=false}},1500)}
 async function cancelPassengerCall(){const id=activeCallId;stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;$('passengerCall').classList.add('hidden');activeCallId=null;
  if(id)try{await api('/api/rides/'+id+'/cancel','POST',{},'passenger')}catch(e){}myRides()}
 function closePassengerCall(){stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;activeCallId=null;$('passengerCall').classList.add('hidden');myRides()}
@@ -1748,36 +1757,53 @@ function mapCreditText(){
  return mapNightActive()?'© OpenStreetMap contributors © CARTO':'© OpenStreetMap contributors';
 }
 function mapModeLabel(){return mapMode==='satelite'?'Satélite':mapMode==='3d'?'3D':'Mapa'}
-// Desenha tiles + pinos planos (Mapa/Satélite) num contêiner qualquer.
+// Desenha tiles + pinos planos (Mapa/Satélite) reaproveitando imagens/pinos:
+// GPS frequente só move transform/posição, sem recarregar tile nem piscar.
+const flatTileCache=new Map(),flatRouteCache={};
+let mapDrawQueued=false;
+function scheduleMapDraw(){if(mapDrawQueued)return;mapDrawQueued=true;const run=()=>{mapDrawQueued=false;try{drawMap()}catch(e){}};if(window.requestAnimationFrame)requestAnimationFrame(run);else setTimeout(run,16)}
+const routeGeomCache=new Map();function cachedRoutePoints(){return null}function ensureRouteGeometry(){/* primeiro mapa: rota local, sem serviço externo novo */}
 function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
  const tilesEl=$(tilesId),pinsEl=$(pinsId);
  if(!tilesEl||!pinsEl||!containerEl)return;
  const z=Math.max(4,Math.min(19,Math.round(zoom||mapZ)));
  const w=containerEl.clientWidth||360,h=containerEl.clientHeight||340;
- const cx=lon2x(center.lng,z),cy=lat2y(center.lat,z),n=Math.pow(2,z);
- let tiles='';
+ const cx=lon2x(center.lng,z),cy=lat2y(center.lat,z),n=Math.pow(2,z),seen=new Set();
+ const addTile=(url,left,top,label)=>{
+  const key=tilesId+'|'+url;seen.add(key);
+  let img=flatTileCache.get(key);
+  if(!img){img=document.createElement('img');img.alt='';img.decoding='async';img.draggable=false;img.src=url;if(label)img.className='mapLabelTile';flatTileCache.set(key,img)}
+  img.loading=(Math.abs(left-w/2)<300&&Math.abs(top-h/2)<300)?'eager':'lazy';
+  try{img.fetchPriority=img.loading==='eager'?'high':'low'}catch(e){}
+  img.style.transform='translate3d('+left+'px,'+top+'px,0)';
+  if(img.parentNode!==tilesEl)tilesEl.appendChild(img);
+ };
  for(let tx=Math.floor(cx-w/512)-1;tx<=Math.floor(cx+w/512)+1;tx++)
   for(let ty=Math.floor(cy-h/512)-1;ty<=Math.floor(cy+h/512)+1;ty++){
    if(ty<0||ty>=n)continue;
-   const x=((tx%n)+n)%n,left=(w/2+(tx-cx)*256),top=(h/2+(ty-cy)*256);
-   tiles+='<img alt="" loading="lazy" src="'+mapTileUrl(mapMode,z,x,ty)+'" style="left:'+left+'px;top:'+top+'px">';
-   if(mapMode==='satelite')tiles+='<img alt="" loading="lazy" src="'+mapLabelUrl(z,x,ty)+'" style="left:'+left+'px;top:'+top+'px">';
+   const x=((tx%n)+n)%n,left=Math.round(w/2+(tx-cx)*256),top=Math.round(h/2+(ty-cy)*256);
+   addTile(mapTileUrl(mapMode,z,x,ty),left,top,false);
+   if(mapMode==='satelite')addTile(mapLabelUrl(z,x,ty),left,top,true);
   }
- tilesEl.innerHTML=tiles;
+ for(const [key,img] of flatTileCache){if(key.startsWith(tilesId+'|')&&!seen.has(key)){img.remove();flatTileCache.delete(key)}}
+ while(flatTileCache.size>320){const k=flatTileCache.keys().next().value;const old=flatTileCache.get(k);if(old)old.remove();flatTileCache.delete(k)}
  const px=(lat,lng)=>({x:w/2+(lon2x(lng,z)-cx)*256,y:h/2+(lat2y(lat,z)-cy)*256});
- pinsEl.innerHTML='';
+ [...pinsEl.children].forEach(el=>{if(!el.classList.contains('mapRouteSvg'))el.remove()});
+ let svg=pinsEl.querySelector('.mapRouteSvg');
  if(route&&validMapCoord(+route.fromLat,+route.fromLng)&&validMapCoord(+route.toLat,+route.toLng)){
-  const a=px(+route.fromLat,+route.fromLng),b=px(+route.toLat,+route.toLng);
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('class','mapRouteSvg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');
-  svg.innerHTML='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#1683ff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 10" opacity="0.9"/>';
-  pinsEl.appendChild(svg);
- }
+  ensureRouteGeometry(route);
+  const pts=cachedRoutePoints(route)||[{lat:+route.fromLat,lng:+route.fromLng},{lat:+route.toLat,lng:+route.toLng}];
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mapRouteSvg');svg.innerHTML='<polyline class="mapRouteLine" fill="none" stroke="#1683ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/><polyline fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 9" opacity="0.95"/>';pinsEl.prepend(svg)}
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');
+  const points=pts.map(pt=>{const q=px(pt.lat,pt.lng);return q.x.toFixed(1)+','+q.y.toFixed(1)}).join(' ');
+  svg.querySelectorAll('polyline').forEach(line=>line.setAttribute('points',points));
+ }else if(svg)svg.remove();
  for(const item of (markers||[])){
   if(!validMapCoord(+item.lat,+item.lng)||!item.element)continue;
   const pt=px(+item.lat,+item.lng);
   if(pt.x<-120||pt.y<-80||pt.x>w+120||pt.y>h+80)continue;
   item.element.classList.add(item.anchor==='bottom'?'mapPinFlat':'mapMeFlat');
+  if(/Você está aqui|Motorista a caminho/.test(item.title||''))item.element.classList.add('mapPinSmooth');
   item.element.style.left=pt.x+'px';item.element.style.top=pt.y+'px';
   if(item.title)item.element.title=item.title;
   pinsEl.appendChild(item.element);
@@ -1857,6 +1883,7 @@ async function initMap3dInstance(containerId,center,zoom){
  }).finally(()=>{delete map3dLoading[containerId]});
  return map3dLoading[containerId];
 }
+const map3dViewCache={};
 function syncMap3dInstance(containerId,opts){
  opts=opts||{};
  const el=$(containerId);if(!el)return Promise.resolve(null);
@@ -1874,16 +1901,37 @@ function syncMap3dInstance(containerId,opts){
   return map3dLoading[containerId]?map3dLoading[containerId].then(()=>syncMap3dInstance(containerId,opts)):Promise.resolve(map);
  }
  try{
-  map.jumpTo({center:[center.lng,center.lat],zoom:Math.max(4,zoom-1),pitch:55,bearing:map.getBearing()||-18});
-  map.resize();
+  const view=map3dViewCache[containerId]||{},size=el.clientWidth+'x'+el.clientHeight;
+  const moved=!view.center||Math.abs(view.center.lat-center.lat)>0.00003||Math.abs(view.center.lng-center.lng)>0.00003||Math.abs((view.zoom||0)-zoom)>0.01;
+  if(moved)map.jumpTo({center:[center.lng,center.lat],zoom:Math.max(4,zoom-1),pitch:55,bearing:map.getBearing()||-18});
+  if(view.size!==size)map.resize();
+  map3dViewCache[containerId]={center:{lat:center.lat,lng:center.lng},zoom,size};
+  // Rota pelas vias no 3D, atualizando só os dados da linha.
+  const route=opts.route;
+  if(route&&validMapCoord(+route.fromLat,+route.fromLng)&&validMapCoord(+route.toLat,+route.toLng)){
+   ensureRouteGeometry(route);
+   const pts=cachedRoutePoints(route)||[{lat:+route.fromLat,lng:+route.fromLng},{lat:+route.toLat,lng:+route.toLng}];
+   const data={type:'Feature',geometry:{type:'LineString',coordinates:pts.map(pt=>[pt.lng,pt.lat])}};
+   if(map.getSource('uptop-route'))map.getSource('uptop-route').setData(data);
+   else{map.addSource('uptop-route',{type:'geojson',data});map.addLayer({id:'uptop-route-line',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1683ff','line-width':6,'line-opacity':0.92}})}
+  }else if(map.getSource('uptop-route'))map.getSource('uptop-route').setData({type:'Feature',geometry:{type:'LineString',coordinates:[]}});
  }catch(e){}
- for(const m of (map3dMarkers[containerId]||[]))m.remove();
- map3dMarkers[containerId]=[];
- for(const item of (opts.markers||[])){
-  if(!validMapCoord(+item.lat,+item.lng)||!item.element)continue;
-  if(item.title)item.element.title=item.title;
-  map3dMarkers[containerId].push(new maplibregl.Marker({element:item.element,anchor:item.anchor||'center'}).setLngLat([+item.lng,+item.lat]).addTo(map));
- }
+ const old=map3dMarkers[containerId]||{},next={};
+ (opts.markers||[]).forEach((item,i)=>{
+  if(!validMapCoord(+item.lat,+item.lng)||!item.element)return;
+  const key=(item.title||'pin')+'|'+i;next[key]=true;
+  if(old[key]){
+   const marker=old[key],el2=marker.getElement();
+   el2.className=item.element.className;el2.innerHTML=item.element.innerHTML;el2.title=item.title||'';
+   el2.style.cssText=item.element.style.cssText;el2.onclick=item.element.onclick;
+   marker.setLngLat([+item.lng,+item.lat]);next[key]=marker;
+  }else{
+   if(item.title)item.element.title=item.title;
+   next[key]=new maplibregl.Marker({element:item.element,anchor:item.anchor||'center'}).setLngLat([+item.lng,+item.lat]).addTo(map);
+  }
+ });
+ for(const [key,marker] of Object.entries(old))if(!next[key])marker.remove();
+ map3dMarkers[containerId]=next;
  return Promise.resolve(map);
 }
 function updateMapModeUi(){
@@ -1937,9 +1985,9 @@ function vehicleElement(d){
  return b;
 }
 function setTrackedRide(r){trackedDriver=(r&&r.driver&&['chamando','aceita','em_viagem'].includes(r.status))?r.driver:null;if(trackedDriver)drawMap()}
-function startPassengerTracking(){clearInterval(trackingTimer);trackingTimer=setInterval(async()=>{if(localStorage.mode!=='passenger'||!localStorage.tok_passenger)return;try{const j=await api('/api/rides/mine','GET',null,'passenger');const r=j.rides.find(x=>['chamando','aceita','em_viagem'].includes(x.status)&&x.driver);setTrackedRide(r||null)}catch(e){}},3000)}
+let trackingBusy=false;function startPassengerTracking(){clearInterval(trackingTimer);trackingTimer=setInterval(async()=>{if(localStorage.mode!=='passenger'||!localStorage.tok_passenger||trackingBusy||document.hidden)return;trackingBusy=true;try{const j=await api('/api/rides/mine','GET',null,'passenger');const r=j.rides.find(x=>['chamando','aceita','em_viagem'].includes(x.status)&&x.driver);setTrackedRide(r||null)}catch(e){}finally{trackingBusy=false}},3000)}
 function drawMap(){
- drawDriverMap();
+ if($('passengerApp')&&$('passengerApp').classList.contains('hidden')){drawDriverMap();return}
  const el=$('realMap');if(!el)return;
  updateMapModeUi();
  if(gpsFollow&&pos)mapFocus={lat:pos.lat,lng:pos.lng};
@@ -1965,7 +2013,7 @@ function drawMap(){
   markers.push({lat:dlat,lng:dlng,element:b,anchor:'bottom',title:'Destino'});
   if(pos)route={fromLat:pos.lat,fromLng:pos.lng,toLat:dlat,toLng:dlng};
  }
- if(mapMode==='3d')syncMap3dInstance('map3d',{center:mapCenter,zoom:mapZ,markers});
+ if(mapMode==='3d')syncMap3dInstance('map3d',{center:mapCenter,zoom:mapZ,markers,route});
  else renderFlatMap('mapTiles','mapPins',el,mapCenter,mapZ,markers,route);
  const info=$('mapInfo');
  if(info&&!destSearchPins.length)info.textContent=pos?'Você está aqui · '+mapModeLabel():'Mapa · Satélite · 3D — ligue a localização';
@@ -1989,7 +2037,7 @@ function drawDriverMap(){
   }
  }
  const zoom=Math.max(mapZ,15);
- if(mapMode==='3d')syncMap3dInstance('driverMap3d',{center,zoom,markers});
+ if(mapMode==='3d')syncMap3dInstance('driverMap3d',{center,zoom,markers,route});
  else renderFlatMap('driverMapTiles','driverMapPins',el,center,zoom,markers,route);
  const info=$('driverMapInfo');
  if(info)info.textContent=pos?'Você está aqui · '+mapModeLabel():'Mapa · Satélite · 3D — ligue o GPS';
