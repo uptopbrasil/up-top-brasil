@@ -333,8 +333,8 @@ Opções gratuitas conferidas em 30/12/2026:
   nunca o valor), `disconnect_protection: true`, `sync_always: true` e
   `registrations_blocked: false`. Em produção sem `DATABASE_URL`, o log
   do servidor também alerta na subida.
-- Cache PWA subiu para **v34** (`up-top-pwa-v34`, `20270101-v34`, tiles
-  `up-top-tiles-v34`).
+- Cache PWA subiu para **v34** (`up-top-pwa-v35`, `20270101-v35`, tiles
+  `up-top-tiles-v35`).
 
 ### ⛔ PROIBIDO remover a DATABASE_URL
 
@@ -360,3 +360,7 @@ conversa, em arquivo do repositório ou em print.
    Não apagar dados nem resetar o banco.
 5. Conferir no link público: inicial, `/site`, passageiro e motorista
    abrindo; login/cadastro continuam liberados durante o alerta.
+
+## v35 — botões respondem visivelmente
+- Up Food no passageiro e na tela inicial responde com aviso visível na tela (sem depender de alerta do navegador): “Indisponível por enquanto para essa região.”
+- Negócios na tela inicial abre as opções; segmentos indisponíveis mostram o mesmo aviso visível e Parceiro Up Top continua liberado.
