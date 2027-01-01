@@ -152,7 +152,7 @@ if(getSet('food_fees_version')!==3){const ff=foodFeesSafe();if(!ff.viagem)ff.via
 const FOOD_PLATFORM_PCT=5;
 const FOOD_MIN_ORDER=19.90; // pedido mínimo em comida, antes da entrega
 const FOOD_CASHBACK_MIN=49.90;
-const VEHICLE_MAX_AGE_YEARS=20;const VEHICLE_IMMEDIATE_MAX_AGE_YEARS=15;const APP_VERSION='20270101-v74'; // carros até 20 anos, em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional)
+const VEHICLE_MAX_AGE_YEARS=20;const VEHICLE_IMMEDIATE_MAX_AGE_YEARS=15;const APP_VERSION='20270101-v75'; // carros até 20 anos, em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional)
 const DRIVER_SIGNUP_FEE=49.99;const DRIVER_SIGNUP_FEE_DAYS=5;const DRIVER_SIGNUP_FEE_ENABLED=false; // v68: taxa inicial NÃO é cobrada agora; só após as lojas
 const DRIVER_REFERRAL_HOURS=24; // taxa cadastral inicial do motorista (primeiro cadastro), para a central // compra a partir de R$ 49,90 gera 15% de desconto do estabelecimento na próxima compra
 if(!getSet('food_split')||getSet('food_split').plataforma!==5)setSet('food_split',{restaurante:95,plataforma:5,entregador:'taxa_entrega_separada'});
@@ -460,7 +460,7 @@ async function serviceGate(req,res,p,u){
  let service=serviceForPath(p);if(!service)return false;
  const sess=session(req);
  // Leitura escopada da Gestão dos dados salvos continua liberada.
- if(req.method==='GET'&&p==='/api/food/orders/mine'&&sess&&['gestao','city_manager'].includes(sess.role))return false;
+ if(req.method==='GET'&&p==='/api/food/orders/mine'&&sess&&sess.role==='gestao')return false;
  if(FOOD_SERVICES_ENV_ENABLED)return false;
  const lock=getServiceLocks()[service];
  if(lock&&lock.enabled_global)return false;
@@ -498,7 +498,17 @@ function pubPassenger(p){return{id:p.id,matricula:p.matricula,name:p.name,cpf:p.
 function existingMatricula(cpf,phone){cpf=String(cpf||'').replace(/\D/g,'');phone=String(phone||'').replace(/\D/g,'');const rows=[db.prepare('SELECT matricula FROM passengers WHERE (cpf=? AND length(cpf)>0) OR (phone=? AND length(phone)>0)').get(cpf,phone),db.prepare('SELECT matricula FROM drivers WHERE (cpf=? AND length(cpf)>0) OR (phone=? AND length(phone)>0)').get(cpf,phone),phone?db.prepare('SELECT matricula FROM food_restaurants WHERE phone=? AND matricula IS NOT NULL').get(phone):null];const f=rows.find(r=>r&&r.matricula);return f?f.matricula:null}
 // v42: matrícula automática e sequencial (motorista 2 -> próximo 3): contador
 // único nunca reutiliza número e nunca fica atrás do maior já emitido.
-function nextMatricula(cpf,phone){const old=existingMatricula(cpf,phone);if(old)return old;const max=Math.max(1000,...['passengers','drivers','food_restaurants'].map(t=>(db.prepare(`SELECT COALESCE(MAX(matricula),1000) m FROM ${t}`).get()).m));let n=Math.max(getSet('matricula_counter')||0,max+1);setSet('matricula_counter',n+1);return n}
+function nextMatricula(cpf,phone){/* v75: proibido cruzamento — matrícula de passageiro/motorista/lojista não é reaproveitada entre serviços; exceção só administrador central (1). */const max=Math.max(1000,...['passengers','drivers','food_restaurants'].map(t=>(db.prepare(`SELECT COALESCE(MAX(matricula),1000) m FROM ${t}`).get()).m));let n=Math.max(getSet('matricula_counter')||0,max+1);setSet('matricula_counter',n+1);return n}
+// v75: administrador central (Gestão 0001) é a mesma pessoa como passageiro,
+// motorista e gestor: mesma matrícula 1 e mesmo acesso (celular/e-mail do
+// cadastro da Gestão + mesma senha no motorista/Gestão). Demais pessoas têm
+// login/senha individuais. O vínculo só usa celular/e-mail já cadastrados na
+// Gestão 0001; sem esses dados, nada é vinculado automaticamente.
+function centralAdmin(){return getSet('gestao')}
+function centralIdentityMatches(phone,email){const g=centralAdmin();if(!g)return false;return !!((g.phone&&phone&&normPhone(phone)===normPhone(g.phone))||(g.email&&email&&normEmail(email)===normEmail(g.email)))}
+function centralAccount(table){const g=centralAdmin();if(!g||(!g.phone&&!g.email))return null;if(table==='passengers')return g.phone?db.prepare('SELECT * FROM passengers WHERE phone=?').get(normPhone(g.phone))||null:null;return db.prepare(`SELECT * FROM ${table} WHERE (?<>'' AND phone=?) OR (?<>'' AND lower(email)=?)`).get(g.phone?normPhone(g.phone):'',g.phone?normPhone(g.phone):'',g.email?normEmail(g.email):'',g.email?normEmail(g.email):'')||null}
+function linkCentralMatricula(table,row){if(!row||!centralIdentityMatches(row.phone,row.email))return row;const conflict=db.prepare(`SELECT id FROM ${table} WHERE matricula=1 AND id<>?`).get(row.id);if(conflict)return row;if(row.matricula!==1)db.prepare(`UPDATE ${table} SET matricula=1 WHERE id=?`).run(row.id);return db.prepare(`SELECT * FROM ${table} WHERE id=?`).get(row.id)}
+function syncCentralAccounts(){const g=centralAdmin();if(!g)return{passenger:null,driver:null};const passenger=linkCentralMatricula('passengers',centralAccount('passengers'));let driver=linkCentralMatricula('drivers',centralAccount('drivers'));if(driver&&driver.matricula===1&&g.pass_hash&&driver.pass_hash!==g.pass_hash){db.prepare('UPDATE drivers SET pass_hash=? WHERE id=?').run(g.pass_hash,driver.id);driver=db.prepare('SELECT * FROM drivers WHERE id=?').get(driver.id)}return{passenger,driver}}
 function ensureDriverMatriculas(){for(const d of db.prepare('SELECT id,cpf,phone FROM drivers WHERE matricula IS NULL ORDER BY id').all()){try{db.prepare('UPDATE drivers SET matricula=? WHERE id=?').run(nextMatricula(d.cpf,d.phone),d.id)}catch(e){}}}
 function matriculaNumber(v){const d=String(v||'').replace(/\D/g,'');return d?+d:null}
 function normCpf(v){return String(v||'').replace(/\D/g,'')}
@@ -1102,7 +1112,7 @@ function gestaoActor(s){
 }
 function actorPayload(actor){
  if(!actor)return null;
- return{type:actor.type,gestao_code:actor.gestao_code||(actor.type==='admin_geral'?'Gestão 0001':null),label:actor.label,city:actor.city?pubCity(actor.city):null,
+ return{type:actor.type,matricula:actor.type==='admin_geral'?1:(actor.manager?parseInt(String(actor.gestao_code||'').replace(/\D/g,''),10)||null:null),gestao_code:actor.gestao_code||(actor.type==='admin_geral'?'Gestão 0001':null),label:actor.label,city:actor.city?pubCity(actor.city):null,
   scope:actor.scope?{type:actor.scope.type,uf:actor.scope.uf||null,city:actor.scope.city?pubCity(actor.scope.city):null,label:scopeLabel(actor.scope)}:null,
   manager:actor.manager?pubCityManager(actor.manager):null,
   can_manage_cities:actor.type==='admin_geral',can_change_fares:actor.type==='admin_geral',partner:actor.manager&&actor.manager.partner_id?pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(actor.manager.partner_id),actor.scope):null};
@@ -1160,19 +1170,14 @@ function clearFictitiousDrivers(actor){
 
 function canGestaoRide(s,ride){
  const actor=gestaoActor(s);if(!actor||!ride)return false;
- if(actor.type==='admin_geral')return true;
- // v70: gestor de cidade só vê corrida que começa na cidade dele.
- // Sem atalho por parceiro, cidade de cadastro ou cidade atual do motorista.
- return scopeOk({city:ride.origin_city,uf:ride.origin_uf},actor.scope);
+ // v75: proibido cruzamento. Gestor/parceiro não entra em corrida/chat da
+ // Gestão; só painel Negócios com motoristas da própria cidade.
+ return actor.type==='admin_geral';
 }
 function canGestaoFood(s,order){
  const actor=gestaoActor(s);if(!actor||!order)return false;
- if(actor.type==='admin_geral')return true;
- // v70: só pedido da cidade do gestor (coleta, entrega ou estabelecimento).
- if(scopeOk({city:order.pickup_city,uf:order.pickup_uf},actor.scope))return true;
- if(scopeOk({city:order.delivery_city,uf:order.delivery_uf},actor.scope))return true;
- const rest=order.restaurant_id?db.prepare('SELECT city,uf FROM food_restaurants WHERE id=?').get(order.restaurant_id):null;
- return !!(rest&&scopeOk(rest,actor.scope));
+ // v75: gestor/parceiro não entra em pedido/chat; só motoristas da cidade.
+ return actor.type==='admin_geral';
 }
 function partnerByKey(req){const key=req.headers['x-partner-key']||'';if(!key)return null;return db.prepare("SELECT * FROM partners WHERE api_key_hash=? AND status='ativo'").get(hash(key))||null}
 function externalDriver(partner,externalId){return db.prepare('SELECT * FROM drivers WHERE partner_id=? AND external_id=?').get(partner.id,String(externalId))}
@@ -1292,7 +1297,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(p==='/api/health'){const ps=persistenceStatus();return send(res,ps.alert?503:200,{ok:!ps.alert,status:ps.status,app:'Up Top Brasil',version:APP_VERSION,time:now(),...serverTime(),db_time:(()=>{try{return db.prepare("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now') AS t").get().t}catch(e){return null}})(),alert:ps.alert,persistence:ps})}
   if(await serviceGate(req,res,p,u))return;
   if(req.method==='POST'){
-   const RL={'/api/passenger/register':30,'/api/passenger/login':60,'/api/passenger/restore':30,'/api/driver/register':30,'/api/driver/login':60,'/api/food/restaurants/register':30,'/api/food/restaurants/login':60,'/api/gestao/setup':10,'/api/gestao/login':60,'/api/partners/register':30,'/api/partner/accept':30,'/api/gestao/managers/accept':30,'/api/password/forgot':20,'/api/password/reset':30};
+   const RL={'/api/passenger/register':30,'/api/passenger/login':60,'/api/passenger/restore':30,'/api/driver/register':30,'/api/driver/login':60,'/api/food/restaurants/register':30,'/api/food/restaurants/login':60,'/api/gestao/setup':10,'/api/gestao/login':60,'/api/partners/register':30,'/api/partner/accept':30,'/api/partner/login':60,'/api/gestao/managers/accept':30,'/api/password/forgot':20,'/api/password/reset':30};
    if(RL[p]){const rb=await body(req);const ident=rb.invite_code?hash(rb.invite_code).slice(0,24):(loginIdentifier(rb)||rb.cpf||rb.phone||rb.email||rb.login||'');
     if(rateLimited(req,p,ident,RL[p],10*60*1000))return send429(res)}
   }
@@ -1307,10 +1312,10 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
    }
    if(req.method==='GET')return send(res,200,{...serverTime(),driver:{name:d.name,matricula:d.matricula},signup_fee:await pubDriverSignupFee(d)});
   }
-  if(p==='/api/fares'){if(!gestaoActor(session(req)))return send(res,403,{error:'Tabelas só na Gestão.'});return send(res,200,{...serverTime(),fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split')})}
+  if(p==='/api/fares'){const fa=gestaoActor(session(req));if(!fa||fa.type!=='admin_geral')return send(res,403,{error:'Tabelas só na Gestão do administrador central.'});return send(res,200,{...serverTime(),fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split')})}
   
   if(req.method==='GET'&&p==='/api/maps/mapbox-config'){
-    if(!session(req))return send(res,401,{error:'Entre para carregar o mapa.'});
+    const ms=session(req);if(!ms||!['passenger','driver','restaurant','gestao'].includes(ms.role))return send(res,403,{error:'Mapa só na área do passageiro, motorista, lojista ou Gestão.'});
     const c=mapboxConfig();
     return send(res,200,{ok:true,configured:c.configured,enabled:c.enabled,provider:c.enabled?'mapbox':'atual',search_provider:c.enabled?'mapbox-search-box':'photon-nominatim',search_language:'pt',search_country:'BR',map_modes:['mapa','3d'],access_token:c.enabled?c.access_token:null,style_url:c.enabled?(c.style_url||null):null,fallback:'OpenStreetMap/MapLibre + Photon/Nominatim'});
   }
@@ -1328,7 +1333,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/partners'){const rows=db.prepare("SELECT * FROM partners WHERE status='ativo' ORDER BY brand_name").all();return send(res,200,{partners:rows.map(x=>({id:x.id,brand_name:x.brand_name,logo:x.logo||null,city:x.city,uf:x.uf}))})}
   if(req.method==='POST'&&p==='/api/partners/register'){const b=await body(req);const brand=cleanText(b.brand_name,120),owner=cleanText(b.owner_name,120),login=String(b.login||'').trim().replace(/[^A-Za-z0-9._@-]/g,'').slice(0,80),cityName=cleanPlace(b.city,80),uf=String(b.uf||'').toUpperCase();if(!brand||!owner||login.length<3||!cityName||!UFS.includes(uf))return send(res,400,{error:'Informe aplicativo/marca, dono, login, cidade e UF para integrar.'});const logo=b.logo||null;if(!validLogo(logo))return send(res,400,{error:'Logo inválida: envie imagem jpeg/png/webp ou URL https válida.'});if(db.prepare('SELECT id FROM city_managers WHERE login=?').get(login)||db.prepare("SELECT id FROM partners WHERE login=? AND status IN ('pendente','ativo')").get(login))return send(res,409,{error:'Login já usado ou aguardando aprovação.'});let city=db.prepare('SELECT * FROM cities WHERE name_key=? AND uf=?').get(normPlace(cityName),uf);const pop=Math.max(0,Math.floor(+b.population||0));if(!city){const info=db.prepare('INSERT INTO cities(name,name_key,uf,population,is_capital,created_at,updated_at) VALUES(?,?,?,?,?,?,?)').run(cityName,normPlace(cityName),uf,pop,isCapitalCity(cityName,uf)?1:0,now(),now());city=db.prepare('SELECT * FROM cities WHERE id=?').get(info.lastInsertRowid)}const info=db.prepare('INSERT INTO partners(brand_name,owner_name,logo,city_id,city,uf,phone,email,login,population,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').run(brand,owner,logo,city.id,city.name,city.uf,normPhone(b.phone)||null,normEmail(b.email)||null,login,pop||null,'pendente',now(),now());const partner=db.prepare('SELECT * FROM partners WHERE id=?').get(info.lastInsertRowid);return send(res,201,{ok:true,partner:pubPartner(partner),status:'pendente',note:'Cadastro recebido e pendente de aprovação da Gestão. Depois de aprovado, você recebe convite para criar a senha e a chave de integração do seu aplicativo.'})}
   if(req.method==='POST'&&p==='/api/partner/accept'){const b=await body(req);const code=String(b.invite_code||'').trim();if(!code)return send(res,400,{error:'Informe o código de convite do Parceiro Up Top.'});if(String(b.password||'').length<8)return send(res,400,{error:'Crie uma senha com mínimo 8 caracteres.'});const partner=db.prepare('SELECT * FROM partners WHERE invite_hash=?').get(hash(code));if(!partner||partner.status==='revogado')return send(res,404,{error:'Convite inválido ou revogado.'});if(partner.invite_expires_at&&new Date(partner.invite_expires_at)<new Date())return send(res,410,{error:'Convite vencido. Peça um novo convite à Up Top.'});const mgr=db.prepare('SELECT * FROM city_managers WHERE id=?').get(partner.manager_id);if(!mgr)return send(res,404,{error:'Gestor/Cidade do parceiro não encontrado.'});db.prepare('UPDATE city_managers SET pass_hash=?,status=?,revoked_at=NULL WHERE id=?').run(hash(b.password),'ativo',mgr.id);db.prepare("UPDATE partners SET status='ativo',invite_hash=NULL,invite_expires_at=NULL,updated_at=? WHERE id=?").run(now(),partner.id);const actor=gestaoActor({role:'city_manager',uid:mgr.id});return send(res,200,{ok:true,token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor),partner:pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(partner.id)),note:'Parceiro Up Top ativado. Você mantém sua marca/logo e entra como Gestor/Cidade.'})}
-  if(req.method==='GET'&&p==='/api/food/restaurants'){const sess=session(req);if(!sess||!['passenger','restaurant','driver','gestao','city_manager'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const type=u.searchParams.get('type');const area=u.searchParams.get('area');const areas={restaurantes:['restaurante'],conveniencias:['conveniencia'],farmacias:['farmacia'],mercados:['mercado'],lojas:['loja','outro_comercio'],delivery:['conveniencia','farmacia','mercado','loja','outro_comercio'],food:['restaurante']};const types=areas[area]||(['restaurante','conveniencia','farmacia','mercado','loja','outro_comercio'].includes(type)?[type]:null);let rows=types?db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' AND COALESCE(business_type,'restaurante') IN ("+types.map(()=>'?').join(',')+") ORDER BY id").all(...types):db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' ORDER BY id").all();
+  if(req.method==='GET'&&p==='/api/food/restaurants'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,403,{error:'Só passageiro/cliente entra nesta área. Motorista, lojista, gestão e parceiro usam só a própria área.'});const type=u.searchParams.get('type');const area=u.searchParams.get('area');const areas={restaurantes:['restaurante'],conveniencias:['conveniencia'],farmacias:['farmacia'],mercados:['mercado'],lojas:['loja','outro_comercio'],delivery:['conveniencia','farmacia','mercado','loja','outro_comercio'],food:['restaurante']};const types=areas[area]||(['restaurante','conveniencia','farmacia','mercado','loja','outro_comercio'].includes(type)?[type]:null);let rows=types?db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' AND COALESCE(business_type,'restaurante') IN ("+types.map(()=>'?').join(',')+") ORDER BY id").all(...types):db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' ORDER BY id").all();
     rows=rows.filter(r=>serviceAllowed(['loja','outro_comercio'].includes(r.business_type)?'shopping':(r.business_type&&r.business_type!=='restaurante'?'delivery':'food'),[{city:r.city,uf:r.uf}]));
     return send(res,200,{restaurants:rows.map(r=>pubRestaurant(r,sess))})}
   if(req.method==='POST'&&p==='/api/food/restaurants/register'){const b=await body(req);const phone=normPhone(b.phone),email=normEmail(b.email);if(!b.name||(!phone&&!email)||String(b.password||'').length<8)return send(res,400,{error:'Primeiro acesso: nome, celular ou e-mail e senha mínimo 8 caracteres.'});if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});if(emailTaken('food_restaurants',email))return send(res,409,{error:'E-mail já cadastrado. Entre com celular ou e-mail + senha.'});if(phone&&db.prepare('SELECT id FROM food_restaurants WHERE phone=?').get(phone))return send(res,409,{error:'Celular já cadastrado. Entre com celular ou e-mail + senha.'});if(b.pix_key&&!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida.'});
@@ -1336,7 +1341,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     const r=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(info.lastInsertRowid);return send(res,201,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r,{role:'restaurant',uid:r.id}),note:({restaurante:'Restaurante',conveniencia:'Conveniência',farmacia:'Farmácia',mercado:'Mercado',loja:'Loja',outro_comercio:'Outro comércio'}[r.business_type]||'Restaurante')+' aguarda aprovação da Gestão.'})}
   if(req.method==='POST'&&p==='/api/food/restaurants/login'){const b=await body(req);const r=findByLoginId('food_restaurants',loginIdentifier(b)||b.matricula);if(!r||hash(b.password||'')!==r.pass_hash)return send(res,401,{error:'Celular/e-mail ou senha inválidos.'});return send(res,200,{token:makeSession('restaurant',r.id,b.device_id),restaurant:pubRestaurant(r,{role:'restaurant',uid:r.id})})}
 
-  if(req.method==='GET'&&p==='/api/shopping/search'){const sess=session(req);if(!sess||!['passenger','restaurant','driver','gestao','city_manager'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});
+  if(req.method==='GET'&&p==='/api/shopping/search'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,403,{error:'Só passageiro/cliente entra nesta área. Motorista, lojista, gestão e parceiro usam só a própria área.'});
     const q=String(u.searchParams.get('q')||'').trim().slice(0,80),tokens=normCityName(q).split(' ').filter(Boolean);
     const lat=parseFloat(u.searchParams.get('lat')),lng=parseFloat(u.searchParams.get('lng'));
     const stores=db.prepare("SELECT * FROM food_restaurants WHERE status='aprovado' AND COALESCE(business_type,'restaurante') IN ('loja','outro_comercio') ORDER BY id").all().filter(r=>serviceAllowed('shopping',[{city:r.city,uf:r.uf}]));
@@ -1368,19 +1373,21 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&p==='/api/food/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);const rest=db.prepare("SELECT * FROM food_restaurants WHERE id=? AND status='aprovado'").get(+b.restaurant_id);if(!rest)return send(res,404,{error:'Loja/estabelecimento não aprovado/encontrado.'});if(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)||b.lat===null||b.lng===null)return send(res,400,{error:'Ligue o GPS do cliente para calcular a distância da entrega.'});if(!Number.isFinite(+rest.lat)||!Number.isFinite(+rest.lng)||rest.lat===null||rest.lng===null)return send(res,409,{error:'Restaurante ainda não salvou endereço/GPS. Peça para o restaurante salvar a localização no Up Food.'});const d=await foodDeliveryQuote(rest,b.category,+b.lat,+b.lng,b.items_count,b.city,b.uf,b.address);return send(res,200,{...serverTime(),restaurant:{id:rest.id,name:rest.name,address:rest.address||'',lat:rest.lat,lng:rest.lng},delivery:{km:d.km,fee:d.fee,category:d.category,label:d.label,intermunicipal:d.intermunicipal},food_min_order:FOOD_MIN_ORDER})}
   if(req.method==='GET'&&p==='/api/maps/config'){return send(res,200,{provider:mapboxStatus().enabled?'mapbox':'openstreetmap_3d',map_modes:['mapa','3d'],map_3d:true,api_key_required:false,mapbox:mapboxStatus(),fallback:'OpenStreetMap/MapLibre',places:false})}
   if(req.method==='POST'&&p==='/api/gestao/maps-key'){return send(res,410,{error:'Chave de mapa removida: o Up Top usa o mapa Mapa/3D dentro do aplicativo, sem chave nem faturamento.'})}
-  if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver','gestao'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon)})}
+  if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver','restaurant','gestao'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon)})}
   if(req.method==='GET'&&p==='/api/geocode/reverse'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return send(res,400,{error:'Ligue o GPS para identificar sua cidade.'});const rev=await geocodeReverseCity(lat,lon);const c=await withIbgeCode({city:rev.city,uf:rev.state});return send(res,200,{city:c?c.city:'',state:rev.state||'',uf:c?c.uf||'':'',city_code:c?c.code||null:null,cep:rev.cep||''})}
   if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0,straight_km:null,duration_min:null,distance_source:'destino_texto_sem_coordenada'};const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;const originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code});const out={...serverTime(),availability:availabilitySummary(+b.olat,+b.olng,undefined,originCity,true),route,dest_lat:dc.lat,dest_lng:dc.lng,dest_text_only:dc.lat===null};const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.uid);const cbBal=money((passCb&&passCb.cashback)||0);for(const c of(cat?[cat]:cats)){const full=price(c,km),disc=money(Math.min(cbBal,full*0.05,30));out[c]={km,price:full,price_full:full,cashback_discount:disc,price_pay:money(full-disc),duration_min:route.duration_min,distance_source:route.distance_source,straight_km:route.straight_km}}out.cashback_balance=cbBal;return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);const name=cleanText(b.name,120),cpf=normCpf(b.cpf),phone=normPhone(b.phone);
     if(!name||cpf.length!==11||phone.length<10||phone.length>11)return send(res,400,{error:'Informe nome completo, CPF com 11 dígitos e celular com DDD. Passageiro não precisa de senha nem e-mail.'});
     const existing=db.prepare('SELECT * FROM passengers WHERE cpf=? OR phone=?').get(cpf,phone);
     if(existing)return send(res,409,{error:'Cadastro já existe. Entre só com seu CPF ou celular, sem senha.',already_registered:true});
-    const m=nextMatricula(cpf,phone);
+    const m=centralIdentityMatches(phone,null)?1:nextMatricula(cpf,phone); // v75 central: mesma matrícula 1
     const info=db.prepare('INSERT INTO passengers(matricula,name,cpf,phone,created_at) VALUES(?,?,?,?,?)').run(m,name,cpf,phone,now());
     const user=db.prepare('SELECT * FROM passengers WHERE id=?').get(info.lastInsertRowid);return send(res,201,{token:makeSession('passenger',user.id,b.device_id),user:pubPassenger(user),registration_campaign:registrationCampaignConfig(),note:'Corridas liberadas para todo o Brasil.'})}
   if(req.method==='POST'&&p==='/api/passenger/login'){const b=await body(req);const raw=normCpf(b.id||b.cpf||b.phone);const phone=normPhone(b.id||b.phone||b.cpf);
+    // v75: administrador central também entra como passageiro com 0001 + mesma senha da Gestão.
+    if(['0001','gestao 0001'].includes(normGestaoLogin(b.id||b.login_id||''))){const g=centralAdmin();if(!g||hash(b.password||'')!==g.pass_hash)return send(res,401,{error:'Administrador central: informe 0001 + a mesma senha da Gestão.'});const linked=syncCentralAccounts().passenger;if(!linked)return send(res,404,{error:'Cadastro de passageiro do administrador central não encontrado pelo celular/e-mail da Gestão. Cadastre o passageiro com o mesmo celular/e-mail.'});const recognized_device=!!(b.device_id&&db.prepare('SELECT 1 FROM devices WHERE role=? AND uid=? AND device_id=?').get('passenger',linked.id,b.device_id));return send(res,200,{token:makeSession('passenger',linked.id,b.device_id),user:pubPassenger(linked),recognized_device,central_admin:true})}
     if(raw.length<10)return send(res,400,{error:'Informe seu CPF ou celular com DDD. Passageiro não precisa de senha.'});
-    const user=db.prepare('SELECT * FROM passengers WHERE cpf=? OR phone=? OR phone=?').get(raw,raw,phone);if(!user)return send(res,404,{error:'Cadastro não encontrado. Faça o primeiro cadastro com nome, CPF e celular.'});
+    let user=db.prepare('SELECT * FROM passengers WHERE cpf=? OR phone=? OR phone=?').get(raw,raw,phone);if(!user)return send(res,404,{error:'Cadastro não encontrado. Faça o primeiro cadastro com nome, CPF e celular.'});user=linkCentralMatricula('passengers',user);
     const recognized_device=!!(b.device_id&&db.prepare('SELECT 1 FROM devices WHERE role=? AND uid=? AND device_id=?').get('passenger',user.id,b.device_id));
     return send(res,200,{token:makeSession('passenger',user.id,b.device_id),user:pubPassenger(user),recognized_device})}
   if(req.method==='POST'&&p==='/api/passenger/restore'){
@@ -1403,16 +1410,38 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
    return send(res,200,{token:makeSession('passenger',user.id,b.device_id),user:pubPassenger(user),restored:true,recreated,
     note:recreated?'Seu cadastro foi restaurado neste aparelho pelo CPF/celular. Você continua logado.':'Acesso restaurado pelo CPF/celular. Você continua logado.'})}
   if(req.method==='POST'&&p==='/api/driver/register'){const b=await body(req);b.name=cleanText(b.name,120);b.city=cleanPlace(b.city,80);b.vehicle=cleanText(b.vehicle,80);b.plate=normPlate(b.plate).slice(0,10);b.vehicle_color=cleanPlace(b.vehicle_color,40);b.document_color=cleanPlace(b.document_color,40);b.address=cleanText(b.address,180);const phone=normPhone(b.phone),email=normEmail(b.email);if(!b.name||!b.cpf||(!phone&&!email)||String(b.password||'').length<8)return send(res,400,{error:'Primeiro acesso do motorista: nome, CPF, celular ou e-mail e senha mínimo 8 caracteres.'});if(!b.address)return send(res,400,{error:'Informe manualmente o endereço completo.'});if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});if(emailTaken('drivers',email))return send(res,409,{error:'E-mail já cadastrado. Entre com celular ou e-mail + senha.'});if(phone&&db.prepare('SELECT id FROM drivers WHERE phone=? AND cpf<>?').get(phone,String(b.cpf).replace(/\D/g,'')))return send(res,409,{error:'Celular já cadastrado para outro motorista.'});if(b.pix_key&&!validPixKey(b.pix_key))return send(res,400,{error:'Chave Pix inválida. Confira a chave da sua conta bancária.'});
-    const year=+b.vehicle_year||0;const autoApproval=driverAutoApproval(b,year);const vOk=autoApproval.vehicle_ok?1:0;const driverStatus=autoApproval.auto?'aprovado':'pendente';
-    const m=nextMatricula(b.cpf,phone);
+    const centralDriver=centralIdentityMatches(phone,email);if(centralDriver&&hash(b.password||'')!==centralAdmin().pass_hash)return send(res,409,{error:'Administrador central: use a mesma senha da Gestão 0001 também como motorista (mesmo acesso).'});const year=+b.vehicle_year||0;const autoApproval=driverAutoApproval(b,year);const vOk=autoApproval.vehicle_ok?1:0;const driverStatus=autoApproval.auto?'aprovado':'pendente';
+    const m=centralDriver?1:nextMatricula(b.cpf,phone); // v75 central: mesma matrícula 1
     const referralCodeIn=String(b.referral_code||b.indicacao_codigo||'').trim().toUpperCase();const referrer=referralCodeIn?db.prepare('SELECT * FROM drivers WHERE upper(referral_code)=?').get(referralCodeIn):null;if(referralCodeIn&&!referrer)return send(res,400,{error:'Código de indicação não encontrado. Confira o código de quem indicou você.'});const partner=b.partner_id?db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(+b.partner_id):null;if(b.partner_id&&!partner)return send(res,400,{error:'Parceiro Up Top não encontrado/ativo.'});const info=db.prepare('INSERT INTO drivers(matricula,name,cpf,phone,email,pass_hash,category,city,uf,vehicle,plate,vehicle_year,insurance,ac,vehicle_good_condition,inspection_sticker_current,vehicle_color,document_color,vehicle_media_plate,vehicle_media_count,vehicle_media_type,vehicle_approved,status,pix_key,pix_bank,pix_name,cnh_number,cnh_category,cnh_validity,cnh_ear,partner_id,signup_fee_amount,signup_fee_status,signup_fee_token,signup_fee_due_at,referral_code,referred_by_driver_id,referral_deadline_at,driver_initial_phase,address,vehicle_type,executive_terms_accepted,vehicle_photo_count,vehicle_video360_count,vehicle_photo_plate,vehicle_video360_plate,vehicle_ai_analysis,vehicle_ai_checked_at,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(m,b.name,String(b.cpf).replace(/\D/g,''),phone||null,email||null,hash(b.password),autoApproval.category||'economico',b.city||'',String(b.uf||'').toUpperCase().slice(0,2)||null,b.vehicle||'',b.plate||'',year,b.insurance?1:0,b.ac?1:0,b.vehicle_good_condition?1:0,b.inspection_sticker_current?1:0,String(b.vehicle_color||'').trim()||null,String(b.document_color||'').trim()||null,autoApproval.media_plate,autoApproval.media_count||null,(autoApproval.photo_count&&autoApproval.video360_count?'foto+video':autoApproval.video360_count?'video':autoApproval.photo_count?'fotos':String((b.vehicle_media||{}).type||b.vehicle_media_type||''))||null,vOk,driverStatus,b.pix_key||null,b.pix_bank||null,b.pix_name||b.name,String(b.cnh_number||'').replace(/\D/g,'')||null,b.cnh_category||null,b.cnh_validity||null,b.cnh_ear||null,partner?partner.id:null,DRIVER_SIGNUP_FEE,'pendente',tok(),addMs(now(),DRIVER_SIGNUP_FEE_DAYS*86400000),makeReferralCode(),referrer?referrer.id:null,addMs(now(),DRIVER_REFERRAL_HOURS*3600000),(autoApproval.initial_phase_documents_only?1:0),b.address,autoApproval.vehicle_type,b.executive_terms_accepted?1:0,autoApproval.photo_count||0,autoApproval.video360_count||0,autoApproval.photo_plate,autoApproval.video360_plate,autoApproval.ai_analysis,now(),now());
     let referralExemption=false;if(referrer&&referrer.signup_fee_status==='pendente'&&driverReferralDeadlineAt(referrer)&&Date.now()<=new Date(driverReferralDeadlineAt(referrer)).getTime()){db.prepare("UPDATE drivers SET signup_fee_status='isento',signup_fee_exempt_at=?,signup_fee_exempt_reason='indicacao_24h',signup_fee_paid_by='indicacao' WHERE id=?").run(now(),referrer.id);referralExemption=true}
     const user=ensureDriverSignupFee(db.prepare('SELECT * FROM drivers WHERE id=?').get(info.lastInsertRowid));return send(res,201,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user),signup_fee:await pubDriverSignupFee(user),referral:{codigo:ensureDriverReferralCode(user),indicado_por:referrer?referrer.id:null,isencao_gerada_para_quem_indicou:referralExemption,prazo_indicacao_horas:DRIVER_REFERRAL_HOURS},auto_approval:autoApproval,registration_campaign:registrationCampaignConfig(),note:(autoApproval.auto?'Aprovado na hora: veículo até 15 anos e documentos conferidos. Foto do veículo e vídeo 360° são opcionais; se enviados, a verificação automática local gratuita (OCR no aparelho + placa/cor/ano no servidor, sem IA externa) ficou registrada: '+autoApproval.ai_analysis+'.':autoApproval.vehicle_age_years>15&&autoApproval.vehicle_age_years<=20?'Veículo com mais de 15 anos: sem aprovação na hora, mas pode ser aprovado manualmente pela Gestão no Up Economic até 20 anos. Foto/vídeo 360° são opcionais e não bloqueiam cadastro nem aprovação manual.':'Cadastro pendente de análise da Gestão. Foto do veículo e vídeo 360° são opcionais e não bloqueiam cadastro nem aprovação manual; veículo até 15 anos pode ser aprovado na hora com documentos conferidos.')+' Taxa inicial do motorista suspensa: não é cobrada agora, só após as lojas. O repasse diário das corridas (17%) ao Pix do administrador é obrigatório: fecha à 00h, vence às 10h do dia seguinte, tolerância até 12h e depois trava total. Corridas liberadas para todo o Brasil.'})}
-  if(req.method==='POST'&&p==='/api/driver/login'){const b=await body(req);let user=null;const lid=loginIdentifier(b);
+  if(req.method==='POST'&&p==='/api/driver/login'){const b=await body(req);let user=null;const lid=loginIdentifier(b);const gCentral=centralAdmin();
+    // v75: administrador central entra como motorista com 0001/celular/e-mail + mesma senha da Gestão.
+    if(gCentral&&isGestaoAdminIdentifier(gCentral,lid)&&hash(b.password||'')===gCentral.pass_hash){user=syncCentralAccounts().driver;if(!user)return send(res,404,{error:'Cadastro de motorista do administrador central não encontrado pelo celular/e-mail da Gestão. Cadastre o motorista com o mesmo celular/e-mail e a mesma senha.'});return send(res,200,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user),signup_fee:await pubDriverSignupFee(user),central_admin:true})}
     if(lid&&(b.login_id||b.id||b.email))user=findByLoginId('drivers',lid);
     else if(b.matricula&&b.phone)user=db.prepare('SELECT * FROM drivers WHERE matricula=? AND phone=?').get(matriculaNumber(b.matricula),normPhone(b.phone));
     else user=findByLoginId('drivers',lid||b.matricula);
+    if(user&&centralIdentityMatches(user.phone,user.email)&&gCentral&&hash(b.password||'')===gCentral.pass_hash)user=syncCentralAccounts().driver||user;
+    else if(user)user=linkCentralMatricula('drivers',user);
     if(!user||hash(b.password||'')!==user.pass_hash)return send(res,401,{error:'Celular/e-mail ou senha inválidos.'});return send(res,200,{token:makeSession('driver',user.id,b.device_id),user:pubDriver(user),signup_fee:await pubDriverSignupFee(user)})}
+  if(req.method==='POST'&&p==='/api/partner/login'){const b=await body(req);const lid=loginIdentifier(b);const g=centralAdmin();
+    // v75: Negócios/Parceiros é só gestor/parceiro, sempre com login próprio.
+    // Administrador central (0001) NÃO entra por aqui; Gestão geral é só pelos
+    // cinco toques no logo da página do motorista + login.
+    if(!lid)return send(res,400,{error:'Informe seu login, celular, e-mail ou código de gestor/parceiro.'});
+    if(String(b.password||'').length<8)return send(res,400,{error:'Senha: mínimo 8 caracteres.'});
+    if(g&&isGestaoAdminIdentifier(g,lid))return send(res,403,{error:'Administrador central não entra por Negócios/Parceiros. A área administrativa é só pelos cinco toques no logo da página do motorista + login 0001.'});
+    const mgr=findByLoginId('city_managers',lid)||db.prepare('SELECT * FROM city_managers WHERE lower(gestao_code)=lower(?)').get(String(lid||'').trim())||null;
+    if(mgr&&mgr.status==='pendente_aprovacao')return send(res,403,{error:'Aguardando aprovação da Gestão 0001. Sem código aprovado, sem acesso.'});
+    if(mgr&&hash(b.password||'')===mgr.pass_hash){
+      if(mgr.status!=='ativo'||!mgr.gestao_code)return send(res,403,{error:'Acesso revogado ou sem código aprovado pela Gestão 0001.'});
+      db.prepare('UPDATE city_managers SET last_login_at=? WHERE id=?').run(now(),mgr.id);
+      const actor=gestaoActor({role:'city_manager',uid:mgr.id});
+      if(!actor)return send(res,403,{error:'Acesso sem cidade/área válida. Fale com a Gestão 0001.'});
+      return send(res,200,{ok:true,token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor),note:'Você entrou em Negócios/Parceiros. Painel só dos motoristas da sua cidade; administração geral não aparece aqui.'});
+    }
+    if(mgr)return send(res,401,{error:'A senha desse gestor/parceiro não confere. Confira pelo olhinho ou use “Esqueci minha senha”.'});
+    return send(res,401,{error:'Não encontrei esse login de gestor/parceiro. Confira login, celular, e-mail ou código + senha individual.'})}
   if(req.method==='POST'&&p==='/api/gestao/setup'){const b=await body(req);
     if(getSet('gestao'))return send(res,409,{error:'A Gestão 0001 já está cadastrada. Não faça outro cadastro: toque em “Já tenho cadastro” e entre com 0001, celular ou e-mail + sua senha. A Gestão é só login + senha, sem código de operação/proteção separado.',needs_login:true});
     if(String(b.password||'').length<8)return send(res,400,{error:'Senha da Gestão: mínimo 8 caracteres.'});
@@ -1420,7 +1449,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     if(email&&!validEmail(email))return send(res,400,{error:'E-mail inválido.'});
     if(phone&&phone.length<10)return send(res,400,{error:'Celular inválido: informe DDD + número.'});
     let login=String(b.login||'gestao').trim()||'gestao';if(['0001','gestao 0001'].includes(normGestaoLogin(login)))login='gestao';
-    setSet('gestao',{login,phone:phone||null,email:email||null,pass_hash:hash(b.password)});
+    setSet('gestao',{login,phone:phone||null,email:email||null,pass_hash:hash(b.password)});syncCentralAccounts();
     return send(res,201,{ok:true,login,token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0})),note:'Primeiro acesso da Gestão 0001 feito. Entre com 0001, celular ou e-mail + senha. É só login + senha, sem código de operação/proteção separado.'})}
   if(req.method==='POST'&&p==='/api/gestao/login'){const b=await body(req);const g=getSet('gestao');
     if(!g)return send(res,404,{error:'Gestão ainda não cadastrada. Toque em “Primeiro cadastro” e crie sua senha (mínimo 8). É só login + senha.',needs_setup:true});
@@ -1428,18 +1457,12 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     if(!lid)return send(res,400,{error:'Informe 0001, celular, e-mail ou login da Gestão.'});
     if(String(b.password||'').length<8)return send(res,400,{error:'Senha: mínimo 8 caracteres. Confira pelo olhinho se digitou a senha completa.'});
     const isAdminId=isGestaoAdminIdentifier(g,lid);
-    if(isAdminId&&hash(b.password||'')===g.pass_hash)return send(res,200,{token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0}))});
+    if(isAdminId&&hash(b.password||'')===g.pass_hash){syncCentralAccounts();return send(res,200,{token:makeSession('gestao',0,b.device_id),actor:actorPayload(gestaoActor({role:'gestao',uid:0}))})}
     if(isAdminId)return send(res,401,{error:'A senha da Gestão 0001 não confere. Confira pelo olhinho e tente de novo. É só login + senha, sem código de operação/proteção separado.',admin_password_invalid:true});
+    // v75: gestor/parceiro não entra pela área administrativa; só por Negócios.
     const mgr=findByLoginId('city_managers',lid)||db.prepare('SELECT * FROM city_managers WHERE lower(gestao_code)=lower(?)').get(String(lid||'').trim())||null;
-    if(mgr&&mgr.status==='pendente_aprovacao')return send(res,403,{error:'Aguardando aprovação da Gestão 0001. Sem código aprovado, sem acesso.'});
-    if(mgr&&hash(b.password||'')===mgr.pass_hash){
-      if(mgr.status!=='ativo'||!mgr.gestao_code)return send(res,403,{error:'Acesso revogado ou sem código aprovado pela Gestão 0001.'});
-      db.prepare('UPDATE city_managers SET last_login_at=? WHERE id=?').run(now(),mgr.id);
-      const actor=gestaoActor({role:'city_manager',uid:mgr.id});
-      return send(res,200,{token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor)});
-    }
-    if(mgr)return send(res,401,{error:'A senha desse Gestor/Cidade não confere. Confira pelo olhinho ou use “Esqueci minha senha”.'});
-    return send(res,401,{error:'Não encontrei esse celular, e-mail ou login na Gestão. Administrador geral: entre com 0001 + sua senha. Gestor/Cidade: use celular, e-mail, login ou seu código Gestão + senha.'})}
+    if(mgr)return send(res,403,{error:'Gestor/parceiro entra por Negócios — Parceiro Up Top, com login individual. A área administrativa é só do administrador central 0001.'});
+    return send(res,401,{error:'Não encontrei esse acesso na área administrativa. Administrador central: entre com 0001 + sua senha. Gestor/parceiro: entre por Negócios.'})}
   if(req.method==='POST'&&p==='/api/gestao/recover-password'){
     return send(res,410,{error:'Recuperação por código de proteção foi removida: a Gestão é só login + senha, sem código de operação/proteção separado. Quem está logado troca a senha dentro da Gestão confirmando a senha atual; sem a senha e sem sessão logada, é preciso restaurar um backup do banco onde o acesso estava salvo.',operation_code_removed:true})}
   if(req.method==='POST'&&p==='/api/password/forgot'){const b=await body(req);
@@ -1556,11 +1579,29 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     return send(res,200,{ok:true,token:makeSession('city_manager',mgr.id,b.device_id),actor:actorPayload(actor),note:'Cadastro ativado: '+(actor?actor.label:'')+'. Você abre só a sua área.'})}
     const s=session(req);
   if(p.startsWith('/api/')&&!s)return send(res,401,{error:'Faça login.'});
+  // v75: proibido serviço/login cruzado. Cada token só abre a própria área:
+  // passageiro/cliente, motorista, lojista, Gestão 0001 ou Negócios
+  // (gestor/parceiro, só motoristas da própria cidade). Exceção somente o
+  // administrador central, com contas separadas e mesma matrícula/acesso;
+  // token de passageiro/motorista nunca abre a Gestão.
+  const crossForbidden=msg=>send(res,403,{error:msg||'Acesso cruzado proibido: entre somente na sua área.',code:'cross_service_forbidden'});
+  if(p.startsWith('/api/driver/')&&s.role!=='driver')return crossForbidden('Só motorista entra na área do motorista.');
+  if(p.startsWith('/api/passenger/')&&s.role!=='passenger')return crossForbidden('Só passageiro entra na área do passageiro.');
+  if(p==='/api/availability'&&s.role!=='passenger')return crossForbidden('Disponibilidade de corrida é só para passageiro.');
+  if(p==='/api/location'&&!['passenger','driver'].includes(s.role))return crossForbidden('Localização só do passageiro ou do motorista, cada um na sua área.');
+  if(['/api/food/restaurant/location','/api/food/restaurants/me','/api/food/restaurants/category','/api/food/menu'].includes(p)&&s.role!=='restaurant')return crossForbidden('Só lojista/estabelecimento entra nesta área.');
+  if(p==='/api/partner/overview'&&s.role!=='city_manager')return crossForbidden('Negócios/Parceiros é só para gestor/parceiro com login individual.');
+  if(p.startsWith('/api/gestao/')){
+    if(s.role==='city_manager'){
+      const partnerAllowed=['/api/gestao/approve-driver','/api/gestao/partners/drivers','/api/gestao/change-password','/api/gestao/city-managers/change-password'];
+      if(!partnerAllowed.includes(p))return crossForbidden('Gestor/parceiro só entra em Negócios, com os motoristas da própria cidade. Administração geral não aparece aqui.');
+    }else if(s.role!=='gestao')return crossForbidden('Gestão é só do administrador central 0001, pelos cinco toques no logo da página do motorista + login.');
+  }
   if(req.method==='POST'&&p==='/api/food/restaurant/location'){const b=await body(req);if(s.role!=='restaurant')return send(res,403,{error:'Só restaurante.'});if(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)||b.lat===null||b.lng===null)return send(res,400,{error:'Ligue o GPS no restaurante para salvar a localização.'});db.prepare('UPDATE food_restaurants SET address=?,lat=?,lng=?,city=COALESCE(NULLIF(?,\'\'),city) WHERE id=?').run(b.address||'',+b.lat,+b.lng,b.city||'',s.uid);const r=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(s.uid);return send(res,200,{ok:true,restaurant:pubRestaurant(r,s),note:'Endereço/GPS do restaurante salvo. A distância da entrega é calculada daqui até o cliente.'})}
   if(req.method==='POST'&&p==='/api/logout'){db.prepare('DELETE FROM sessions WHERE token=?').run((req.headers.authorization||'').replace('Bearer ',''));return send(res,200,{ok:true,note:'Você saiu neste aparelho. Para voltar, entre com seu documento/celular ou e-mail.'})}
   if(req.method==='GET'&&p==='/api/food/restaurants/me'){if(s.role!=='restaurant')return send(res,403,{error:'Só estabelecimento.'});const r=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(s.uid);if(!r)return send(res,401,{error:'Cadastro não encontrado neste servidor. Entre de novo com celular ou e-mail + senha.'});const orders=db.prepare('SELECT * FROM food_orders WHERE restaurant_id=?').all(s.uid),valid=orders.filter(o=>o.status!=='recusado_restaurante');const gestao_negocio={categoria:r.business_type||'restaurante',produtos_catalogo:db.prepare('SELECT COUNT(*) c FROM food_menu_items WHERE restaurant_id=? AND active=1').get(s.uid).c,pedidos_total:orders.length,pedidos_abertos:valid.filter(o=>o.status!=='finalizado').length,pedidos_finalizados:valid.filter(o=>o.status==='finalizado').length,vendas_produtos:money(valid.reduce((a,o)=>a+Math.max(0,(o.items_total||0)-(o.discount||0)),0)),seu_liquido:money(valid.reduce((a,o)=>a+(o.restaurant_net??Math.max(0,(o.items_total||0)-(o.discount||0))*.95),0))};return send(res,200,{...serverTime(),restaurant:pubRestaurant(r,s),gestao_negocio})}
   if(req.method==='POST'&&p==='/api/food/restaurants/category'){const b=await body(req);if(s.role!=='restaurant')return send(res,403,{error:'Só estabelecimento.'});const types=['restaurante','conveniencia','farmacia','mercado','loja','outro_comercio'];if(!types.includes(b.business_type))return send(res,400,{error:'Escolha a categoria do negócio.'});db.prepare('UPDATE food_restaurants SET business_type=?,owner_name=COALESCE(?,owner_name),document=COALESCE(?,document),neighborhood=COALESCE(?,neighborhood),service_area=COALESCE(?,service_area),opening_hours=COALESCE(?,opening_hours) WHERE id=?').run(b.business_type,b.owner_name==null?null:String(b.owner_name).slice(0,160),b.document==null?null:String(b.document).replace(/[^0-9A-Za-z.-]/g,'').slice(0,32),b.neighborhood==null?null:String(b.neighborhood).slice(0,120),b.service_area==null?null:String(b.service_area).slice(0,240),b.opening_hours==null?null:String(b.opening_hours).slice(0,160),s.uid);const r=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(s.uid);return send(res,200,{ok:true,restaurant:pubRestaurant(r,s),note:'Categoria e dados regionais salvos: '+(pubRestaurant(r,s).business_type_label)+' · '+(pubRestaurant(r,s).sales_segment_label)+'. Catálogo e gestão do seu negócio ficam nesta área.'})}
-  if(req.method==='GET'&&p==='/api/gestao/me'){const actor=gestaoActor(s);if(!actor)return send(res,401,{error:'Sessão da Gestão não encontrada neste servidor. Entre de novo com celular ou e-mail + senha.'});return send(res,200,{...serverTime(),actor:actorPayload(actor)})}
+  if(req.method==='GET'&&p==='/api/gestao/me'){const actor=gestaoActor(s);if(!actor||actor.type!=='admin_geral')return send(res,401,{error:'Sessão da Gestão não encontrada neste servidor. Entre de novo com celular ou e-mail + senha.'});return send(res,200,{...serverTime(),actor:actorPayload(actor)})}
   if(req.method==='GET'&&p==='/api/availability'){const lat=u.searchParams.get('lat'),lng=u.searchParams.get('lng'),cat=u.searchParams.get('category')||undefined;const searchQ=u.searchParams.get('q')||u.searchParams.get('search');let city=await resolveCitySearch(searchQ,u.searchParams.get('city'),u.searchParams.get('uf')||u.searchParams.get('state'),u.searchParams.get('city_code'));
     if(lat!==null&&lng!==null&&!searchQ&&!u.searchParams.get('city'))city=await savePassengerCurrentCity(s.uid,+lat,+lng,city);
     if(!city){const me=db.prepare('SELECT current_city,current_uf,current_city_code FROM passengers WHERE id=?').get(s.uid);city=me?cityIdentity(me):null}
@@ -1576,7 +1617,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&p==='/api/location'){const b=await body(req);
     if(s.role==='driver'){if(b.online&&!validGps(b.lat,b.lng))return send(res,400,{error:'GPS obrigatório do motorista: para ficar online, ligue o GPS do celular.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);if(b.online&&(d.status!=='aprovado'||!d.vehicle_approved))return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.'});if(b.online&&driverSignupFeeOverdue(d))return send(res,403,{error:'Taxa de cadastro vencida (prazo de '+DRIVER_SIGNUP_FEE_DAYS+' dias). Pague pelo link de pagamento para voltar a receber chamadas.',signup_fee:await pubDriverSignupFee(d)});if(b.online&&driverOverdueClosing(s.uid))return send(res,403,{error:'Inadimplente: pague a comissão do fechamento vencido para voltar a receber corridas.'});let updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng,b.speed_kmh??(b.speed!=null?+b.speed*3.6:null),b.heading);const taximeter=b.online?updateTaximeter(s.uid,b.lat,b.lng):null;if(b.online)updated=await saveDriverCurrentCity(s.uid,b.lat,b.lng);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),available:driverAvailable(updated),taximeter})}
     if(s.role==='passenger'){const t=now();let city=null;if(Number.isFinite(+b.lat)&&Number.isFinite(+b.lng)){db.prepare('UPDATE passengers SET lat=?,lng=?,loc_at=?,last_seen_at=? WHERE id=?').run(+b.lat,+b.lng,t,t,s.uid);city=await savePassengerCurrentCity(s.uid,+b.lat,+b.lng,{city:b.city,uf:b.uf,code:b.city_code})}else db.prepare('UPDATE passengers SET last_seen_at=? WHERE id=?').run(t,s.uid);return send(res,200,{ok:true,...serverTime(),availability:availabilitySummary(b.lat,b.lng,undefined,city)})}
-    return send(res,200,{ok:true,...serverTime()})}
+    return send(res,403,{error:'Localização só do passageiro ou do motorista, cada um na sua área.',code:'cross_service_forbidden'})}
   if(req.method==='GET'&&p==='/api/driver/closings'){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
     const rows=db.prepare('SELECT * FROM driver_daily_closings WHERE driver_id=? ORDER BY day DESC LIMIT 30').all(s.uid);
     const closings=[];for(const c of rows)closings.push(await pubClosing(c));
@@ -1615,7 +1656,6 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     else if(s.role==='restaurant')rows=db.prepare('SELECT * FROM food_orders WHERE restaurant_id=? ORDER BY id DESC LIMIT 30').all(s.uid);
     else if(s.role==='driver')rows=db.prepare('SELECT * FROM food_orders WHERE driver_id=? ORDER BY id DESC LIMIT 30').all(s.uid);
     else if(s.role==='gestao')rows=db.prepare('SELECT * FROM food_orders ORDER BY id DESC LIMIT 50').all();
-    else if(s.role==='city_manager')rows=db.prepare('SELECT * FROM food_orders ORDER BY id DESC LIMIT 200').all().filter(o=>canGestaoFood(s,o)).slice(0,50);
     else return send(res,403,{error:'Sem acesso a pedidos.'});
     return send(res,200,{orders:rows.map(o=>pubFoodOrder(o,s))})}
   const foodMatch=p.match(/^\/api\/food\/orders\/(\d+)\/(accept-restaurant|reject-restaurant|call-delivery|accept-delivery|reject-delivery|start|finish|confirm-return|messages|pix-confirm)$/);
@@ -1673,7 +1713,6 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
     if(s.role==='passenger')rows=db.prepare('SELECT * FROM rides WHERE passenger_id=? ORDER BY id DESC LIMIT 30').all(s.uid);
     else if(s.role==='driver')rows=db.prepare('SELECT * FROM rides WHERE driver_id=? ORDER BY id DESC LIMIT 30').all(s.uid);
     else if(s.role==='gestao')rows=db.prepare('SELECT * FROM rides ORDER BY id DESC LIMIT 50').all();
-    else if(s.role==='city_manager')rows=db.prepare('SELECT * FROM rides ORDER BY id DESC LIMIT 200').all().filter(r=>canGestaoRide(s,r)).slice(0,50);
     else return send(res,403,{error:'Sem acesso a corridas.'});
     return send(res,200,{rides:rows.map(r=>pubRide(r,s.role==='gestao',s))})}
   if(req.method==='POST'&&p==='/api/scheduled-rides'){const b=await body(req);if(s.role!=='passenger')return send(res,403,{error:'Só passageiro agenda viagem.'});
@@ -1925,6 +1964,17 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
   aprovacoes:{motoristas:gDrivers.filter(d=>d.status!=='aprovado'),restaurantes:restaurants.filter(r=>r.status!=='aprovado').map(r=>pubRestaurant(r,scope&&scope.type!=='brasil'?null:{role:'gestao'}))}}}
 
 const gActor=gestaoActor(s);
+  if(req.method==='GET'&&p==='/api/partner/overview'){
+    // v75: painel Negócios/Parceiros: só gestor/parceiro logado, só motoristas
+    // da própria cidade (parceiro: só a própria base nessa cidade), nunca geral.
+    if(!gActor||s.role!=='city_manager'||gActor.type==='admin_geral')return send(res,403,{error:'Negócios/Parceiros é só para gestor/parceiro com login individual. Administração geral não aparece aqui.'});
+    const city=gActor.city||(gActor.manager&&gActor.manager.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(gActor.manager.city_id):null);
+    const partnerId=gActor.manager&&gActor.manager.partner_id?gActor.manager.partner_id:null;
+    const drivers=city?db.prepare('SELECT * FROM drivers ORDER BY name').all().filter(d=>inCityScope(d,city)&&(!partnerId||d.partner_id===partnerId)):[]; 
+    return send(res,200,{ok:true,actor:actorPayload(gActor),city:city?pubCity(city):null,geral:false,administracao_geral:false,
+      drivers:drivers.map(d=>{const x=pubDriver(d);return{id:x.id,matricula:x.matricula,name:x.name,category:x.category,city:x.city,uf:x.uf,vehicle:x.vehicle,plate:x.plate,status:x.status,online:x.online,vehicle_approved:x.vehicle_approved,partner_id:x.partner_id}}),
+      totals:{drivers:drivers.length,online:drivers.filter(d=>d.online).length,pending:drivers.filter(d=>d.status!=='aprovado').length},
+      note:city?'Painel só dos motoristas de '+city.name+'/'+city.uf+'.':'Sem cidade vinculada: nenhum motorista aparece. Fale com a Gestão 0001.'})}
   if(gActor&&req.method==='GET'&&p==='/api/gestao/backup/status'){
    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral vê o backup.'});
    const count=t=>{try{return db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c}catch(e){return 0}};
@@ -1990,6 +2040,7 @@ const gActor=gestaoActor(s);
     list.sort((a,b)=>(b.veiculos_online-a.veiculos_online)||a.nome.localeCompare(b.nome,'pt-BR'));
     return send(res,200,{ok:true,uf,estado:UF_NAMES[uf],fonte:ibge?'IBGE':'cadastros Up Top (IBGE indisponível agora)',total:list.length,municipios:list.slice(0,300)})}
   if(gActor&&req.method==='GET'&&p==='/api/gestao/overview'){
+    if(gActor.type!=='admin_geral')return send(res,403,{error:'Administração geral é só do administrador central 0001. Gestor/parceiro usa Negócios, só com os motoristas da própria cidade.'});
     const scope=gActor.scope||{type:'brasil'};
     const allDrivers=db.prepare('SELECT * FROM drivers ORDER BY id DESC').all();
     const allRestaurants=db.prepare('SELECT * FROM food_restaurants ORDER BY id DESC').all();
@@ -2172,7 +2223,7 @@ const gActor=gestaoActor(s);
     const b=await body(req);
     
     if(String(b.new_password||'').length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
-    if(gActor.type==='admin_geral'){const g=getSet('gestao');setSet('gestao',{...g,pass_hash:hash(b.new_password)})}
+    if(gActor.type==='admin_geral'){const g=getSet('gestao');setSet('gestao',{...g,pass_hash:hash(b.new_password)});syncCentralAccounts()}
     else db.prepare('UPDATE city_managers SET pass_hash=? WHERE id=?').run(hash(b.new_password),gActor.manager.id);
     const curToken=(req.headers.authorization||'').replace('Bearer ','');
     db.prepare('DELETE FROM sessions WHERE role=? AND uid=? AND token<>?').run(s.role,s.uid,curToken);
@@ -2265,7 +2316,8 @@ const gActor=gestaoActor(s);
   if(gActor&&req.method==='POST'&&p==='/api/gestao/approve-driver'){
     const b=await body(req),driver=db.prepare('SELECT * FROM drivers WHERE id=?').get(+b.driver_id);
     if(!driver)return send(res,404,{error:'Motorista não encontrado.'});
-    if(gActor.type!=='admin_geral'&&!scopeOk(driver,gActor.scope))return send(res,403,{error:'Você só aprova motorista da sua cidade ('+scopeLabel(gActor.scope)+').'}); // v70 sem atalho parceiro
+    if(gActor.type!=='admin_geral'&&!scopeOk(driver,gActor.scope))return send(res,403,{error:'Você só aprova motorista da sua cidade ('+scopeLabel(gActor.scope)+').'});
+    if(gActor.type!=='admin_geral'&&gActor.manager&&gActor.manager.partner_id&&(driver.partner_id||null)!==gActor.manager.partner_id)return send(res,403,{error:'Parceiro só aprova motorista da própria base, na própria cidade.'});
     // v73/v74: sem código/senha; foto/vídeo opcionais. Imediata só até 15 anos;
     // manual Gestão não bloqueia sem mídia e aceita Economic 16-20 anos.
     const immediate=b.immediate===true||b.approval_mode==='imediata'||b.approval_mode==='immediate';
@@ -2279,7 +2331,7 @@ const gActor=gestaoActor(s);
   if(gActor&&req.method==='POST'&&p==='/api/gestao/approve-restaurant'){
     const b=await body(req),rest=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(+b.restaurant_id);
     if(!rest)return send(res,404,{error:'Estabelecimento não encontrado.'});
-    if(gActor.type!=='admin_geral'&&!scopeOk(rest,gActor.scope))return send(res,403,{error:'Você só aprova estabelecimento da sua área ('+scopeLabel(gActor.scope)+').'});
+    if(gActor.type!=='admin_geral')return send(res,403,{error:'Gestor/parceiro só aprova motorista da própria cidade em Negócios. Estabelecimento é só da Gestão 0001.'});
     db.prepare("UPDATE food_restaurants SET status='aprovado' WHERE id=?").run(rest.id);return send(res,200,{ok:true})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/driver-registration'){
     if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral (Gestão 0001) altera a fase inicial de cadastro de motoristas.'});
