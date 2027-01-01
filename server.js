@@ -517,7 +517,7 @@ function findByLoginId(table,idRaw){
 }
 function emailTaken(table,email,exceptId){if(!email)return false;const r=db.prepare(`SELECT id FROM ${table} WHERE lower(email)=?`).get(email);return !!(r&&r.id!==exceptId)}
 function partnerOfDriver(d){return d&&d.partner_id?db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(d.partner_id):null}
-function pubPartner(x){if(!x)return null;const city=x.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(x.city_id):null;const mgr=x.manager_id?db.prepare('SELECT * FROM city_managers WHERE id=?').get(x.manager_id):null;const drivers=db.prepare('SELECT id,matricula,name,category,city,uf,vehicle,plate,status,online FROM drivers WHERE partner_id=? ORDER BY name').all(x.id);const fin=db.prepare("SELECT * FROM rides WHERE partner_id=? AND status='finalizada'").all(x.id);return{id:x.id,brand_name:x.brand_name,owner_name:x.owner_name,logo:x.logo||null,city_id:x.city_id,city:city?pubCity(city):{name:x.city,uf:x.uf},city_name:x.city,uf:x.uf,phone:x.phone||null,email:x.email||null,login:x.login||null,manager_id:x.manager_id,manager:mgr?pubCityManager(mgr):null,status:x.status,comissao_parceiro_pct:5,comissao_uptop_pct:5,split_pct:{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2},motoristas:drivers,motoristas_total:drivers.length,motoristas_online:drivers.filter(d=>d.online).length,ganhos:{corridas_finalizadas:fin.length,faturamento:money(fin.reduce((a,r)=>a+(r.final_price||0)+(r.cashback_used||0),0)),parceiro_5:money(fin.reduce((a,r)=>a+(r.partner_share||0),0)),uptop_5:money(fin.reduce((a,r)=>a+(r.platform_share||0),0))},created_at:x.created_at,created_at_br:fmtBR(x.created_at)}}
+function pubPartner(x,scope=null){/*v70 parceiro escopado*/if(!x)return null;const city=x.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(x.city_id):null;const mgr=x.manager_id?db.prepare('SELECT * FROM city_managers WHERE id=?').get(x.manager_id):null;const drivers=db.prepare('SELECT id,matricula,name,category,city,uf,vehicle,plate,status,online FROM drivers WHERE partner_id=? ORDER BY name').all(x.id).filter(d=>!scope||scope.type==='brasil'||scopeOk(d,scope));const fin=db.prepare("SELECT * FROM rides WHERE partner_id=? AND status='finalizada'").all(x.id).filter(r=>!scope||scope.type==='brasil'||scopeOk({city:r.origin_city,uf:r.origin_uf},scope)); return{id:x.id,brand_name:x.brand_name,owner_name:x.owner_name,logo:x.logo||null,city_id:x.city_id,city:city?pubCity(city):{name:x.city,uf:x.uf},city_name:x.city,uf:x.uf,phone:x.phone||null,email:x.email||null,login:x.login||null,manager_id:x.manager_id,manager:mgr?pubCityManager(mgr):null,status:x.status,comissao_parceiro_pct:5,comissao_uptop_pct:5,split_pct:{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2},motoristas:drivers,motoristas_total:drivers.length,motoristas_online:drivers.filter(d=>d.online).length,ganhos:{corridas_finalizadas:fin.length,faturamento:money(fin.reduce((a,r)=>a+(r.final_price||0)+(r.cashback_used||0),0)),parceiro_5:money(fin.reduce((a,r)=>a+(r.partner_share||0),0)),uptop_5:money(fin.reduce((a,r)=>a+(r.platform_share||0),0))},created_at:x.created_at,created_at_br:fmtBR(x.created_at)}}
 function normVehicleType(v,model){const x=normPlace(v||'');if(/moto|motocicleta|ciclomotor|motoneta/.test(x))return'moto';if(/carro|automovel|automóvel|passeio|caminhonete|utilitario|utilitário/.test(x))return'carro';const m=normPlace(model||'');if(/\b(moto|motocicleta|cg|fan|titan|biz|pop|bros|xre|fazer|factor|crosser|lander|tenere|pcx|nmax|burgman|sh ?150|elite|neo|mt ?03|mt ?07|cb ?300|twister|fazer ?250)\b/.test(m))return'moto';return m?'carro':''}
 function executiveModelAdequate(model){const m=' '+normPlace(model)+' ';return /(bmw|mercedes|audi|volvo|land rover|range rover|jaguar|porsche|lexus|corolla|civic|sentra|cruze|jetta|passat|fusion|accord|camry|sonata|azera|elantra|cerato|virtus|onix plus|prisma|compass|commander|renegade|tracker|t-cross|tcross|nivus|taos|creta|hr-v|hrv|kicks|duster|captur|tiggo|equinox|territory|corolla cross|fastback|pulse|kardian|2008|3008|c4 cactus|aircross|asx|outlander|eclipse cross|rav4|cr-v|crv|sorento|sportage|tucson|santa fe|trailblazer|s10|hilux|ranger|amarok|frontier|l200|toro|montana|strada cabine dupla|saveiro cabine dupla)/.test(m)}
 function driverCategoryEligibility(b,year){
@@ -1046,7 +1046,7 @@ function nextGestaoCode(){const rows=db.prepare("SELECT gestao_code FROM city_ma
 function ensureGestaoCodes(){const rows=db.prepare("SELECT id FROM city_managers WHERE (gestao_code IS NULL OR gestao_code='') AND status='ativo' ORDER BY id").all();for(const r of rows)db.prepare('UPDATE city_managers SET gestao_code=? WHERE id=?').run(nextGestaoCode(),r.id)}
 for(const r of db.prepare("SELECT id,gestao_code FROM city_managers WHERE gestao_code IS NOT NULL AND gestao_code<>''").all()){const n=parseInt(String(r.gestao_code).replace(/\D/g,''),10);if(n>1)db.prepare('UPDATE city_managers SET gestao_code=? WHERE id=?').run(gestaoCodeLabel(n),r.id)}
 ensureGestaoCodes();
-function managerScope(m){if(!m)return{type:'brasil'};if(m.scope_type==='estado')return{type:'estado',uf:String(m.uf||'').toUpperCase()};const city=db.prepare('SELECT * FROM cities WHERE id=?').get(m.city_id);return{type:'cidade',city:city||null,uf:city?city.uf:String(m.uf||'').toUpperCase()}}
+function managerScope(m){/*v70 fail-closed: sem gestor, sem área (nunca Brasil)*/if(!m)return{type:'cidade',city:null,uf:''}; if(m.scope_type==='estado')return{type:'estado',uf:String(m.uf||'').toUpperCase()};const city=db.prepare('SELECT * FROM cities WHERE id=?').get(m.city_id);return{type:'cidade',city:city||null,uf:city?city.uf:String(m.uf||'').toUpperCase()}}
 function scopeOk(row,scope){if(!scope||scope.type==='brasil')return true;if(!row)return false;if(scope.type==='estado')return String(row.uf||'').toUpperCase()===scope.uf;return inCityScope(row,scope.city)}
 function scopeLabel(scope){if(!scope||scope.type==='brasil')return 'Brasil — todos os estados e municípios';if(scope.type==='estado')return (UF_NAMES[scope.uf]||scope.uf)+'/'+scope.uf+' — estado inteiro';return scope.city?scope.city.name+'/'+scope.city.uf:'município'}
 // Municípios reais do IBGE (API pública, sem chave/custo), cache longo; sem
@@ -1074,7 +1074,7 @@ function activeCityManagers(cityId){return db.prepare("SELECT COUNT(*) c FROM ci
 function pubCity(c){if(!c)return null;const max=cityMaxManagers(c);return{id:c.id,name:c.name,uf:c.uf,population:c.population,is_capital:!!c.is_capital,max_managers:max,limit_label:cityManagerLimitLabel(c),acesso_liberado:true,cadastro_passageiro_motorista_liberado:true,limite_populacao:null,aprovacao_cidade_necessaria:false,aprovacao_automatica:cityManagerAutoApproved(c),gestor_aprovacao_automatica:cityManagerAutoApproved(c),access_label:cityAccessLabel(),active_managers:activeCityManagers(c.id),created_at:c.created_at,created_at_br:fmtBR(c.created_at),updated_at:c.updated_at||null,updated_at_br:fmtBR(c.updated_at)}}
 function pubCityManager(m){if(!m)return null;ensureGestaoCodes();const mm=db.prepare('SELECT * FROM city_managers WHERE id=?').get(m.id)||m;const city=mm.city_id?db.prepare('SELECT * FROM cities WHERE id=?').get(mm.city_id):null;const scope=managerScope(mm);return{id:mm.id,city_id:mm.city_id,city:pubCity(city),scope_type:scope.type,uf:scope.uf||null,area_label:scopeLabel(scope),gestao_code:mm.gestao_code,name:mm.name,login:mm.login,phone:mm.phone||null,email:mm.email||null,role:mm.role,role_label:scope.type==='estado'?'Gestor do estado':(mm.role==='diretor'?'Diretor da cidade':'Gestor/Cidade'),status:mm.status,convite_pendente:!!mm.invite_hash,created_at:mm.created_at,created_at_br:fmtBR(mm.created_at),revoked_at:mm.revoked_at||null,revoked_at_br:fmtBR(mm.revoked_at),last_login_at:mm.last_login_at||null,last_login_at_br:fmtBR(mm.last_login_at)}}
 function inCityScope(row,city){
- if(!city)return true;if(!row)return false;
+ if(!city)return false;if(!row)return false; // v70: cidade do gestor ausente = nada visível
  const rowCity=normPlace(row.city),target=normPlace(city.name),uf=String(city.uf||'').toLowerCase(),rowUf=String(row.uf||'').toLowerCase();
  if(rowUf&&rowUf!==uf)return false;
  return rowCity===target||rowCity===target+' '+uf||rowCity===target+' '+normPlace(city.uf);
@@ -1098,7 +1098,7 @@ function actorPayload(actor){
  return{type:actor.type,gestao_code:actor.gestao_code||(actor.type==='admin_geral'?'Gestão 0001':null),label:actor.label,city:actor.city?pubCity(actor.city):null,
   scope:actor.scope?{type:actor.scope.type,uf:actor.scope.uf||null,city:actor.scope.city?pubCity(actor.scope.city):null,label:scopeLabel(actor.scope)}:null,
   manager:actor.manager?pubCityManager(actor.manager):null,
-  can_manage_cities:actor.type==='admin_geral',can_change_fares:actor.type==='admin_geral',partner:actor.manager&&actor.manager.partner_id?pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(actor.manager.partner_id)):null};
+  can_manage_cities:actor.type==='admin_geral',can_change_fares:actor.type==='admin_geral',partner:actor.manager&&actor.manager.partner_id?pubPartner(db.prepare('SELECT * FROM partners WHERE id=?').get(actor.manager.partner_id),actor.scope):null};
 }
 const normGestaoLogin=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');
 function isGestaoAdminIdentifier(g,idRaw){if(!g)return false;const id=String(idRaw||'').trim(),n=normGestaoLogin(id);
@@ -1163,26 +1163,18 @@ function clearFictitiousDrivers(actor){
 function canGestaoRide(s,ride){
  const actor=gestaoActor(s);if(!actor||!ride)return false;
  if(actor.type==='admin_geral')return true;
- const partnerId=actor.manager&&actor.manager.partner_id;
- if(partnerId&&ride.partner_id===partnerId)return true;
- if(scopeOk({city:ride.origin_city,uf:ride.origin_uf},actor.scope))return true;
- if(!ride.driver_id)return false;
- const driver=db.prepare('SELECT city,uf,current_city,current_uf,partner_id FROM drivers WHERE id=?').get(ride.driver_id);
- if(!driver)return false;
- if(partnerId&&driver.partner_id===partnerId)return true;
- return scopeOk(driver,actor.scope)||scopeOk({city:driver.current_city,uf:driver.current_uf},actor.scope);
+ // v70: gestor de cidade só vê corrida que começa na cidade dele.
+ // Sem atalho por parceiro, cidade de cadastro ou cidade atual do motorista.
+ return scopeOk({city:ride.origin_city,uf:ride.origin_uf},actor.scope);
 }
 function canGestaoFood(s,order){
  const actor=gestaoActor(s);if(!actor||!order)return false;
  if(actor.type==='admin_geral')return true;
+ // v70: só pedido da cidade do gestor (coleta, entrega ou estabelecimento).
  if(scopeOk({city:order.pickup_city,uf:order.pickup_uf},actor.scope))return true;
  if(scopeOk({city:order.delivery_city,uf:order.delivery_uf},actor.scope))return true;
  const rest=order.restaurant_id?db.prepare('SELECT city,uf FROM food_restaurants WHERE id=?').get(order.restaurant_id):null;
- if(rest&&scopeOk(rest,actor.scope))return true;
- const driver=order.driver_id?db.prepare('SELECT city,uf,current_city,current_uf,partner_id FROM drivers WHERE id=?').get(order.driver_id):null;
- const partnerId=actor.manager&&actor.manager.partner_id;
- if(driver&&partnerId&&driver.partner_id===partnerId)return true;
- return !!(driver&&(scopeOk(driver,actor.scope)||scopeOk({city:driver.current_city,uf:driver.current_uf},actor.scope)));
+ return !!(rest&&scopeOk(rest,actor.scope));
 }
 function partnerByKey(req){const key=req.headers['x-partner-key']||'';if(!key)return null;return db.prepare("SELECT * FROM partners WHERE api_key_hash=? AND status='ativo'").get(hash(key))||null}
 function externalDriver(partner,externalId){return db.prepare('SELECT * FROM drivers WHERE partner_id=? AND external_id=?').get(partner.id,String(externalId))}
@@ -1819,6 +1811,8 @@ function spHour(iso){return +new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE
 function tzOffsetMs(date){const parts={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(date))parts[x.type]=x.value;return Date.UTC(+parts.year,+parts.month-1,+parts.day,+parts.hour%24,+parts.minute,+parts.second)-Math.floor(date.getTime()/1000)*1000}
 function spMidnight(y,m,d){const utc=Date.UTC(y,m-1,d);return new Date(utc-tzOffsetMs(new Date(utc)))}
 function parseValidity(v){if(!v)return null;const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(Date.UTC(+m[1],+m[2]-1,+m[3],3));m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);if(m)return new Date(Date.UTC(+m[3],+m[2]-1,+m[1],3));return null}
+function waDigits(phone){let d=String(phone||'').replace(/\D/g,'');if(d.startsWith('0055'))d=d.slice(2);if(d.length===10||d.length===11)d='55'+d;return d.length>=12&&d.length<=13?d:''}
+function driverApprovedWhatsApp(driver){if(!driver)return null;const msg='Olá, '+(driver.name||'motorista')+'! Aqui é a Central de Atendimento da Up Top Brasil. Seu cadastro de motorista foi aprovado'+(driver.matricula?' (matrícula '+driver.matricula+')':'')+'. Você já pode entrar no aplicativo como motorista, ativar a localização e ficar online para receber chamadas. Qualquer dúvida, fale com a Central por este WhatsApp. Seja bem-vindo à Up Top Brasil!';const to=waDigits(driver.phone);return{central:'Central de Atendimento Up Top Brasil',central_phone_display:PUBLIC_CONTACT.phone_display,to_phone:driver.phone||null,message:msg,url:to?'https://wa.me/'+to+'?text='+encodeURIComponent(msg):null}}
 function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type==='brasil'){const scopeCity=scope&&scope.type==='cidade'?scope.city:null;
  const nowD=new Date(),todayKey=spKey(nowD),[ty,tm,td]=todayKey.split('-').map(Number);
  const dayStart=spMidnight(ty,tm,td);
@@ -1826,10 +1820,10 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
  const weekStart=spMidnight(ty,tm,td-dow),monthStart=spMidnight(ty,tm,1);
  const allDrivers=db.prepare('SELECT * FROM drivers ORDER BY id DESC').all();
  const allRestaurants=db.prepare('SELECT * FROM food_restaurants ORDER BY id DESC').all();
- const drivers=scope?allDrivers.filter(d=>scopeOk(d,scope)||(scope.partner_id&&d.partner_id===scope.partner_id)):allDrivers;
+ const drivers=scope?allDrivers.filter(d=>scopeOk(d,scope)):allDrivers; // v70 sem atalho parceiro
  const restaurants=scope?allRestaurants.filter(r=>scopeOk(r,scope)):allRestaurants;
  const driverIds=new Set(drivers.map(d=>d.id)),restaurantIds=new Set(restaurants.map(r=>r.id));
- const rides=db.prepare('SELECT * FROM rides ORDER BY id DESC').all().filter(r=>!scope||scope.type==='brasil'||driverIds.has(r.driver_id)||scopeOk({city:r.origin_city,uf:r.origin_uf},scope)||(scope.partner_id&&r.partner_id===scope.partner_id));
+ const rides=db.prepare('SELECT * FROM rides ORDER BY id DESC').all().filter(r=>!scope||scope.type==='brasil'||scopeOk({city:r.origin_city,uf:r.origin_uf},scope)); // v70 só origem na cidade
  const food=db.prepare('SELECT * FROM food_orders ORDER BY id DESC').all().filter(o=>!scope||scope.type==='brasil'||restaurantIds.has(o.restaurant_id)||scopeOk({city:o.pickup_city,uf:o.pickup_uf},scope)||scopeOk({city:o.delivery_city,uf:o.delivery_uf},scope));
  const passengerIds=new Set([...rides.map(r=>r.passenger_id),...food.map(o=>o.passenger_id)]);
  const passengers=db.prepare('SELECT * FROM passengers').all().filter(p=>!scope||scope.type==='brasil'||passengerIds.has(p.id));
@@ -1898,8 +1892,8 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
  const cidadesCadastradas=db.prepare('SELECT * FROM cities ORDER BY uf,name').all().filter(c=>scopeOk({city:c.name,uf:c.uf},scope));
  const gestoresArea=db.prepare('SELECT * FROM city_managers ORDER BY id').all().filter(m=>{const ms=managerScope(m);if(!scope||scope.type==='brasil')return true;if(scope.type==='estado')return ms.uf===scope.uf;return ms.type==='cidade'&&ms.city&&scope.city&&ms.city.id===scope.city.id});
  return{scope:scope?{type:scope.type,uf:scope.uf||null,city:scopeCity?pubCity(scopeCity):null,label:scopeLabel(scope)}:{type:'brasil',label:scopeLabel(null)},scope_city:scopeCity?pubCity(scopeCity):null,
-  brasil:{estados:UFS.filter(uf=>!scope||scope.type==='brasil'||scope.uf===uf).map(uf=>({uf,nome:UF_NAMES[uf],veiculos_online:(porEstadoMap[uf]||{}).total||0,livres:(porEstadoMap[uf]||{}).livres||0,ocupados:(porEstadoMap[uf]||{}).ocupados||0,em_movimento:(porEstadoMap[uf]||{}).em_movimento||0,parados:(porEstadoMap[uf]||{}).parados||0,gps_atualizado:(porEstadoMap[uf]||{}).gps_atualizado||0,municipios_cadastrados:cidadesCadastradas.filter(c=>c.uf===uf).length,gestores:gestoresArea.filter(m=>managerScope(m).uf===uf).length})),
-   municipios_cadastrados:cidadesCadastradas.map(pubCity),gestores:gestoresArea.map(pubCityManager)},split_pct:SPLIT,split_parceiro_pct:{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2},parceiros:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>scopeOk({city:x.city,uf:x.uf},scope)).map(pubPartner),
+  brasil:{estados:UFS.filter(uf=>!scope||scope.type==='brasil'||(scope.type==='estado'&&scope.uf===uf)).map(uf=>({uf,nome:UF_NAMES[uf],veiculos_online:(porEstadoMap[uf]||{}).total||0,livres:(porEstadoMap[uf]||{}).livres||0,ocupados:(porEstadoMap[uf]||{}).ocupados||0,em_movimento:(porEstadoMap[uf]||{}).em_movimento||0,parados:(porEstadoMap[uf]||{}).parados||0,gps_atualizado:(porEstadoMap[uf]||{}).gps_atualizado||0,municipios_cadastrados:cidadesCadastradas.filter(c=>c.uf===uf).length,gestores:gestoresArea.filter(m=>managerScope(m).uf===uf).length})),
+   municipios_cadastrados:cidadesCadastradas.map(pubCity),gestores:gestoresArea.map(pubCityManager)},split_pct:(!scope||scope.type==='brasil')?SPLIT:null,split_parceiro_pct:(!scope||scope.type==='brasil')?{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2}:null,geral_restrito_administrador:!!(scope&&scope.type!=='brasil'),parceiros:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>scopeOk({city:x.city,uf:x.uf},scope)).map(x=>pubPartner(x,scope)),
   periodos:{dia:period(dayStart),semana:period(weekStart),mes:period(monthStart),total:period(new Date(0))},
   graficos:{dia:daySeries,semana:weekSeries,mes:monthSeries},
   online:{atualizado_em:now(),atualizado_em_br:fmtBR(now()),total:online.length,disponiveis:online.filter(d=>d.disponivel).length,ocupados:online.filter(d=>d.ocupado).length,
@@ -1961,6 +1955,7 @@ const gActor=gestaoActor(s);
     'Content-Disposition':'attachment; filename="up-top-backup-completo.db"','Content-Length':data.length});
    return res.end(data)}
   if(gActor&&req.method==='GET'&&p==='/api/gestao/devices'){
+   if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral vê os aparelhos vinculados. Gestor de cidade só vê os dados da cidade dele.'}); // v70
    const rows=db.prepare('SELECT role,uid,device_id,created_at,last_seen_at FROM devices ORDER BY last_seen_at DESC LIMIT 200').all();
    const nameOf=(role,uid)=>{try{const t={passenger:'passengers',driver:'drivers',restaurant:'food_restaurants',city_manager:'city_managers'}[role];if(!t)return role==='gestao'?'Gestão (administrador geral)':role;const r=db.prepare(`SELECT name FROM ${t} WHERE id=?`).get(uid);return r?r.name:role+' #'+uid}catch(e){return role}};
    return send(res,200,{devices:rows.map(d=>({...d,name:nameOf(d.role,d.uid),last_seen_at_br:fmtBR(d.last_seen_at),created_at_br:fmtBR(d.created_at)}))})}
@@ -2001,7 +1996,7 @@ const gActor=gestaoActor(s);
     const scope=gActor.scope||{type:'brasil'};
     const allDrivers=db.prepare('SELECT * FROM drivers ORDER BY id DESC').all();
     const allRestaurants=db.prepare('SELECT * FROM food_restaurants ORDER BY id DESC').all();
-    const drivers=allDrivers.filter(d=>scopeOk(d,scope)||(scope.partner_id&&d.partner_id===scope.partner_id));
+    const drivers=allDrivers.filter(d=>scopeOk(d,scope)); // v70
     const restaurants=allRestaurants.filter(r=>scopeOk(r,scope));
     const driverIds=new Set(drivers.map(d=>d.id)),restaurantIds=new Set(restaurants.map(r=>r.id));
     const rides=db.prepare('SELECT * FROM rides ORDER BY id DESC').all().filter(r=>scope.type==='brasil'||canGestaoRide(s,r));
@@ -2010,11 +2005,11 @@ const gActor=gestaoActor(s);
     const cities=db.prepare('SELECT * FROM cities ORDER BY uf,name').all().filter(c=>scopeOk({city:c.name,uf:c.uf},scope));
     const managers=db.prepare('SELECT * FROM city_managers ORDER BY id').all().filter(m=>{const ms=managerScope(m);if(scope.type==='brasil')return true;if(scope.type==='estado')return ms.uf===scope.uf;return ms.type==='cidade'&&ms.city&&scope.city&&ms.city.id===scope.city.id});
     return send(res,200,{...serverTime(),actor:actorPayload(gActor),scope_city:scope.type==='cidade'?pubCity(scope.city):null,
-      cities:cities.map(pubCity),city_managers:managers.map(pubCityManager),password_reset_requests:scopedResetRequests(gActor),partners:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>scopeOk({city:x.city,uf:x.uf},scope)).map(pubPartner),
+      cities:cities.map(pubCity),city_managers:managers.map(pubCityManager),password_reset_requests:scopedResetRequests(gActor),partners:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>scopeOk({city:x.city,uf:x.uf},scope)).map(x=>pubPartner(x,scope)),
       drivers:drivers.map(pubDriver),rides:rides.slice(0,50).map(r=>pubRide(r,gActor.type==='admin_geral',s)),
-      restaurants:restaurants.map(r=>pubRestaurant(r,gActor.type==='admin_geral'?{role:'gestao'}:null)),food_orders:foodOrders.slice(0,50).map(o=>pubFoodOrder(o,s)),service_locks:getServiceLocks(),
-      fares:getSet('fares'),food_fees:foodFees(),food_min_order:FOOD_MIN_ORDER,food_split:getSet('food_split'),driver_registration:driverRegistrationConfig(),registration_campaign:registrationCampaignConfig(),cashback_pct:gActor.type==='admin_geral'?getSet('cashback_pct'):null,
-      driver_closings:await (async()=>{processDailyClosings();const rows=db.prepare('SELECT * FROM driver_daily_closings ORDER BY day DESC,id DESC LIMIT 100').all().filter(c=>driverIds.has(c.driver_id));const out=[];for(const c of rows)out.push(await pubClosing(c));return out})(),platform_pix_cadastrado:!!platformPix(),mapbox:mapboxStatus(),auth_mode:'login_senha',operation_code_required:false,dashboard:gestaoDashboard(scope,gActor.type==='admin_geral'),
+      restaurants:restaurants.map(r=>pubRestaurant(r,gActor.type==='admin_geral'?{role:'gestao'}:null)),food_orders:foodOrders.slice(0,50).map(o=>pubFoodOrder(o,s)),service_locks:gActor.type==='admin_geral'?getServiceLocks():null,geral_restrito_administrador:gActor.type!=='admin_geral',
+      fares:gActor.type==='admin_geral'?getSet('fares'):null,food_fees:gActor.type==='admin_geral'?foodFees():null,food_min_order:gActor.type==='admin_geral'?FOOD_MIN_ORDER:null,food_split:gActor.type==='admin_geral'?getSet('food_split'):null,driver_registration:gActor.type==='admin_geral'?driverRegistrationConfig():null,registration_campaign:gActor.type==='admin_geral'?registrationCampaignConfig():null,cashback_pct:gActor.type==='admin_geral'?getSet('cashback_pct'):null,
+      driver_closings:await (async()=>{processDailyClosings();const rows=db.prepare('SELECT * FROM driver_daily_closings ORDER BY day DESC,id DESC LIMIT 100').all().filter(c=>driverIds.has(c.driver_id));const out=[];for(const c of rows)out.push(await pubClosing(c));return out})(),platform_pix_cadastrado:gActor.type==='admin_geral'?!!platformPix():null,mapbox:gActor.type==='admin_geral'?mapboxStatus():null,auth_mode:'login_senha',operation_code_required:false,dashboard:gestaoDashboard(scope,gActor.type==='admin_geral'),
       totals:{rides:finRides.length,revenue:money(finRides.reduce((a,r)=>a+(r.final_price||0),0)),drivers:money(finRides.reduce((a,r)=>a+(r.driver_share||0),0)),guarantee:money(finRides.reduce((a,r)=>a+(r.guarantee||0),0)),platform:money(finRides.reduce((a,r)=>a+(r.platform_share||0),0)),legal:money(finRides.reduce((a,r)=>a+(r.legal_share||0),0)),partner:money(finRides.reduce((a,r)=>a+(r.partner_share||0),0))}})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/protection-code'){
     return send(res,410,{error:'Código de operação/proteção removido: a Gestão é só login + senha. Ação sensível confirma a senha atual de quem está logado.',operation_code_removed:true})}
@@ -2274,10 +2269,11 @@ const gActor=gestaoActor(s);
   if(gActor&&req.method==='POST'&&p==='/api/gestao/approve-driver'){
     const b=await body(req),driver=db.prepare('SELECT * FROM drivers WHERE id=?').get(+b.driver_id);
     if(!driver)return send(res,404,{error:'Motorista não encontrado.'});
-    if(gActor.type!=='admin_geral'&&!scopeOk(driver,gActor.scope)&&!(gActor.manager&&gActor.manager.partner_id&&driver.partner_id===gActor.manager.partner_id))return send(res,403,{error:'Você só aprova motorista da sua área ('+scopeLabel(gActor.scope)+').'});
+    if(gActor.type!=='admin_geral'&&!scopeOk(driver,gActor.scope))return send(res,403,{error:'Você só aprova motorista da sua cidade ('+scopeLabel(gActor.scope)+').'}); // v70 sem atalho parceiro
     if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
     db.prepare("UPDATE drivers SET status='aprovado',vehicle_approved=1 WHERE id=?").run(driver.id);
-    return send(res,200,{ok:true,driver:pubDriver(db.prepare('SELECT * FROM drivers WHERE id=?').get(driver.id))})}
+    const approved=pubDriver(db.prepare('SELECT * FROM drivers WHERE id=?').get(driver.id));
+    return send(res,200,{ok:true,driver:approved,whatsapp_central:driverApprovedWhatsApp(approved),note:'Motorista aprovado. Use o botão WhatsApp da Central para enviar a mensagem de aprovação ao motorista.'})}
   if(gActor&&req.method==='POST'&&p==='/api/gestao/approve-restaurant'){
     const b=await body(req),rest=db.prepare('SELECT * FROM food_restaurants WHERE id=?').get(+b.restaurant_id);
     if(!rest)return send(res,404,{error:'Estabelecimento não encontrado.'});
@@ -2302,4 +2298,4 @@ const gActor=gestaoActor(s);
  }catch(e){send(res,e.status||400,{error:e.message,...(e.code?{code:e.code}:{})})}
 });
 if(require.main===module)server.listen(PORT,()=>console.log(`Up Top Brasil em http://localhost:${PORT}`));
-module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,callRoundMaxKm,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validCpf,serverFinalKm,persistenceStatus,driverAutoApproval,driverCategoryEligibility,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED};
+module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,callRoundMaxKm,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validCpf,serverFinalKm,persistenceStatus,driverAutoApproval,driverCategoryEligibility,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED,scopeOk,managerScope};
