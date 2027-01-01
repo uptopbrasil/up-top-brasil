@@ -15,7 +15,7 @@
 //   é recusada e o snapshot bom NÃO é sobrescrito.
 // - restore valida sha256/tamanho ANTES de tocar no arquivo local e grava via
 //   arquivo temporário + rename, para nunca deixar um .db parcial no lugar.
-const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),zlib=require('zlib'); // v80 snapshot comprimido (gzip): banco de 1 milhão de cadastros sobe/desce muito menor no plano gratuito
 const mode=process.argv[2],file=process.argv[3];
 const generationArg=process.argv[4]==null?null:Number(process.argv[4]);
 const url=process.env.DATABASE_URL||'';
@@ -35,10 +35,10 @@ const ssl=/sslmode=require|neon\.tech|supabase\.co|render\.com/.test(url)?{rejec
   if(mode==='restore'){
    const r=await c.query('SELECT data,sha256,bytes,generation,updated_at FROM uptop_db_snapshot WHERE id=1');
    if(!r.rows.length){console.log(JSON.stringify({ok:true,restored:false,generation:0,reason:'sem snapshot ainda'}));return}
-   const data=r.rows[0].data;
+   let data=r.rows[0].data;const storedSha=r.rows[0].sha256;if(data&&data.length>2&&data[0]===0x1f&&data[1]===0x8b)data=zlib.gunzipSync(data); // v80 aceita snapshot gzip e antigo sem compressão
    const sha=crypto.createHash('sha256').update(data).digest('hex');
-   if(r.rows[0].sha256&&sha!==r.rows[0].sha256)throw new Error('snapshot do banco externo com integridade inválida; restauração recusada');
-   if(r.rows[0].bytes&&Number(r.rows[0].bytes)!==data.length)throw new Error('snapshot do banco externo incompleto; restauração recusada');
+   if(storedSha&&sha!==storedSha)throw new Error('snapshot do banco externo com integridade inválida; restauração recusada');
+   if(r.rows[0].bytes&&Number(r.rows[0].bytes)!==data.length&&!(r.rows[0].data[0]===0x1f&&r.rows[0].data[1]===0x8b))throw new Error('snapshot do banco externo incompleto; restauração recusada');
    if(!data||!data.length)throw new Error('snapshot do banco externo vazio; restauração recusada');
    fs.mkdirSync(path.dirname(file),{recursive:true});
    const tmp=file+'.restore-'+process.pid;
@@ -51,9 +51,9 @@ const ssl=/sslmode=require|neon\.tech|supabase\.co|render\.com/.test(url)?{rejec
   }else if(mode==='backup'){
    if(!Number.isSafeInteger(generationArg)||generationArg<=0)
     throw new Error('backup recusado: geração monotônica obrigatória (inteiro positivo); snapshot bom preservado');
-   const data=fs.readFileSync(file);
-   if(!data.length)throw new Error('backup recusado: arquivo local vazio; snapshot bom preservado');
-   const sha=crypto.createHash('sha256').update(data).digest('hex');
+   const raw=fs.readFileSync(file);const data=zlib.gzipSync(raw,{level:6}); // v80 comprime antes de enviar
+   if(!raw.length)throw new Error('backup recusado: arquivo local vazio; snapshot bom preservado');
+   const sha=crypto.createHash('sha256').update(raw).digest('hex');
    // Condicional na própria escrita: se outra instância já gravou geração
    // maior/igual, o UPDATE não acontece (0 linhas) e nada é sobrescrito.
    const r=await c.query(`INSERT INTO uptop_db_snapshot(id,data,sha256,bytes,generation,updated_at)

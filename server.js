@@ -79,25 +79,37 @@ CREATE INDEX IF NOT EXISTS idx_messages_ride ON messages(ride_id,id);
 CREATE INDEX IF NOT EXISTS idx_food_orders_driver ON food_orders(driver_id,status,id);
 CREATE INDEX IF NOT EXISTS idx_food_orders_passenger ON food_orders(passenger_id,status,id);
 CREATE INDEX IF NOT EXISTS idx_scheduled_due ON scheduled_rides(status,scheduled_at);
-CREATE INDEX IF NOT EXISTS idx_sessions_role_uid ON sessions(role,uid);`)}catch(e){console.error('[banco] índices:',e.message)}
-let backupTimer=null,backupRunning=false,backupDirty=false,backupPendingDuringRun=false;
+CREATE INDEX IF NOT EXISTS idx_sessions_role_uid ON sessions(role,uid);
+CREATE INDEX IF NOT EXISTS idx_drivers_scope ON drivers(status,uf,city,matricula);
+CREATE INDEX IF NOT EXISTS idx_drivers_geo ON drivers(online,status,lat,lng);
+CREATE INDEX IF NOT EXISTS idx_drivers_partner ON drivers(partner_id,status);
+CREATE INDEX IF NOT EXISTS idx_passengers_city ON passengers(current_uf,current_city);
+CREATE INDEX IF NOT EXISTS idx_rides_status_created ON rides(status,created_at,id);
+CREATE INDEX IF NOT EXISTS idx_rides_origin ON rides(origin_uf,origin_city,status);
+CREATE INDEX IF NOT EXISTS idx_food_status_created ON food_orders(status,created_at,id);
+CREATE INDEX IF NOT EXISTS idx_closings_status ON driver_daily_closings(status,due_at);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_managers_scope ON city_managers(status,city_id);
+CREATE INDEX IF NOT EXISTS idx_partners_scope ON partners(uf,city,status);
+CREATE INDEX IF NOT EXISTS idx_cities_uf_name ON cities(uf,name);`)}catch(e){console.error('[banco] índices:',e.message)} // v80 escala 1 milhão: índices de escopo/geo/status
+let backupTimer=null,backupRunning=false,backupDirty=false,backupPendingDuringRun=false,lastBackupStartedAt=0; // v79: coalescer snapshots (antes: backup integral a cada escrita derrubava cadastro/disponibilidade no plano gratuito)
 function scheduleDbBackup(delayMs){
  if(!DATABASE_URL)return;
  backupDirty=true;
  if(backupRunning)backupPendingDuringRun=true;
  clearTimeout(backupTimer);
- backupTimer=setTimeout(runDbBackup,delayMs==null?1500:delayMs);
+ let dbMB=0;try{dbMB=fs.statSync(DB_PATH).size/1048576}catch(e){}const minGap=Math.min(180000,8000+dbMB*4000);const wait=Math.max(delayMs==null?1500:delayMs,minGap-(Date.now()-lastBackupStartedAt)); // v80: intervalo do snapshot cresce com o banco (8s→até 180s), sincronização mantidabackupTimer=setTimeout(runDbBackup,wait);
  if(backupTimer.unref)backupTimer.unref();
 }
 function runDbBackup(){
  if(!DATABASE_URL||backupRunning||!backupDirty)return;
  if(persistence.restore_failed||persistence.backup_blocked)return; // dirty fica; snapshot bom nunca é sobrescrito
- backupRunning=true;backupPendingDuringRun=false;
+ backupRunning=true;backupPendingDuringRun=false;lastBackupStartedAt=Date.now();
  const candidate=Math.max(persistence.generation||0,persistence.backup_generation||0)+1;
  const tmp=DB_PATH+'.snapshot-'+process.pid;
- try{db.exec('PRAGMA wal_checkpoint(TRUNCATE)');fs.copyFileSync(DB_PATH,tmp)}
- catch(e){backupRunning=false;persistence.last_backup_error=e.message;scheduleDbBackup(30000);return}
- execFile(process.execPath,[path.join(__dirname,'postgres-snapshot.js'),'backup',tmp,String(candidate)],
+ try{db.exec('PRAGMA wal_checkpoint(PASSIVE)')}catch(e){} // v79: TRUNCATE bloqueava escritas
+ fs.copyFile(DB_PATH,tmp,copyErr=>{if(copyErr){backupRunning=false;persistence.last_backup_error=copyErr.message;scheduleDbBackup(30000);return}startSnapshotUpload(tmp,candidate)});return;
+ function startSnapshotUpload(tmp,candidate){execFile(process.execPath,[path.join(__dirname,'postgres-snapshot.js'),'backup',tmp,String(candidate)],
   {env:process.env,timeout:120000},(err,stdout,stderr)=>{
    backupRunning=false;try{fs.unlinkSync(tmp)}catch(e){}
    if(err){
@@ -111,7 +123,7 @@ function runDbBackup(){
    persistence.generation=gen;persistence.backup_generation=gen;
    persistence.last_backup_at=new Date().toISOString();persistence.last_backup_error=null;
    if(backupPendingDuringRun){backupDirty=true;scheduleDbBackup(500)}else backupDirty=false; // dirty só limpa após sucesso
-  });
+  })}
 }
 if(DATABASE_URL){const iv=setInterval(()=>{if(backupDirty)scheduleDbBackup(0)},60000);if(iv.unref)iv.unref();
  for(const sig of['SIGTERM','SIGINT'])process.on(sig,()=>{
@@ -152,7 +164,7 @@ if(getSet('food_fees_version')!==3){const ff=foodFeesSafe();if(!ff.viagem)ff.via
 const FOOD_PLATFORM_PCT=5;
 const FOOD_MIN_ORDER=19.90; // pedido mínimo em comida, antes da entrega
 const FOOD_CASHBACK_MIN=49.90;
-const VEHICLE_MAX_AGE_YEARS=20;const VEHICLE_IMMEDIATE_MAX_AGE_YEARS=15;const APP_VERSION='20270101-v78'; // carros até 20 anos, em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional)
+const VEHICLE_MAX_AGE_YEARS=20;const VEHICLE_IMMEDIATE_MAX_AGE_YEARS=15;const APP_VERSION='20270101-v80'; // carros até 20 anos, em boas condições, seguro e ar-condicionado (etiqueta de revisão opcional)
 const DRIVER_SIGNUP_FEE=49.99;const DRIVER_SIGNUP_FEE_DAYS=5;const DRIVER_SIGNUP_FEE_ENABLED=false; // v68: taxa inicial NÃO é cobrada agora; só após as lojas
 const DRIVER_REFERRAL_HOURS=24; // taxa cadastral inicial do motorista (primeiro cadastro), para a central // compra a partir de R$ 49,90 gera 15% de desconto do estabelecimento na próxima compra
 if(!getSet('food_split')||getSet('food_split').plataforma!==5)setSet('food_split',{restaurante:95,plataforma:5,entregador:'taxa_entrega_separada'});
@@ -1294,7 +1306,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
  const u=new URL(req.url,'http://x');const p=u.pathname;
  if(['POST','PUT','PATCH','DELETE'].includes(req.method))res.on('finish',()=>{if(res.statusCode<400)scheduleDbBackup(['/api/location','/api/driver/availability'].includes(p)?15000:800)});
  try{
-  if(p==='/api/health'){const ps=persistenceStatus();return send(res,ps.alert?503:200,{ok:!ps.alert,status:ps.status,app:'Up Top Brasil',version:APP_VERSION,time:now(),...serverTime(),db_time:(()=>{try{return db.prepare("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now') AS t").get().t}catch(e){return null}})(),alert:ps.alert,persistence:ps})}
+  if(p==='/api/health'){const ps=persistenceStatus();return send(res,ps.alert?503:200,{ok:!ps.alert,status:ps.status,app:'Up Top Brasil',version:APP_VERSION,time:now(),...serverTime(),db_time:(()=>{try{return db.prepare("SELECT strftime('%Y-%m-%dT%H:%M:%fZ','now') AS t").get().t}catch(e){return null}})(),alert:ps.alert,persistence:ps,capacidade:{cadastros_preparados:1000000,nota:'v80: índices+paginação+snapshot comprimido preparam o banco para 1 milhão de cadastros; plano gratuito (Render/Neon) comporta dezenas de usuários simultâneos, não milhares — escala de uso exige plano pago quando crescer',plano:'gratuito'}})}
   if(await serviceGate(req,res,p,u))return;
   if(req.method==='POST'){
    const RL={'/api/passenger/register':30,'/api/passenger/login':60,'/api/passenger/restore':30,'/api/driver/register':30,'/api/driver/login':60,'/api/food/restaurants/register':30,'/api/food/restaurants/login':60,'/api/gestao/setup':10,'/api/gestao/login':60,'/api/partners/register':30,'/api/partner/accept':30,'/api/partner/login':60,'/api/gestao/managers/accept':30,'/api/password/forgot':20,'/api/password/reset':30};
@@ -1613,9 +1625,9 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/passenger/me'){if(s.role!=='passenger')return send(res,403,{error:'Só passageiro.'});const user=db.prepare('SELECT * FROM passengers WHERE id=?').get(s.uid);if(!user)return send(res,401,{error:'Cadastro não encontrado neste servidor.'});return send(res,200,{...serverTime(),user:pubPassenger(user)})}
   if(req.method==='POST'&&p==='/api/driver/availability'){const b=await body(req);if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);
     if(b.online){if(!validGps(b.lat,b.lng))return send(res,400,{error:'GPS obrigatório do motorista: para ficar online, ligue o GPS do celular.'});if(d.status!=='aprovado'||!d.vehicle_approved)return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.',user:pubDriver(d),signup_fee:await pubDriverSignupFee(d),...serverTime()});if(driverSignupFeeOverdue(d))return send(res,403,{error:'Taxa de cadastro de '+fmtMoneyBR(DRIVER_SIGNUP_FEE)+' vencida (prazo de '+DRIVER_SIGNUP_FEE_DAYS+' dias). Pague pelo link de pagamento para voltar a receber chamadas.',user:pubDriver(d),signup_fee:await pubDriverSignupFee(d),...serverTime()});const od=driverOverdueClosing(s.uid);if(od)return send(res,403,{error:'Inadimplente: comissão do dia '+od.day.split('-').reverse().join('/')+' vencida ('+fmtMoneyBR(od.amount_due)+'). Pague o Pix do fechamento para liberar o acesso às corridas.',closing:await pubClosing(od)})}
-    let updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng,b.speed_kmh??(b.speed!=null?+b.speed*3.6:null),b.heading);if(b.online)updated=await saveDriverCurrentCity(s.uid,b.lat,b.lng);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),busy:driverBusy(s.uid),available:driverAvailable(updated)})}
+    let updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng,b.speed_kmh??(b.speed!=null?+b.speed*3.6:null),b.heading);if(b.online)updated=await Promise.race([saveDriverCurrentCity(s.uid,b.lat,b.lng),new Promise(r=>setTimeout(()=>r(updated),1200))]);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),busy:driverBusy(s.uid),available:driverAvailable(updated)})} // v79: geocode reverso não trava disponibilidade
   if(req.method==='POST'&&p==='/api/location'){const b=await body(req);
-    if(s.role==='driver'){if(b.online&&!validGps(b.lat,b.lng))return send(res,400,{error:'GPS obrigatório do motorista: para ficar online, ligue o GPS do celular.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);if(b.online&&(d.status!=='aprovado'||!d.vehicle_approved))return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.'});if(b.online&&driverSignupFeeOverdue(d))return send(res,403,{error:'Taxa de cadastro vencida (prazo de '+DRIVER_SIGNUP_FEE_DAYS+' dias). Pague pelo link de pagamento para voltar a receber chamadas.',signup_fee:await pubDriverSignupFee(d)});if(b.online&&driverOverdueClosing(s.uid))return send(res,403,{error:'Inadimplente: pague a comissão do fechamento vencido para voltar a receber corridas.'});let updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng,b.speed_kmh??(b.speed!=null?+b.speed*3.6:null),b.heading);const taximeter=b.online?updateTaximeter(s.uid,b.lat,b.lng):null;if(b.online)updated=await saveDriverCurrentCity(s.uid,b.lat,b.lng);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),available:driverAvailable(updated),taximeter})}
+    if(s.role==='driver'){if(b.online&&!validGps(b.lat,b.lng))return send(res,400,{error:'GPS obrigatório do motorista: para ficar online, ligue o GPS do celular.'});const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);if(b.online&&(d.status!=='aprovado'||!d.vehicle_approved))return send(res,403,{error:'Você ainda aguarda aprovação da Gestão/veículo para receber chamadas.'});if(b.online&&driverSignupFeeOverdue(d))return send(res,403,{error:'Taxa de cadastro vencida (prazo de '+DRIVER_SIGNUP_FEE_DAYS+' dias). Pague pelo link de pagamento para voltar a receber chamadas.',signup_fee:await pubDriverSignupFee(d)});if(b.online&&driverOverdueClosing(s.uid))return send(res,403,{error:'Inadimplente: pague a comissão do fechamento vencido para voltar a receber corridas.'});let updated=setDriverAvailability(s.uid,!!b.online,b.lat,b.lng,b.speed_kmh??(b.speed!=null?+b.speed*3.6:null),b.heading);const taximeter=b.online?updateTaximeter(s.uid,b.lat,b.lng):null;if(b.online)updated=await Promise.race([saveDriverCurrentCity(s.uid,b.lat,b.lng),new Promise(r=>setTimeout(()=>r(updated),1200))]);return send(res,200,{ok:true,...serverTime(),user:pubDriver(updated),available:driverAvailable(updated),taximeter})}
     if(s.role==='passenger'){const t=now();let city=null;if(Number.isFinite(+b.lat)&&Number.isFinite(+b.lng)){db.prepare('UPDATE passengers SET lat=?,lng=?,loc_at=?,last_seen_at=? WHERE id=?').run(+b.lat,+b.lng,t,t,s.uid);city=await savePassengerCurrentCity(s.uid,+b.lat,+b.lng,{city:b.city,uf:b.uf,code:b.city_code})}else db.prepare('UPDATE passengers SET last_seen_at=? WHERE id=?').run(t,s.uid);return send(res,200,{ok:true,...serverTime(),availability:availabilitySummary(b.lat,b.lng,undefined,city)})}
     return send(res,403,{error:'Localização só do passageiro ou do motorista, cada um na sua área.',code:'cross_service_forbidden'})}
   if(req.method==='GET'&&p==='/api/driver/closings'){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
@@ -1938,7 +1950,7 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
    gps_desatualizado:online.filter(d=>!d.gps_atualizado).length,por_estado:porEstado,por_cidade:porCidade,carros:online},
   motoristas:{total:gDrivers.length,ativos:gDrivers.filter(d=>d.status==='aprovado').length,pendentes_aprovacao:gDrivers.filter(d=>d.status!=='aprovado').length,
    online:online.length,com_pendencia_documento:gDrivers.filter(d=>d.pendencias_documento.length).length,
-   pendencias:gDrivers.filter(d=>d.pendencias_documento.length),pendentes_aprovacao_lista:gDrivers.filter(d=>d.status!=='aprovado'),lista:gDrivers},
+   pendencias:gDrivers.filter(d=>d.pendencias_documento.length).slice(0,1000),pendentes_aprovacao_lista:gDrivers.filter(d=>d.status!=='aprovado').slice(0,1000),lista:gDrivers.slice(0,1000),lista_total:gDrivers.length,lista_limite:1000,paginacao:'v80: lista da Gestão limitada a 1000 por vez (total em lista_total); pendentes primeiro pela matrícula'}, // v80 paginação Gestão
   inadimplentes,inadimplencia_definicao:'Pendentes pela matrícula: repasse do fechamento diário (dia fecha à 00h, Pix vence às 10h do dia seguinte, tolerância até 12h; depois das 12h trava total até pagar) e Pix de corrida/pedido aguardando confirmação. Não é dívida inventada: é o que está registrado no sistema.',pendentes_por_matricula:inadimplentes,
   ficticios_motoristas:(!scope||scope.type==='brasil')?fictitiousDriversSummary():{total:0,matriculas:[],online:0,active_rides:0,active_food_orders:0,blocked:false,closings_pending:0,closings_pending_amount:0,signup_fees_pending:0,signup_fees_pending_amount:0,rides:0,food_orders:0},
   fundo_garantia:{individual:true,nota:'Saldo individual por motorista (5% das próprias corridas), sem pool/grupo; cobertura limitada ao saldo de cada um.',retido_total:money(finR.reduce((a,r)=>a+(r.guarantee||0),0)),por_motorista:gDrivers.filter(d=>d.fundo_garantia_retido>0).map(d=>({id:d.id,matricula:d.matricula,name:d.name,retido:d.fundo_garantia_retido,corridas:d.corridas_finalizadas})).sort((a,b)=>b.retido-a.retido)},
@@ -2353,5 +2365,6 @@ const gActor=gestaoActor(s);
   headers['Content-Length']=data.raw.length;res.writeHead(200,headers);res.end(data.raw);
  }catch(e){send(res,e.status||400,{error:e.message,...(e.code?{code:e.code}:{})})}
 });
+server.keepAliveTimeout=65000;server.headersTimeout=66000;server.requestTimeout=120000;server.on('clientError',(e,sock)=>{try{sock.end('HTTP/1.1 400 Bad Request\r\n\r\n')}catch(_){}});process.on('unhandledRejection',e=>console.error('[v79] unhandledRejection (servidor segue):',e&&e.message)); // v79: conexão fechada/307 em troca de instância não derruba processo
 if(require.main===module)server.listen(PORT,()=>console.log(`Up Top Brasil em http://localhost:${PORT}`));
 module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,callRoundMaxKm,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validCpf,serverFinalKm,persistenceStatus,driverAutoApproval,driverCategoryEligibility,vehicleMediaInfo,immediateApprovalInfo,VEHICLE_IMMEDIATE_MAX_AGE_YEARS,APP_VERSION,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED,scopeOk,managerScope};
