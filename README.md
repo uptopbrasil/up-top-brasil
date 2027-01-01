@@ -19,7 +19,7 @@ Local: `npm start` → http://localhost:3000/passageiro · /motorista · /gestao
 - Divisão: motorista 83% · fundo de garantia do motorista 5% · empresa/plataforma 10% · jurídico da cidade 2% = 100%.
 - **Controles do mapa e chamada em fase de teste (30/12/2026)**: nos mapas do **passageiro e do motorista**, os botões **zoom +/−** e **localização/GPS** são **transparentes, só com contorno/símbolo preto e sem fundo azul** (halo claro fino apenas para continuar legível no mapa noturno, satélite e 3D). **+ aproxima, − afasta** e o botão de localização **recentraliza onde a pessoa está**. A área **buscar cidade/disponibilidade saiu da tela do passageiro** (código salvo/oculto, sem mostrar nem após o destino). Na **fase de teste**, o botão **“Confirmar e chamar motorista” fica liberado mesmo sem motorista perto**: mantendo **GPS, destino e categoria**, o passageiro confirma e a chamada fica **buscando/aguardando** nas rodadas 15/20 km, sem a disponibilidade bloquear.
 - **Mapa claro de dia e modo noturno automático conforme a noite declarada pela localização**: com GPS ligado, o pôr do sol e o nascer do sol são **calculados no aparelho pelas coordenadas GPS** (posição do Sol, aproximação NOAA, sem API paga e sem chave; noturno quando o Sol está abaixo de −0,833°), usando tiles OpenStreetMap sem chave de dia e de noite (à noite o mapa é escurecido no próprio aparelho, sem fonte que exija chave), com crédito © OpenStreetMap contributors. **Sem GPS**, o fallback é o horário local (noturno das **18h às 6h**). Vale só no modo **Mapa**: escolha manual **Satélite/3D** é respeitada e não é escurecida. Com o aplicativo aberto, a virada claro/noturno acontece sozinha ao cruzar o pôr/nascer do sol da localização (conferência a cada minuto). Selinho **“📍 Destino”** no mapa e placeholder **“Digite seu destino”** dentro do campo digitável permanecem.
-- Passageiro sem texto informativo de origem/GPS obrigatório na tela: logo abaixo do destino fica só a opçãozinha **“◎ Ligar localização”**. Ao entrar na tela do passageiro a localização já é puxada; ao tocar no botão, a chamada sai direto do toque para o celular mostrar na hora a **permissão do sistema** (permitir ou não a localização do aplicativo), sem espera antes. Se a primeira tentativa demorar/falhar, há **nova tentativa** automática; depois de ligada, mostra “Localização ligada”, centraliza o mapa no marcador do passageiro e acompanha a posição com `watchPosition`. Ao voltar para a tela (trocar de aplicativo, voltar das configurações ou reabrir), a localização é repuxada se estiver velha/ausente. Se a permissão estiver negada, o botão vira **“◎ Permitir localização”** e aparece só o aviso simples para permitir nas configurações do celular e tocar de novo — sem voltar os textos informativos removidos. A regra de GPS no servidor/chamada continua valendo. Cashback de 5% e a faixa Up Food “Peça sua comida aqui” permanecem na tela do passageiro. Chamada ao motorista livre mais próximo, rejeitar passa ao próximo, chat após aceite, links Waze (motorista) e Google Maps (passageiro), avaliação 1–5.
+- Passageiro sem texto informativo de origem/GPS obrigatório na tela: logo abaixo do destino fica só a opçãozinha **“◎ Ligar localização”**. Ao entrar na tela do passageiro a localização já é puxada; ao tocar no botão, a chamada sai direto do toque para o celular mostrar na hora a **permissão do sistema** (permitir ou não a localização do aplicativo), sem espera antes. Se a primeira tentativa demorar/falhar, há **nova tentativa** automática; depois de ligada, mostra “Localização ligada”, centraliza o mapa no marcador do passageiro e acompanha a posição com `watchPosition`. Ao voltar para a tela (trocar de aplicativo, voltar das configurações ou reabrir), a localização é repuxada se estiver velha/ausente. Se a permissão estiver negada, o botão vira **“◎ Permitir localização”** e tocar nele pede a permissão de novo direto ao sistema, na própria tela, sem mandar para as configurações do celular. A regra de GPS no servidor/chamada continua valendo. Cashback de 5% e a faixa Up Food “Peça sua comida aqui” permanecem na tela do passageiro. Chamada ao motorista livre mais próximo, rejeitar passa ao próximo, chat após aceite, links Waze (motorista) e Google Maps (passageiro), avaliação 1–5.
 - Passageiro/cliente Food: sem senha e sem e-mail; primeiro cadastro com nome completo + CPF + celular, retorno só com CPF ou celular, matrícula única e aparelho reconhecido continua logado (token salvo no aparelho); motorista/entregador login criterioso matrícula + telefone + senha; restaurante matrícula + senha; Gestão oculta com senha mínimo 8 e código de proteção mínimo 6. Nenhuma senha real neste pacote — o primeiro cadastro da Gestão é feito pelo proprietário na tela `/gestao`.
 - Veículo/motorista: carro **até 20 anos**, em **boas condições**, seguro e ar-condicionado (**etiqueta de revisão opcional**). **Fase inicial dos primeiros motoristas (ligada, configurável na Gestão 0001):** cadastro/aprovação **só com fotos/PDF dos documentos** do motorista e do veículo, mantendo e-mail/telefone, dados e declarações; **vídeo 360° e fotos do carro continuam disponíveis, mas opcionais** (se enviar e placa/cor divergirem, vira pendência). Ao desligar a fase na Gestão, novos motoristas voltam ao **vídeo 360° obrigatório** com placa/cor conferindo; quem entrou na fase inicial continua aprovado sem vídeo. Sem leitura dos documentos, placa/cor divergente ou outra pendência, fica pendente para a Gestão.
 
@@ -375,7 +375,7 @@ conversa, em arquivo do repositório ou em print.
   (`watchPosition`, disponibilidade do passageiro e status do motorista).
   "Ativar localização" pede a permissão do sistema no toque; ao conceder,
   a tela some, o mapa centraliza e o GPS segue sincronizado. Se negada,
-  mostra o aviso para permitir nas configurações do celular.
+  pede de novo direto ao sistema no toque, sem mandar para as configurações.
 - "Talvez mais tarde" libera o mapa nesta sessão sem travar
   cadastro/login/corrida; o botão Ligar localização/GPS continua na tela e
   reabre esta tela. Cache PWA v36 (`up-top-pwa-v36`, `20270101-v36`, tiles
@@ -557,3 +557,29 @@ conversa, em arquivo do repositório ou em print.
   Matrículas removidas não são reutilizadas.
 - Cache PWA v43 (`up-top-pwa-v43`, `20270101-v43`, tiles
   `up-top-tiles-v43`).
+
+
+## v44 — Localização: toque pede a permissão do sistema na hora
+
+- Tocar em **Ligar localização / Permitir localização** (passageiro e
+  motorista), no alvo ◎ do mapa ou em **Ativar localização** chama
+  `navigator.geolocation.getCurrentPosition` de forma síncrona, no mesmo
+  toque e antes de qualquer espera/`permissions.query`, para o Android e
+  o iOS mostrarem na hora a **mensagem de permissão do sistema** na
+  própria tela. O cliente escolhe **Permitir** ali, sem abrir as
+  configurações do celular.
+- Toque da pessoa nunca reaproveita pedido silencioso anterior nem
+  posição guardada (`maximumAge: 0`): cada toque pede de novo ao sistema.
+  Antes, a faixa de localização só abria a tela intermediária e um pedido
+  silencioso em andamento podia segurar o toque sem mostrar a mensagem.
+- Se o celular recusar, aparece a tela **Ativar localização** com o aviso
+  “Toque em Ativar localização e escolha Permitir na mensagem do
+  celular.” — sem instrução de ir às configurações. Ressalva honesta: se
+  a pessoa já tiver negado de forma permanente, alguns navegadores não
+  mostram a mensagem de novo; o aplicativo continua pedindo ao sistema a
+  cada toque, mas não consegue forçar a caixa do sistema.
+- Mensagem do passageiro na tela aprovada (logo, carrinho, pino e mapa
+  em grade sem mudança): “Com o GPS ligado, encontraremos o motorista
+  perto de você. Por favor, não saia do seu ponto de embarque.”
+- Cache PWA v44 (`up-top-pwa-v44`, `20270101-v44`, tiles
+  `up-top-tiles-v44`).
