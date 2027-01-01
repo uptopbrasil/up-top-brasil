@@ -5,9 +5,12 @@
   'use strict';
   let deferredPrompt = null;
 
-  const isStandalone = () =>
-    window.matchMedia('(display-mode: standalone)').matches ||
-    window.navigator.standalone === true;
+  const isStandalone = () => {
+    try {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    } catch (e) { return window.navigator.standalone === true; }
+  };
   const ua = navigator.userAgent || '';
   const isIOS = /iphone|ipad|ipod/i.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -47,7 +50,7 @@
   async function install() {
     if (isStandalone()) { refresh(); return; }
     if (!deferredPrompt) {
-      setHelp(instructions());
+      setHelp((navigator.onLine === false ? 'Sem conexão agora — a instalação continua disponível pelo menu do navegador. ' : '') + instructions());
       helps().forEach(el => { if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
       return;
     }
@@ -92,30 +95,58 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // Atualização forçada (v25, frase da campanha simplificada): registra o service worker com
-  // versão, apaga caches antigos e recarrega UMA vez quando ele assume, para o
-  // aparelho receber só Mapbox + 3D.
-  const APP_VERSION = '20270101-v46';
-  const CURRENT_CACHE = 'up-top-pwa-v46';
-  if ('caches' in window) {
+  // Atualização v47: registra o service worker com versão e recarrega UMA
+  // vez quando ele assume. Offline ou trocando Wi-Fi <-> dados móveis,
+  // nada quebra: registro/update falham em silêncio e tentam de novo ao
+  // voltar a conexão. Sessão/localStorage nunca é apagado aqui; caches
+  // antigos só saem depois que o service worker novo está ativo, para a
+  // casca offline antiga continuar valendo se a atualização não completar.
+  const APP_VERSION = '20270101-v47';
+  const CURRENT_CACHE = 'up-top-pwa-v47';
+  const CURRENT_TILE_CACHE = 'up-top-tiles-v47';
+  function purgeOldCaches() {
+    if (!('caches' in window)) return;
+    // Só limpa com o service worker v47 já no comando; antes disso a
+    // casca antiga é a reserva offline e não pode sumir.
+    const controller = 'serviceWorker' in navigator && navigator.serviceWorker.controller;
+    if (controller && !String(controller.scriptURL || '').includes(APP_VERSION)) return;
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CURRENT_CACHE && k !== 'up-top-tiles-v46').map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys
+        .filter(k => (k.startsWith('up-top-pwa-') || k.startsWith('up-top-tiles-')) &&
+                     k !== CURRENT_CACHE && k !== CURRENT_TILE_CACHE)
+        .map(k => caches.delete(k))))
       .catch(() => {});
   }
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController) return; // primeira instalação: não recarrega
+      purgeOldCaches();
+      if (!hadController || reloading) return; // primeira instalação: não recarrega
       try {
         if (sessionStorage.getItem('uptop_sw_reloaded') === APP_VERSION) return;
         sessionStorage.setItem('uptop_sw_reloaded', APP_VERSION);
-      } catch (e) { /* sem sessionStorage, recarrega mesmo assim uma vez */ }
+      } catch (e) { /* sem sessionStorage, a trava em memória segura esta página */ }
+      reloading = true;
       window.location.reload();
     });
-    window.addEventListener('load', () => {
+    let registration = null;
+    let registering = false;
+    let lastUpdateCheck = 0;
+    function checkForUpdate() {
+      if (!registration || navigator.onLine === false) return;
+      const now = Date.now();
+      if (now - lastUpdateCheck < 60000) return; // rede oscilando não vira enxurrada
+      lastUpdateCheck = now;
+      registration.update().catch(() => {});
+    }
+    function register() {
+      if (registering || registration) { checkForUpdate(); return; }
+      registering = true;
       navigator.serviceWorker.register('/service-worker.js?v=' + APP_VERSION, { scope: '/', updateViaCache: 'none' })
         .then(reg => {
-          const promote = worker => { if (worker) worker.postMessage({ type: 'SKIP_WAITING' }); };
+          registration = reg;
+          const promote = worker => { if (worker) { try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {} } };
           promote(reg.waiting);
           reg.addEventListener('updatefound', () => {
             const installing = reg.installing;
@@ -124,12 +155,17 @@
               if (installing.state === 'installed' && navigator.serviceWorker.controller) promote(installing);
             });
           });
-          reg.update().catch(() => {});
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') reg.update().catch(() => {});
-          });
+          if (reg.active) purgeOldCaches();
+          checkForUpdate();
         })
-        .catch(() => {});
+        .catch(() => { /* offline: tenta de novo no evento online */ })
+        .then(() => { registering = false; });
+    }
+    if (document.readyState === 'complete') register();
+    else window.addEventListener('load', register);
+    window.addEventListener('online', register);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') register();
     });
   }
 

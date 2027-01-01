@@ -1,1 +1,86 @@
-{"background_color":"#000000","categories":["travel","navigation","utilities"],"description":"Mobilidade urbana para todo o Brasil: peça sua corrida ou trabalhe como motorista.","dir":"ltr","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"/icon-maskable-512.png","type":"image/png"}],"id":"/","lang":"pt-BR","name":"Up Top Brasil","orientation":"any","scope":"/","short_name":"Up Top","shortcuts":[{"description":"Pedir uma corrida","icons":[{"sizes":"192x192","src":"/icon-192.png","type":"image/png"}],"name":"Passageiro","short_name":"Passageiro","url":"/passageiro"},{"description":"Entrar como motorista","icons":[{"sizes":"192x192","src":"/icon-192.png","type":"image/png"}],"name":"Motorista","short_name":"Motorista","url":"/motorista"},{"description":"Parceiro de outro aplicativo","icons":[{"sizes":"192x192","src":"/icon-192.png","type":"image/png"}],"name":"Parceiro Up Top","short_name":"Parceiro","url":"/parceiro"}],"start_url":"/?source=pwa","theme_color":"#000000"}
+{
+  "name": "Up Top Brasil",
+  "short_name": "Up Top",
+  "version": "20270101-v47",
+  "description": "Mobilidade urbana para todo o Brasil: peça sua corrida ou trabalhe como motorista.",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "orientation": "any",
+  "categories": [
+    "travel",
+    "navigation",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "description": "Pedir uma corrida",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Passageiro",
+      "short_name": "Passageiro",
+      "url": "/passageiro"
+    },
+    {
+      "description": "Entrar como motorista",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Motorista",
+      "short_name": "Motorista",
+      "url": "/motorista"
+    },
+    {
+      "description": "Parceiro de outro aplicativo",
+      "icons": [
+        {
+          "sizes": "192x192",
+          "src": "/icon-192.png",
+          "type": "image/png"
+        }
+      ],
+      "name": "Parceiro Up Top",
+      "short_name": "Parceiro",
+      "url": "/parceiro"
+    }
+  ]
+}

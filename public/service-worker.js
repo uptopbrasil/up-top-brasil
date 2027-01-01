@@ -1,13 +1,19 @@
-/* Up Top Brasil — service worker seguro do aplicativo web (PWA).
-   Regras: nunca guarda API, login, chamada, GPS ou resposta dinâmica.
-   Só ajuda a abrir a casca do app/site se a rede falhar. */
-const CACHE = 'up-top-pwa-v46'; // v31: motorista tela cheia escura + mapa leve — só o modo usado carrega
-const TILE_CACHE = 'up-top-tiles-v46'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
+/* Up Top Brasil — service worker seguro do aplicativo web (PWA) v47.
+   Rede instável (Wi-Fi <-> dados móveis): navegação rede primeiro com
+   reserva em cache; se a rede travar e já houver casca salva, abre a
+   casca em vez de deixar a tela pendurada.
+   Regras: nunca guarda API, login, chamada, GPS ou dado pessoal.
+   Mutação (POST/PUT/PATCH/DELETE) e GET de /api/ vão sempre direto na
+   rede (network-only), sem cache. Atualizar o service worker só troca
+   caches da Up Top: localStorage/sessão do aparelho nunca é tocado. */
+const CACHE = 'up-top-pwa-v47';
+const TILE_CACHE = 'up-top-tiles-v47'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
+const VERSION = '20270101-v47';
 const SHELL = [
   '/',
   '/site',
-  '/manifest.webmanifest',
-  '/pwa-install.js',
+  '/manifest.webmanifest?v=' + VERSION,
+  '/pwa-install.js?v=' + VERSION,
   '/logo.png',
   '/logo-app.png',
   '/icon-192.png',
@@ -15,36 +21,72 @@ const SHELL = [
   '/icon-maskable-512.png',
   '/apple-touch-icon.png'
 ];
+const NAV_TIMEOUT_MS = 4500; // rede travada + casca salva = abre a casca
+
+function isOwnCache(key) {
+  return key.startsWith('up-top-pwa-') || key.startsWith('up-top-tiles-');
+}
+function clearOldCaches() {
+  return caches.keys().then(keys =>
+    Promise.all(keys
+      .filter(key => isOwnCache(key) && key !== CACHE && key !== TILE_CACHE)
+      .map(key => caches.delete(key))));
+}
 
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+      // Um arquivo falhar (rede caiu no meio) não cancela a instalação:
+      // o que deu para salvar já serve de reserva offline.
+      .then(cache => Promise.allSettled(
+        SHELL.map(u => cache.add(new Request(u, { cache: 'reload' })))))
+      .catch(() => {})
       .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('message', event => {
   if (!event.data) return;
   if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data.type === 'CLEAR_OLD_CACHES') {
-    event.waitUntil(caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key !== CACHE && key !== TILE_CACHE).map(key => caches.delete(key)))));
-  }
+  if (event.data.type === 'CLEAR_OLD_CACHES') event.waitUntil(clearOldCaches());
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== TILE_CACHE).map(key => caches.delete(key))))
+    clearOldCaches()
+      .catch(() => {})
       .then(() => self.clients.claim())
   );
 });
 
+// Rede primeiro com prazo: só desiste para o cache se houver reserva;
+// sem reserva, espera a rede o tempo que for (ex.: servidor acordando).
+function networkFirst(request, cachedPromise) {
+  return cachedPromise.then(cached => {
+    const network = fetch(request, { cache: 'no-store' });
+    if (!cached) return network;
+    return Promise.race([
+      network,
+      new Promise((resolve, reject) =>
+        setTimeout(() => reject(new Error('rede-lenta')), NAV_TIMEOUT_MS))
+    ]).catch(err => {
+      // Rede lenta/falhou: serve a casca; a resposta tardia, se vier,
+      // ainda atualiza o cache para a próxima abertura.
+      network.then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+        }
+      }).catch(() => {});
+      if (cached) return cached;
+      throw err;
+    });
+  });
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET') return; // mutação: network-only, nunca em cache
 
   const url = new URL(request.url);
   // Tiles planos (Mapa OSM / Satélite Esri): cache-first para não baixar de novo
@@ -54,67 +96,86 @@ self.addEventListener('fetch', event => {
       caches.open(TILE_CACHE).then(async cache => {
         const hit = await cache.match(request);
         if (hit) return hit;
-        const response = await fetch(request);
-        if (response && (response.ok || response.type === 'opaque')) {
-          cache.put(request, response.clone()).then(async () => {
-            const keys = await cache.keys();
-            if (keys.length > 240) await Promise.all(keys.slice(0, keys.length - 200).map(k => cache.delete(k)));
-          }).catch(() => {});
+        try {
+          const response = await fetch(request);
+          if (response && (response.ok || response.type === 'opaque')) {
+            cache.put(request, response.clone()).then(async () => {
+              const keys = await cache.keys();
+              if (keys.length > 240) await Promise.all(keys.slice(0, keys.length - 200).map(k => cache.delete(k)));
+            }).catch(() => {});
+          }
+          return response;
+        } catch (e) {
+          return new Response('', { status: 504, statusText: 'tile offline' });
         }
-        return response;
       })
     );
     return;
   }
   if (url.origin !== self.location.origin) return; // 3D/GPS/externos: direto na rede
-  if (url.pathname.startsWith('/api/')) return; // login/chamada/dados: nunca em cache
+  if (url.pathname.startsWith('/api/')) return; // API/login/chamada/dados pessoais: network-only, nunca em cache
   if (url.pathname === '/service-worker.js') return;
 
-  // Páginas: rede primeiro, para atualização/login/chamada sempre atuais.
+  // Páginas: rede primeiro, para atualização/login/chamada sempre atuais;
+  // sem rede (ou rede travada), abre a casca salva de / ou /site.
   if (request.mode === 'navigate' || request.destination === 'document') {
+    const fallbackPath = url.pathname === '/site' ? '/site' : '/';
     event.respondWith(
-      fetch(request, { cache: 'no-store' })
+      networkFirst(request, caches.match(fallbackPath, { ignoreSearch: true }))
         .then(response => {
-          if (response && response.ok && (url.pathname === '/' || url.pathname === '/site')) {
+          if (response && response.ok && response.type === 'basic' &&
+              (url.pathname === '/' || url.pathname === '/site')) {
             const copy = response.clone();
             caches.open(CACHE).then(cache => cache.put(url.pathname, copy)).catch(() => {});
           }
           return response;
         })
-        .catch(async () => {
-          const cached = await caches.match(url.pathname === '/site' ? '/site' : '/');
-          return cached || caches.match('/');
-        })
+        .catch(async () =>
+          (await caches.match(fallbackPath, { ignoreSearch: true })) ||
+          (await caches.match('/', { ignoreSearch: true })) ||
+          (await caches.match('/site', { ignoreSearch: true })) ||
+          new Response('Up Top Brasil: sem conexão agora. Verifique o Wi-Fi ou os dados móveis e tente de novo.',
+            { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
     );
     return;
   }
 
   // Arquivos estáticos do próprio site: rede primeiro; cache só como reserva.
-  if (SHELL.includes(url.pathname) || /\.(?:png|webp|jpg|jpeg|svg|ico|css|js|webmanifest)$/i.test(url.pathname)) {
+  // Arquivo com versão na URL (?v=20270101-v47) pode vir do cache direto.
+  if (/\.(?:png|webp|jpg|jpeg|svg|ico|css|js|webmanifest)$/i.test(url.pathname)) {
+    const versioned = url.searchParams.get('v') === VERSION;
     event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .then(response => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
+      caches.match(request, { ignoreSearch: !versioned }).then(cached => {
+        if (versioned && cached) return cached;
+        return networkFirst(request, Promise.resolve(cached))
+          .then(response => {
+            if (response && response.ok && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE).then(cache => cache.put(request, copy)).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => cached || new Response('', { status: 504, statusText: 'offline' }));
+      })
     );
   }
 });
 
 // Notificação local do motorista online/chamada: tocar volta para o app.
+// Só caminho do próprio site; URL externa/esquema estranho cai no padrão.
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || '/motorista';
+  let path = '/motorista';
+  try {
+    const target = new URL((event.notification.data && event.notification.data.url) || path, self.location.origin);
+    if (target.origin === self.location.origin) path = target.pathname + target.search;
+  } catch (e) { /* mantém /motorista */ }
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
       for (const client of clients) {
-        if ('focus' in client) { client.navigate(url).catch(() => {}); return client.focus(); }
+        if ('focus' in client) { client.navigate(path).catch(() => {}); return client.focus(); }
       }
-      return self.clients.openWindow(url);
+      return self.clients.openWindow(path);
     })
   );
 });

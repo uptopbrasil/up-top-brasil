@@ -10,14 +10,14 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Up Top Brasil">
 <meta name="theme-color" content="#000000">
-<link rel="manifest" href="/manifest.webmanifest?v=20270101-v46">
+<link rel="manifest" href="/manifest.webmanifest?v=20270101-v47">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Up Top">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script src="/pwa-install.js?v=20270101-v46" defer></script>
+<script src="/pwa-install.js?v=20270101-v47" defer></script>
 <meta name="geo.region" content="BR">
 <meta name="geo.placename" content="Brasil">
 <link rel="canonical" href="https://up-top-brasil.onrender.com/site">
@@ -249,7 +249,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
       <div data-service="food"><b>🍽️ Up Food</b>Restaurantes da sua cidade.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
       <div data-service="shopping"><b>🛍️ Up Shopping</b>Produtos das lojas da região.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
       <div data-service="delivery"><b>📦 Up Delivery</b>Entregas e encomendas na cidade.<span class="tag" data-service-tag>Indisponível por enquanto para essa região.</span></div>
-      <div data-service="partner" id="parceiro"><b>🤝 Parceiro Up Top</b>Outro aplicativo pode anexar/entrar, manter marca e base de motoristas e usar localização, chamadas e gestão da Up Top.<span class="tag" data-service-tag>Liberado</span><figure style="margin:14px 0 0;position:relative;overflow:hidden;border-radius:16px"><img src="/motorista-cliente.webp" alt="Motorista parceiro recebendo passageira ao lado do carro" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover"><img src="/logo.png" alt="Logo oficial Up Top Brasil" style="position:absolute;right:12px;top:12px;width:74px;height:74px;object-fit:contain;border-radius:14px;background:#000"></figure><p style="margin-top:14px"><a href="/parceiro" id="sitePartnerInviteLink" style="color:#7db8ff;font-weight:800;font-size:18px">Seja um parceiro integrado da Up Top Brasil com seu aplicativo</a></p><p id="sitePartnerInviteUrl">/parceiro</p><div class="actions"><button class="btn btn-app copyBtn" type="button" onclick="copyPartnerInviteLink(this)">📋 Copiar link</button><button class="btn btn-ghost copyBtn" type="button" onclick="sharePartnerInviteLink(this)">📤 Compartilhar</button><a class="btn btn-driver" href="/parceiro">Ativar cadastro ou entrar como parceiro</a></div><span class="copyFeedback" id="sitePartnerFeedback" aria-live="polite"></span></div>
+      <div data-service="partner" id="parceiro"><b>🤝 Parceiro Up Top</b>Outro aplicativo pode anexar/entrar, manter marca e base de motoristas e usar localização, chamadas e gestão da Up Top.<span class="tag" data-service-tag>Liberado</span><figure style="margin:14px 0 0;position:relative;overflow:hidden;border-radius:16px"><img src="/motorista-cliente.webp" alt="Motorista parceiro recebendo passageira ao lado do carro" style="display:block;width:100%;aspect-ratio:16/9;object-fit:cover"><img src="/logo.png" alt="Logo oficial Up Top Brasil" style="position:absolute;right:12px;top:12px;width:74px;height:74px;object-fit:contain;border-radius:14px;background:#000"></figure><p style="margin-top:14px"><a href="/parceiro" id="sitePartnerInviteLink" style="color:#7db8ff;font-weight:800;font-size:18px">Seja um parceiro integrado da Up Top Brasil com seu aplicativo</a></p><p id="sitePartnerInviteUrl">/parceiro</p><div class="actions"><button class="btn btn-app copyBtn" type="button" onclick="copyPartnerInviteLink(this)">📋 Copiar link</button><button class="btn btn-ghost copyBtn" type="button" onclick="sharePartnerInviteLink(this)">📤 Compartilhar</button><a class="btn btn-driver" href="/parceiro">Ativar cadastro ou entrar como parceiro</a></div><span class="copyFeedback" id="sitePartnerFeedback" aria-live="polite"></span><div id="sitePartnerList" hidden></div></div>
     </div>
   </section>
 
@@ -315,7 +315,22 @@ footer .accessLink{font-size:18px;margin:12px auto}
   </div>
 </footer>
 <script>
-async function loadPublicConfig(){try{const r=await fetch('/api/public/config');if(!r.ok)return;const cfg=await r.json();window.PUBLIC_CONFIG=cfg;const rc=cfg.registration_campaign;if(rc&&rc.label)document.querySelectorAll('[data-registration-campaign]').forEach(e=>e.textContent=rc.label);const c=cfg.contact||{};document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+(c.phone_e164||''));document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=c.whatsapp_url||e.href);document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+(c.email||'');if(e.textContent.includes('@'))e.textContent=c.email||e.textContent});document.querySelectorAll('[data-service]').forEach(box=>{const svc=(cfg.services||{})[box.dataset.service];const tag=box.querySelector('[data-service-tag]');if(svc&&tag)tag.textContent=svc.available?'Liberado':(cfg.unavailable_message||'Indisponível por enquanto para essa região.')});if(cfg.install&&cfg.install.label)document.querySelectorAll('[data-pwa-label]').forEach(e=>{if(!e.textContent.includes('instalado'))e.textContent=cfg.install.label})}catch(e){}}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// Logo dinâmica (parceiro/config) só entra se for caminho do próprio site,
+// https ou imagem data: raster pequena. javascript:, http:, //host e
+// data:image/svg+xml (pode carregar script) são recusados.
+function safeLogoUrl(v){
+  const u=String(v||'').trim();
+  if(!u||u.length>900000)return '';
+  if(/^\/[A-Za-z0-9._~%/-]+$/.test(u)&&!u.startsWith('//'))return u;
+  if(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u))return u;
+  try{const parsed=new URL(u);if(parsed.protocol==='https:')return parsed.href}catch(e){}
+  return '';
+}
+function safeWhatsUrl(v){try{const u=new URL(String(v||''));return u.protocol==='https:'&&u.hostname==='wa.me'?u.href:''}catch(e){return ''}}
+function safePhoneE164(v){const p=String(v||'').trim();return /^\+?\d{8,15}$/.test(p)?p:''}
+function safeEmail(v){const e=String(v||'').trim();return /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e)?e:''}
+async function loadPublicConfig(){try{const r=await fetch('/api/public/config');if(!r.ok)return;const cfg=await r.json();window.PUBLIC_CONFIG=cfg;const rc=cfg.registration_campaign;if(rc&&rc.label)document.querySelectorAll('[data-registration-campaign]').forEach(e=>e.textContent=rc.label);const c=cfg.contact||{};const phone=safePhoneE164(c.phone_e164),whats=safeWhatsUrl(c.whatsapp_url),email=safeEmail(c.email);document.querySelectorAll('[data-contact-phone]').forEach(e=>e.textContent=c.phone_display||e.textContent);if(phone)document.querySelectorAll('[data-contact-phone-link]').forEach(e=>e.href='tel:'+phone);if(whats)document.querySelectorAll('[data-contact-whatsapp]').forEach(e=>e.href=whats);if(email)document.querySelectorAll('[data-contact-email]').forEach(e=>{e.href='mailto:'+email;if(e.textContent.includes('@'))e.textContent=email});const logo=safeLogoUrl(cfg.logo_public);if(logo)document.querySelectorAll('img.officialLogo').forEach(e=>e.src=logo);document.querySelectorAll('[data-service]').forEach(box=>{const svc=(cfg.services||{})[box.dataset.service];const tag=box.querySelector('[data-service-tag]');if(svc&&tag)tag.textContent=svc.available?'Liberado':(cfg.unavailable_message||'Indisponível por enquanto para essa região.')});if(cfg.install&&cfg.install.label)document.querySelectorAll('[data-pwa-label]').forEach(e=>{if(!e.textContent.includes('instalado'))e.textContent=cfg.install.label})}catch(e){}}
 loadPublicConfig();
 const ACCESS_LINK='https://up-top-brasil.onrender.com/';
 function accessFeedback(btn,text){const box=btn.closest('.accessBox,footer');const el=box&&box.querySelector('.copyFeedback');if(el)el.textContent=text}
@@ -333,6 +348,23 @@ function partnerFeedback(text){const el=document.getElementById('sitePartnerFeed
 async function copyPartnerInviteLink(btn){try{await navigator.clipboard.writeText(partnerInviteUrl());partnerFeedback('Link de parceiro copiado!')}catch(e){partnerFeedback('Toque no link para abrir: '+partnerInviteUrl())}}
 async function sharePartnerInviteLink(btn){if(navigator.share){try{await navigator.share({title:PARTNER_INVITE_TEXT,text:PARTNER_INVITE_TEXT,url:partnerInviteUrl()});partnerFeedback('Link compartilhado.');return}catch(e){if(e&&e.name==='AbortError')return}}copyPartnerInviteLink(btn)}
 partnerFeedback('');
+async function loadSitePartners(){
+  const box=document.getElementById('sitePartnerList');if(!box)return;
+  try{
+    const r=await fetch('/api/partners');if(!r.ok)return;
+    const data=await r.json();const list=Array.isArray(data.partners)?data.partners.slice(0,12):[];
+    if(!list.length)return;
+    box.innerHTML='<p style="margin-top:16px;color:#fff;font-weight:800">Aplicativos parceiros integrados</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">'+list.map(pt=>{
+      const logo=safeLogoUrl(pt&&pt.logo);const name=esc(pt&&pt.brand_name||'Parceiro Up Top');
+      const place=esc([pt&&pt.city,pt&&pt.uf].filter(Boolean).join('/'));
+      return '<span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #3a4658;border-radius:999px;padding:6px 14px 6px 6px;color:#fff">'
+        +(logo?'<img src="'+esc(logo)+'" alt="Logo '+name+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="width:34px;height:34px;object-fit:contain;border-radius:50%;background:#000">':'')
+        +'<b>'+name+'</b>'+(place?'<small style="color:#b8c7da">'+place+'</small>':'')+'</span>';
+    }).join('')+'</div>';
+    box.hidden=false;
+  }catch(e){/* offline: fica só o convite ilustrado estático */}
+}
+loadSitePartners();
 </script>
 </body>
 </html>
