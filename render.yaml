@@ -18,11 +18,11 @@ services:
       # com alert:false + status:sincronizado depois.
       - key: DATABASE_URL
         sync: false
-      # Google Maps opcional (v38): valor só no painel do Render ou na
-      # Gestão 0001, nunca no repositório. Sem chave, usa o mapa atual.
-      # Cadastrar cartão/faturamento no Google é manual do responsável;
-      # esta configuração não ativa cobrança.
-      - key: GOOGLE_MAPS_API_KEY
+      # Mapbox opcional (v39): token público só no painel do Render ou
+      # na Gestão 0001, nunca no repositório. Sem token, usa o mapa atual.
+      # Conta/cartão/limites no Mapbox são manuais do responsável; esta
+      # configuração não ativa cobrança. Nunca usar token secreto (sk.).
+      - key: MAPBOX_ACCESS_TOKEN
         sync: false
-      - key: GOOGLE_MAPS_MAP_ID
+      - key: MAPBOX_STYLE_URL
         sync: false

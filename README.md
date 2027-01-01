@@ -431,3 +431,36 @@ conversa, em arquivo do repositório ou em print.
   aplicativo não ativa cobrança nenhuma.
 - Cache PWA v38 (`up-top-pwa-v38`, `20270101-v38`, tiles
   `up-top-tiles-v38`).
+
+## v39 — Mapbox no lugar do Google + Gestão com carrinhos por região
+- **Google cancelado:** removida a integração Google Maps da v38 (sem
+  `GOOGLE_MAPS_API_KEY`, sem Maps JavaScript API). O mapa escolhido é o
+  **Mapbox**.
+- Com token público configurado, **Mapa** (Mapbox Dark), **Satélite**
+  (Mapbox Satellite Streets, com nomes) e **3D** (Mapbox Standard inclinado,
+  prédios/objetos 3D e terreno) usam o Mapbox em **passageiro, motorista,
+  Shopping e Gestão**, mantendo carrinhos em miniatura orientados, rota
+  verde pelas vias, marcadores, GPS sincronizado e, na Gestão, o mapa aberto
+  com **carrinhos online filtrados por Brasil/estado/cidade** (tocar no
+  carrinho filtra a cidade dele).
+- Sem token, com Mapbox desligado ou se o Mapbox recusar/falhar (token,
+  estilo, WebGL, tempo esgotado ou tela não pintada), o **mapa atual**
+  (OpenStreetMap/Esri/MapLibre, com o 3D de ruas claras da v38) assume na
+  hora com aviso visível, sem travar cadastro, login ou corrida.
+- Token configurável de dois jeitos, nunca no repositório/conversa/log:
+  1. **Gestão 0001 → Mapbox**: colar o **token público (`pk.`)** e, opcional,
+     um estilo `mapbox://styles/usuario/estilo`, confirmar a senha atual e
+     salvar; depois o token não é mostrado de novo. Token secreto (`sk.`)
+     é recusado.
+  2. **Ambiente do servidor**: `MAPBOX_ACCESS_TOKEN` e, opcional,
+     `MAPBOX_STYLE_URL` (ambiente tem prioridade sobre a Gestão).
+  A configuração pública e a visão geral da Gestão mostram só
+  configurado/ligado/fonte; o token só é entregue, sem cache, a uma sessão
+  logada para carregar o Mapbox GL JS no navegador.
+- Antes de usar: no Mapbox, restringir o token público por **URL/domínio do
+  aplicativo** e acompanhar uso/limites (50 mil carregamentos web grátis/mês
+  no plano atual pesquisado; acima disso pode cobrar). Conta, cartão e
+  limites são **manuais do responsável** no Mapbox — salvar o token no
+  aplicativo não ativa cobrança nenhuma.
+- Cache PWA v39 (`up-top-pwa-v39`, `20270101-v39`, tiles
+  `up-top-tiles-v39`).
