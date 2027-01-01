@@ -308,7 +308,10 @@ function session(req){const t=(req.headers.authorization||'').replace('Bearer ',
 function makeSession(role,uid,device){const t=tok();db.prepare('INSERT INTO sessions(token,role,uid,device_id,created_at,expires_at,last_seen_at) VALUES(?,?,?,?,?,?,?)').run(t,role,uid,device||'',now(),sessionExpiry(),now());scheduleDbBackup(300);if(device)db.prepare('INSERT INTO devices(role,uid,device_id,created_at,last_seen_at) VALUES(?,?,?,?,?) ON CONFLICT(role,uid,device_id) DO UPDATE SET last_seen_at=excluded.last_seen_at').run(role,uid,device,now(),now());return t}
 function pubPassenger(p){return{id:p.id,matricula:p.matricula,name:p.name,cpf:p.cpf||null,phone:p.phone||null,points:p.points,food_discount:p.food_discount||0,food_discount_restaurant_id:p.food_discount_restaurant_id||null}}
 function existingMatricula(cpf,phone){cpf=String(cpf||'').replace(/\D/g,'');phone=String(phone||'').replace(/\D/g,'');const rows=[db.prepare('SELECT matricula FROM passengers WHERE (cpf=? AND length(cpf)>0) OR (phone=? AND length(phone)>0)').get(cpf,phone),db.prepare('SELECT matricula FROM drivers WHERE (cpf=? AND length(cpf)>0) OR (phone=? AND length(phone)>0)').get(cpf,phone),phone?db.prepare('SELECT matricula FROM food_restaurants WHERE phone=? AND matricula IS NOT NULL').get(phone):null];const f=rows.find(r=>r&&r.matricula);return f?f.matricula:null}
-function nextMatricula(cpf,phone){const old=existingMatricula(cpf,phone);if(old)return old;let n=getSet('matricula_counter');if(!n){const max=Math.max(1000,...['passengers','drivers','food_restaurants'].map(t=>(db.prepare(`SELECT COALESCE(MAX(matricula),1000) m FROM ${t}`).get()).m));n=max+1}setSet('matricula_counter',n+1);return n}
+// v42: matrícula automática e sequencial (motorista 2 -> próximo 3): contador
+// único nunca reutiliza número e nunca fica atrás do maior já emitido.
+function nextMatricula(cpf,phone){const old=existingMatricula(cpf,phone);if(old)return old;const max=Math.max(1000,...['passengers','drivers','food_restaurants'].map(t=>(db.prepare(`SELECT COALESCE(MAX(matricula),1000) m FROM ${t}`).get()).m));let n=Math.max(getSet('matricula_counter')||0,max+1);setSet('matricula_counter',n+1);return n}
+function ensureDriverMatriculas(){for(const d of db.prepare('SELECT id,cpf,phone FROM drivers WHERE matricula IS NULL ORDER BY id').all()){try{db.prepare('UPDATE drivers SET matricula=? WHERE id=?').run(nextMatricula(d.cpf,d.phone),d.id)}catch(e){}}}
 function matriculaNumber(v){const d=String(v||'').replace(/\D/g,'');return d?+d:null}
 function normCpf(v){return String(v||'').replace(/\D/g,'')}
 function normPhone(v){let d=String(v||'').replace(/\D/g,'');if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);return d}
@@ -346,12 +349,13 @@ const GPS_FRESH_MS=90000;
 // Fazendo um, não recebe nem aceita outro (nem corrida, nem entrega).
 function driverActiveService(id,except){const r=db.prepare("SELECT id,status,created_at FROM rides WHERE driver_id=? AND status IN('chamando','aceita','em_viagem') ORDER BY id").all(id).filter(x=>!rideCallStale(x)).find(x=>!(except&&except.type==='corrida'&&except.id===x.id));if(r)return{type:'corrida',id:r.id,status:r.status};const o=db.prepare("SELECT id,status FROM food_orders WHERE driver_id=? AND status IN('chamando_entregador','aceito_entregador','em_entrega','retornando_estabelecimento') ORDER BY id").all(id).find(x=>!(except&&except.type==='entrega'&&except.id===x.id));if(o)return{type:'entrega',id:o.id,status:o.status};return null}
 function driverBusy(id,exceptRideId){return !!driverActiveService(id,exceptRideId?{type:'corrida',id:exceptRideId}:undefined)}
-// ===== Fechamento diário do motorista: o dia fecha à 00h (Brasília), o Pix da
-// comissão da plataforma é gerado e vence às 10h do dia seguinte. Não pagou:
-// inadimplente, perde acesso às corridas (não fica online nem recebe chamada)
-// até pagar. Pagou (declara no app ou a Gestão confirma): libera na hora.
+// ===== Fechamento diário do motorista: o dia fecha à 00h (Brasília), o Pix do
+// repasse vence às 10h do dia seguinte, com tolerância para regularizar até
+// às 12h (meio-dia). Depois das 12h sem pagar: trava total (inadimplente, não
+// fica online nem recebe chamada) até pagar. Pagou: libera na hora.
 const daySP=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
 const closingDueAt=day=>new Date(Date.parse(day+'T10:00:00-03:00')+86400000).toISOString();
+const closingBlockAt=day=>new Date(Date.parse(day+'T12:00:00-03:00')+86400000).toISOString(); // v42: tolerância até 12h; depois trava total
 const PAYMENT_METHODS={pix:'Pix',cartao:'Cartão',dinheiro:'Dinheiro'};
 const paymentMethod=v=>{const x=String(v||'pix').trim().toLowerCase();return PAYMENT_METHODS[x]?x:null};
 const paymentLabel=v=>({pix:'Pix',cartao:'Cartão (maquininha do motorista)',dinheiro:'Dinheiro'}[paymentMethod(v)||'pix']);
@@ -453,6 +457,7 @@ async function pubDriverSignupFee(d){
   pago_em:d.signup_fee_paid_at||null,pago_em_br:fmtBR(d.signup_fee_paid_at),pago_por:d.signup_fee_paid_by||null};
 }
 function processDailyClosings(){
+ ensureDriverMatriculas();
  const today=daySP(now());
  const rides=db.prepare("SELECT * FROM rides WHERE status='finalizada' AND driver_id IS NOT NULL AND finished_at IS NOT NULL").all();
  const groups={};
@@ -470,7 +475,8 @@ function processDailyClosings(){
   if(status!=='pago'){
    if(amount<=0)status='sem_comissao';
    else if(g.day>=today)status='aberto'; // hoje: fecha à 00h
-   else if(Date.now()>new Date(due).getTime())status='inadimplente';
+   else if(Date.now()>new Date(closingBlockAt(g.day)).getTime())status='inadimplente'; // passou das 12h: trava total
+   else if(Date.now()>new Date(due).getTime())status='tolerancia'; // 10h-12h: regularizar, ainda trabalha
    else status='aguardando_pagamento';
   }
   let payload=row.pix_payload;
@@ -481,7 +487,7 @@ function processDailyClosings(){
   db.prepare('UPDATE driver_daily_closings SET rides_count=?,gross=?,driver_share=?,guarantee=?,platform_share=?,legal_share=?,partner_share=?,amount_due=?,status=?,pix_payload=?,due_at=?,updated_at=? WHERE id=?')
    .run(g.rides_count,money(g.gross),money(g.driver_share),money(g.guarantee),money(g.platform_share),money(g.legal_share),money(g.partner_share),amount,status,payload,due,now(),row.id);
  }
- // Venceu às 10h e não pagou: inadimplente sai de online e não recebe chamada
+ // Passou das 12h e não pagou: trava total, inadimplente sai de online e não recebe chamada
  // nova (serviço já aceito/em andamento não é interrompido).
  try{db.prepare(`UPDATE drivers SET online=0 WHERE online=1 AND id IN (SELECT driver_id FROM driver_daily_closings WHERE status='inadimplente')
   AND id NOT IN (SELECT driver_id FROM rides WHERE driver_id IS NOT NULL AND status IN ('aceita','em_viagem'))
@@ -495,7 +501,7 @@ async function pubClosing(c){
  const d=db.prepare('SELECT name,city,uf,matricula,partner_id FROM drivers WHERE id=?').get(c.driver_id)||{};
  const repassePct=c.amount_due>0?17:0; // regra nominal: plataforma/parceiro 10 + fundo 5 + jurídico 2
  return{...c,driver_name:d.name||null,driver_city:d.city||null,driver_uf:d.uf||null,matricula:d.matricula||null,
-  day_br:c.day.split('-').reverse().join('/'),due_at_br:fmtBR(c.due_at),paid_at_br:fmtBR(c.paid_at),
+  day_br:c.day.split('-').reverse().join('/'),due_at_br:fmtBR(c.due_at),block_at:closingBlockAt(c.day),block_at_br:fmtBR(closingBlockAt(c.day)),tolerancia_ate_br:fmtBR(closingBlockAt(c.day)),pendente:['aguardando_pagamento','tolerancia','inadimplente'].includes(c.status),em_tolerancia:c.status==='tolerancia',trava_total:c.status==='inadimplente',paid_at_br:fmtBR(c.paid_at),
   repasse_pct:repassePct,porcentagem_repasse:repassePct,
   plataforma_pct:c.amount_due>0?((c.partner_share||0)>0?5:10):0,
   parceiro_pct:(c.partner_share||0)>0?5:0,
@@ -504,7 +510,7 @@ async function pubClosing(c){
   repasse_discriminado:{plataforma:c.platform_share,parceiro:c.partner_share||0,fundo_garantia:c.guarantee,juridico:c.legal_share,total:c.amount_due,total_pct:repassePct},
   pix_code:c.pix_payload||null,pix_copia_e_cola:c.pix_payload||null,
   pix_qr:c.pix_payload?await pixQr(c.pix_payload):null,
-  status_label:({aberto:'Aberto — fecha à 00h',aguardando_pagamento:'Aguardando pagamento até 10h',inadimplente:'Inadimplente — sem acesso às corridas até pagar',pago:'Pago — liberado',sem_comissao:'Sem comissão'}[c.status]||c.status)};
+  status_label:({aberto:'Aberto — fecha à 00h',aguardando_pagamento:'Pendente — repasse vence às 10h (tolerância até 12h)',tolerancia:'Pendente em tolerância — regularize até 12h, depois trava total',inadimplente:'Inadimplente — trava total após 12h, sem acesso às corridas até pagar',pago:'Pago — liberado',sem_comissao:'Sem comissão'}[c.status]||c.status)};
 }
 
 // ===== Cidade da chamada: liberado para pedir em qualquer lugar do Brasil,
@@ -1170,7 +1176,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/driver/closings'){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
     const rows=db.prepare('SELECT * FROM driver_daily_closings WHERE driver_id=? ORDER BY day DESC LIMIT 30').all(s.uid);
     const closings=[];for(const c of rows)closings.push(await pubClosing(c));
-    return send(res,200,{...serverTime(),closings,inadimplente:closings.some(c=>c.status==='inadimplente'),
+    return send(res,200,{...serverTime(),closings,inadimplente:closings.some(c=>c.status==='inadimplente'),em_tolerancia:closings.some(c=>c.status==='tolerancia'),pendente:closings.some(c=>c.pendente),
       note:'O dia fecha à 00h. O Pix do repasse diário total de 17% (plataforma/parceiro + fundo de garantia 5% + jurídico 2%) vence às 10h do dia seguinte. Não pagou: perde o acesso às corridas até pagar. Pagou: libera na hora.'})}
   const closingPaid=p.match(/^\/api\/driver\/closings\/(\d+)\/paid$/);
   if(req.method==='POST'&&closingPaid){if(s.role!=='driver')return send(res,403,{error:'Só motorista.'});processDailyClosings();
@@ -1379,8 +1385,8 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
  const gDriver=d=>{const fresh=!!(d.loc_at&&Date.now()-new Date(d.loc_at).getTime()<GPS_FRESH_MS);const busy=driverBusy(d.id);
   return{...pubDriver(d),phone:d.phone||null,vehicle_year:d.vehicle_year||null,insurance:!!d.insurance,ac:!!d.ac,vehicle_good_condition:!!d.vehicle_good_condition,inspection_sticker_current:!!d.inspection_sticker_current,
    gps_atualizado:fresh,ocupado:busy,disponivel:driverAvailable(d),lat:d.lat,lng:d.lng,velocidade_kmh:d.speed_kmh==null?null:money(d.speed_kmh),em_movimento:!!(d.online&&fresh&&(d.speed_kmh||0)>=6),movimento:(d.online&&fresh&&(d.speed_kmh||0)>=6)?'em movimento':'parado',
-   pendencias_documento:docIssues(d),fundo_garantia_retido:guaranteeByDriver[d.id]||0,ganhos_83:earnByDriver[d.id]||0,corridas_finalizadas:ridesByDriver[d.id]||0}};
- const gDrivers=drivers.map(gDriver);
+   pendencias_documento:docIssues(d),documentacao:{cnh_numero:d.cnh_number||null,cnh_categoria:d.cnh_category||null,cnh_validade:d.cnh_validity||null,cnh_ear:d.cnh_ear||null,veiculo:d.vehicle||null,placa:d.plate||null,ano:d.vehicle_year||null,cor:d.vehicle_color||null,cor_documento:d.document_color||null,seguro:!!d.insurance,ar_condicionado:!!d.ac,boas_condicoes:!!d.vehicle_good_condition,revisao_em_dia:!!d.inspection_sticker_current,veiculo_aprovado:!!d.vehicle_approved,midia_tipo:d.vehicle_media_type||null,midia_quantidade:d.vehicle_media_count||0,midia_placa:d.vehicle_media_plate||null,pix_cadastrado:!!d.pix_key,cidade:d.city||null,uf:d.uf||null,telefone:d.phone||null,email:d.email||null},fundo_garantia_retido:guaranteeByDriver[d.id]||0,ganhos_83:earnByDriver[d.id]||0,corridas_finalizadas:ridesByDriver[d.id]||0}};
+ const gDrivers=drivers.map(gDriver).sort((a,b)=>(a.matricula??1e9)-(b.matricula??1e9)); // v42: pendentes/lista pela matrícula
  const online=gDrivers.filter(d=>d.online);
  const porCidadeMap={};for(const d of online){const city=((d.current_city||d.city)||'Sem cidade informada').trim()||'Sem cidade informada';const uf=((d.current_uf||d.uf)||'').trim().toUpperCase();const k=(city+'/'+uf).toLowerCase();const x=porCidadeMap[k]=porCidadeMap[k]||{cidade:city,uf:uf||null,total:0,livres:0,ocupados:0,em_movimento:0,parados:0,gps_atualizado:0,gps_desatualizado:0};x.total++;if(d.disponivel)x.livres++;if(d.ocupado)x.ocupados++;if(d.em_movimento)x.em_movimento++;else x.parados++;if(d.gps_atualizado)x.gps_atualizado++;else x.gps_desatualizado++}
  const porCidade=Object.values(porCidadeMap).sort((a,b)=>b.total-a.total||a.cidade.localeCompare(b.cidade,'pt-BR'));
@@ -1392,8 +1398,8 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
  for(const o of food)if(o.pix_status==='aguardando'&&o.payment_method==='pix'&&['preparando','aceito_restaurante','fila_entrega_programada','sem_entregador','chamando_entregador','aceito_entregador','em_entrega','retornando_estabelecimento','finalizado'].includes(o.status)){const rest=restaurants.find(x=>x.id===o.restaurant_id);const k='restaurante:'+o.restaurant_id;
   inadMap[k]=inadMap[k]||{tipo:'food',id:o.restaurant_id,nome:rest?rest.name:'Restaurante '+o.restaurant_id,matricula:rest?rest.matricula:null,quantidade:0,valor:0,mais_antigo:o.created_at};
   inadMap[k].quantidade++;inadMap[k].valor=money(inadMap[k].valor+(o.total||0));if(o.created_at<inadMap[k].mais_antigo)inadMap[k].mais_antigo=o.created_at}
- processDailyClosings();for(const c of db.prepare("SELECT c.*,d.name,d.matricula,d.city,d.uf FROM driver_daily_closings c JOIN drivers d ON d.id=c.driver_id WHERE c.status='inadimplente'").all()){if(scope&&!scopeOk(c,scope))continue;const k='fechamento:'+c.driver_id;inadMap[k]=inadMap[k]||{tipo:'comissao_fechamento',id:c.driver_id,nome:c.name,matricula:c.matricula,quantidade:0,valor:0,mais_antigo:c.due_at};inadMap[k].quantidade++;inadMap[k].valor=money(inadMap[k].valor+c.amount_due);if(c.due_at<inadMap[k].mais_antigo)inadMap[k].mais_antigo=c.due_at}
- const inadimplentes=Object.values(inadMap).map(x=>({...x,mais_antigo_br:fmtBR(x.mais_antigo)})).sort((a,b)=>b.valor-a.valor);
+ processDailyClosings();for(const c of db.prepare("SELECT c.*,d.name,d.matricula,d.city,d.uf FROM driver_daily_closings c JOIN drivers d ON d.id=c.driver_id WHERE c.status IN('aguardando_pagamento','tolerancia','inadimplente')").all()){if(scope&&!scopeOk(c,scope))continue;const k='fechamento:'+c.driver_id;inadMap[k]=inadMap[k]||{tipo:'comissao_fechamento',id:c.driver_id,nome:c.name,matricula:c.matricula,status:c.status,trava_total:c.status==='inadimplente',em_tolerancia:c.status==='tolerancia',quantidade:0,valor:0,mais_antigo:c.due_at};if(c.status==='inadimplente'){inadMap[k].status='inadimplente';inadMap[k].trava_total=true;inadMap[k].em_tolerancia=false}else if(c.status==='tolerancia'&&inadMap[k].status!=='inadimplente'){inadMap[k].status='tolerancia';inadMap[k].em_tolerancia=true}inadMap[k].quantidade++;inadMap[k].valor=money(inadMap[k].valor+c.amount_due);if(c.due_at<inadMap[k].mais_antigo)inadMap[k].mais_antigo=c.due_at}
+ const inadimplentes=Object.values(inadMap).map(x=>({...x,mais_antigo_br:fmtBR(x.mais_antigo)})).sort((a,b)=>(a.matricula??1e9)-(b.matricula??1e9)); // pendentes pela matrícula, em ordem
  const topPoints=passengers.map(p=>({matricula:p.matricula,name:p.name,points:p.points||0,...(includeCashbackDetails?{cashback:p.cashback||0}:{})})).sort((a,b)=>b.points-a.points).slice(0,10);
  const porEstadoMap={};for(const d of online){const uf=String(d.current_uf||d.uf||'').toUpperCase()||'--';const x=porEstadoMap[uf]=porEstadoMap[uf]||{uf,nome:UF_NAMES[uf]||'Sem UF informada',total:0,livres:0,ocupados:0,em_movimento:0,parados:0,gps_atualizado:0,gps_desatualizado:0,cidades_com_veiculos:new Set()};x.total++;if(d.disponivel)x.livres++;if(d.ocupado)x.ocupados++;if(d.em_movimento)x.em_movimento++;else x.parados++;if(d.gps_atualizado)x.gps_atualizado++;else x.gps_desatualizado++;if(d.current_city||d.city)x.cidades_com_veiculos.add(normPlace(d.current_city||d.city))}
  const porEstado=Object.values(porEstadoMap).map(x=>({...x,cidades_com_veiculos:x.cidades_com_veiculos.size})).sort((a,b)=>b.total-a.total||a.uf.localeCompare(b.uf));
@@ -1410,8 +1416,8 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
    gps_desatualizado:online.filter(d=>!d.gps_atualizado).length,por_estado:porEstado,por_cidade:porCidade,carros:online},
   motoristas:{total:gDrivers.length,ativos:gDrivers.filter(d=>d.status==='aprovado').length,pendentes_aprovacao:gDrivers.filter(d=>d.status!=='aprovado').length,
    online:online.length,com_pendencia_documento:gDrivers.filter(d=>d.pendencias_documento.length).length,
-   pendencias:gDrivers.filter(d=>d.pendencias_documento.length),lista:gDrivers},
-  inadimplentes,inadimplencia_definicao:'Comissão do fechamento diário vencida (dia fecha à 00h, Pix vence às 10h do dia seguinte; inadimplente perde acesso às corridas até pagar) e Pix de corrida/pedido aguardando confirmação. Não é dívida inventada: é o que está registrado no sistema.',
+   pendencias:gDrivers.filter(d=>d.pendencias_documento.length),pendentes_aprovacao_lista:gDrivers.filter(d=>d.status!=='aprovado'),lista:gDrivers},
+  inadimplentes,inadimplencia_definicao:'Pendentes pela matrícula: repasse do fechamento diário (dia fecha à 00h, Pix vence às 10h do dia seguinte, tolerância até 12h; depois das 12h trava total até pagar) e Pix de corrida/pedido aguardando confirmação. Não é dívida inventada: é o que está registrado no sistema.',pendentes_por_matricula:inadimplentes,
   fundo_garantia:{retido_total:money(finR.reduce((a,r)=>a+(r.guarantee||0),0)),por_motorista:gDrivers.filter(d=>d.fundo_garantia_retido>0).map(d=>({id:d.id,matricula:d.matricula,name:d.name,retido:d.fundo_garantia_retido,corridas:d.corridas_finalizadas})).sort((a,b)=>b.retido-a.retido)},
   cashback:{restrito_administrador_geral:!includeCashbackDetails,
    descricao:includeCashbackDetails?'Cashback do passageiro: 5% gerado ao finalizar a corrida, sem acumular; o saldo é abatido automaticamente na corrida seguinte, até o valor dela. A divisão da corrida continua calculada sobre o valor bruto, sem reduzir os percentuais do motorista, fundo de garantia, empresa/parceiro e jurídico.':null,

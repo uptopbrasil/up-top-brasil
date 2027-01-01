@@ -494,3 +494,9 @@ conversa, em arquivo do repositório ou em print.
   cadastro ou banco foi alterada.
 - Cache PWA v41 (`up-top-pwa-v41`, `20270101-v41`, tiles
   `up-top-tiles-v41`).
+
+## v42 — Matrícula sequencial e trava do repasse
+
+- Matrícula do motorista automática e sequencial (ex.: motorista 2, próximo 3), nunca reutilizada; motorista sem matrícula recebe a próxima da sequência. Pendentes na Gestão listados pela matrícula, em ordem.
+- Repasse diário: vence às 10h do dia seguinte, tolerância para regularizar até 12h (meio-dia, ainda trabalha); depois das 12h sem pagar, trava total (offline, sem chamadas) até pagar. Serviço já aceito/em andamento não é interrompido.
+- Painel de aprovação na Gestão: pendentes em ordem de matrícula, com **Abrir documentação** (CNH, veículo, mídia, Pix e pendências) antes de aprovar.
