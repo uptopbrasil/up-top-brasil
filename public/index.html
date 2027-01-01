@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v42"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v42" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v43"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v43" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -223,8 +223,44 @@ table.gtab{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse
 .centralStrip{border-radius:16px;padding:14px 16px;margin:14px 0}.gpsStrip{border-radius:999px;padding:13px 16px;font-weight:700}
 @media(max-width:560px){main{padding:12px 10px 34px}.card{padding:15px;border-radius:16px}.center{margin:18px auto;padding:22px 16px}.choice{font-size:18px;padding:17px 14px}.row>*{min-width:100%}.row .eyeBtn{min-width:48px}h2{font-size:26px}.chatCard{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-/* Destino digitável do passageiro: sem microfone; digitar abre sugestões e Encontrar motorista */
+/* v43: destino digitável no modelo de busca do Mapbox (Search Box), sem microfone */
 .destInputWrap{position:relative}
+.mapboxSearchBox{position:relative;display:flex;align-items:center;background:#fff;border:1px solid #d7dde6;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:hidden}
+.mapboxSearchBox:focus-within{border-color:#4264fb;box-shadow:0 0 0 3px rgba(66,100,251,.22),0 2px 10px rgba(0,0,0,.18)}
+.mapboxSearchIcon{flex:0 0 42px;display:grid;place-items:center;color:#5b6b7f;font-size:21px;line-height:1;pointer-events:none}
+.mapboxSearchBox input{flex:1;min-width:0;margin:0!important;border:0!important;outline:0!important;background:transparent!important;color:#111!important;box-shadow:none!important;padding:16px 4px 16px 0!important;font-size:17px!important}
+.mapboxSearchBox input::placeholder{color:#6b7a8d;opacity:1}
+.mapboxSearchClear{flex:0 0 42px;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:transparent;color:#5b6b7f;font-size:24px;line-height:1}
+.mapboxSearchClear:hover{background:#eef2f7;color:#111}
+.mapboxSuggest{background:#fff;color:#111;border:1px solid #d7dde6;border-radius:16px;overflow-y:auto;max-height:52vh;position:relative;z-index:61;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.mapboxSuggest:not(:empty){margin-top:8px}
+.mapboxSuggest button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;color:#111;border:0;border-bottom:1px solid #edf1f5;border-radius:0;padding:12px 14px;font-weight:400}
+.mapboxSuggest button:last-of-type{border-bottom:0}
+.mapboxSuggest button:hover,.mapboxSuggest button.activeSuggest{background:#eef3ff}
+.mapboxSuggestIcon{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#eef2f7;font-size:18px}
+.mapboxSuggestText{min-width:0}.mapboxSuggestText b{display:block;font-size:16px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapboxSuggestText small{display:block;color:#65758a;font-size:13px;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mapboxSuggestDistance{color:#65758a;font-size:12px;font-weight:700;white-space:nowrap}
+.mapboxSuggestAttribution{padding:7px 12px;color:#7a8798;font-size:11px;text-align:right;background:#f8fafc}
+.mapboxSearchLoading{padding:12px 14px;color:#65758a;font-size:14px}
+.gMapSearch{margin:10px 0}.gMapSearch .mapboxSuggest{max-height:38vh}
+.editDestSearch .mapboxSuggest{max-height:46vh}
+.mapboxgl-ctrl-top-right{top:132px!important;right:8px!important;z-index:6}
+#gestaoMap .mapboxgl-ctrl-top-right{top:52px!important}
+.mapboxgl-ctrl-bottom-left{left:8px!important;bottom:28px!important;z-index:6}
+.mapboxgl-ctrl-bottom-right{right:8px!important;bottom:8px!important;z-index:6}
+.mapboxgl-ctrl-group{border-radius:10px!important;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.28)!important}
+.mapboxgl-ctrl-scale{background:rgba(255,255,255,.82)!important;color:#111!important;border-color:#111!important}
+/* Taxímetro sempre no topo da tela do motorista, acima do mapa e da tira logo/nome */
+#driverMap #driverTaximeter{position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;left:50%!important;transform:translateX(-50%)!important;z-index:85!important;display:block!important;width:min(320px,calc(100vw - 148px));min-width:190px;max-width:calc(100vw - 148px);padding:8px 18px 7px;border:1px solid rgba(255,255,255,.34);border-radius:999px;background:rgba(8,15,28,.94);box-shadow:0 10px 28px #000a;text-align:center}
+#driverMap .mapTopStrip{top:calc(104px + env(safe-area-inset-top))!important}
+#driverMap .mapModes{top:calc(180px + env(safe-area-inset-top))!important}
+#driverMap .mapDotsBtn{top:calc(180px + env(safe-area-inset-top))!important}
+#driverMap .mapDotsMenu{top:calc(230px + env(safe-area-inset-top))!important}
+#driverMap .profilePanel{top:calc(180px + env(safe-area-inset-top))!important}
+#driverNotifPanel{top:calc(230px + env(safe-area-inset-top))!important}
+#driverMap .mapboxgl-ctrl-top-right{top:calc(230px + env(safe-area-inset-top))!important}
+@media(max-width:520px){#driverMap #driverTaximeter{width:min(300px,calc(100vw - 140px));min-width:180px;max-width:calc(100vw - 140px);padding:7px 12px 6px}}
 /* Serviços/categorias após o destino: painel escuro Up Top, tirinhas/abas menores, sem bloco de informações */
 #rideOptions{background:var(--up-black);color:#fff;border:1px solid #123a63;box-shadow:0 0 0 1px #1683ff22,0 8px 24px #000;border-radius:16px;padding:6px;margin-top:8px}
 .categoryStrips{display:flex;flex-direction:column;gap:4px;margin:0}.categoryStrip{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;width:100%;min-height:38px;padding:5px 11px;text-align:left;background:radial-gradient(circle at 88% 50%,rgba(22,131,255,.20),transparent 34%),#101010;color:#fff;border:1px solid #2b2b2b;border-radius:999px;font-size:14px;line-height:1.15}.categoryStrip.selected{background:#0b2f57;border-color:#1683ff;box-shadow:inset 0 0 0 1px #1683ff}.categoryStrip .catName{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.categoryStrip small{color:#cbd5e1;font-size:12px;font-weight:700;white-space:nowrap}.categoryStrip .catPrice{position:relative;color:var(--up-driver);font-size:15px;font-weight:950;white-space:nowrap;padding:3px 7px;border-radius:999px;background:radial-gradient(circle,rgba(22,131,255,.34),rgba(22,131,255,.08) 58%,transparent 74%);text-shadow:0 0 10px rgba(22,131,255,.85)}.categoryStatus{margin:0;padding:8px 10px;color:#cbd5e1;font-size:13px}.categoryRetry{width:100%;min-height:38px;border-radius:999px;background:#151515;color:#fff;border:1px solid #2b2b2b;font-size:14px;font-weight:800}
@@ -602,7 +638,7 @@ body.phoneGateOpen{overflow:hidden}
 <section id="passengerLogin" class="card center authCenter hidden"><h2><span class="serviceIcon passengerIcon" role="img" aria-label="Mala do passageiro"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 18v-4a8 8 0 0 1 8-8h0a8 8 0 0 1 8 8v4" fill="none" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/><rect x="10" y="18" width="44" height="38" rx="8" fill="#f59e0b" stroke="#fff" stroke-width="3"/><path d="M22 18v38M42 18v38" stroke="#92400e" stroke-width="5"/><rect x="27" y="31" width="10" height="9" rx="2" fill="#1683ff" stroke="#fff" stroke-width="2"/><circle cx="17" cy="27" r="3" fill="#d92d20"/><path d="M18 56v3M46 56v3" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/></svg></span>Passageiro</h2><div class="registrationCampaign" data-registration-campaign>Corridas liberadas para todo o Brasil</div><div class="row"><button class="green" onclick="authChoice('p','register')">Primeiro cadastro</button><button class="ghost" onclick="authChoice('p','login')">Já tenho cadastro</button></div><div id="pRegisterBox" class="hidden"><h3>Primeiro cadastro</h3><input id="pname" autocomplete="name" placeholder="Nome completo"><input id="pcpf" inputmode="numeric" autocomplete="off" placeholder="CPF"><input id="pphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Celular com DDD"><button class="choice green" onclick="pRegister()">Cadastrar e entrar</button></div><div id="pLoginBox"><h3>Entrar</h3><input id="pid" inputmode="numeric" autocomplete="off" placeholder="CPF ou celular"><button class="choice" onclick="pLogin()">Entrar sem senha</button></div><div id="pinfo" class="muted"></div><button class="ghost" onclick="showInitial()">Voltar à tela inicial</button></section>
 
 <section id="passengerApp" class="hidden"><div class="map mode-mapa" id="realMap" aria-label="Mapa do passageiro: Mapa, Satélite ou 3D"><div class="mapTiles" id="mapTiles"></div><div id="map3d" class="map3dCanvas" aria-label="Mapa 3D com prédios"></div><div class="mapPins" id="mapPins"></div><button type="button" id="passengerMenuBtn" onclick="toggleMapDots('passenger')" aria-label="Abrir menu do passageiro Up Top Brasil" title="Menu do passageiro"><span aria-hidden="true">☰</span></button><div class="mapTopStrip" aria-label="Up Top Brasil e perfil do passageiro"><img class="mapLogo" src="/logo-app.png" alt="Up Top Brasil"><span class="mapBrandName">Up Top Brasil</span><button type="button" class="mapProfileBtn" onclick="togglePassengerProfile()" aria-label="Abrir meu perfil" title="Meu perfil"><span id="passengerInitial" class="passengerInitial" aria-hidden="true">P</span><span id="passengerTopName" class="mapTopName">Passageiro</span></button></div><div id="passengerProfilePanel" class="profilePanel hidden" aria-label="Meu perfil"></div><button type="button" class="mapDotsBtn" onclick="toggleMapDots('passenger')" aria-label="Menu de três pontinhos" title="Mais opções">⋮</button><div id="passengerDotsMenu" class="mapDotsMenu hidden"><button type="button" onclick="togglePassengerProfile(true);toggleMapDots('passenger',false)">👤 Meu perfil</button><button type="button" onclick="mapDotsGo('passenger','destino')">📍 Para onde você vai?</button><button type="button" onclick="mapDotsGo('passenger','agendar')">🗓️ Agendar viagem</button><button type="button" onclick="mapDotsGo('passenger','corridas')">🧾 Minhas corridas e entregas</button><button type="button" onclick="mapDotsGo('passenger','central')">🎧 Central de Atendimento</button><button type="button" onclick="mapDotsGo('passenger','trocar')">🔄 Trocar serviço</button></div><div class="mapModes" role="group" aria-label="Tipo de mapa"><button type="button" id="mapModeMapa" onclick="setPassengerMapMode('mapa')">Mapa</button><button type="button" id="mapModeSatelite" onclick="setPassengerMapMode('satelite')">Satélite</button><button type="button" id="mapMode3d" onclick="setPassengerMapMode('3d')">3D</button></div><div class="mapInfo" id="mapInfo">Mapa · ligue a localização</div><div class="mapCredit" id="mapCredit">© OpenStreetMap contributors</div><div class="mapTools"><button type="button" class="mapLocateBtn" onclick="recenterMap('passenger')" aria-label="Alvo: recentralizar na minha localização" title="Recentralizar onde estou">◎</button><button type="button" id="passengerLayersBtn" onclick="mapLayersAction('passenger')" aria-label="Camadas do mapa: alternar Mapa escuro, Satélite e 3D" title="Camadas: Mapa escuro, Satélite, 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button><button type="button" class="mapZoomBtn" onclick="mapZoom(1)" aria-label="Aproximar mapa" title="Aproximar mapa">+</button><button type="button" class="mapZoomBtn" onclick="mapZoom(-1)" aria-label="Afastar mapa" title="Afastar mapa">−</button></div></div>
-<div class="card destCard"><h2 class="destTitle">📍 Destino</h2><p class="destQuestion">Para onde vai?</p><div class="destInputWrap"><input id="dest" oninput="destSearch()" onkeydown="destKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" placeholder="Digite seu destino"></div><div id="destSuggest" class="suggest" role="listbox" aria-label="Sugestões de destino"></div><button type="button" id="findDriverBtn" class="findDriverBtn hidden" onclick="findDriverForDest()">🔎 Encontrar motorista</button><button type="button" id="gpsStrip" class="gpsStrip" onclick="showLocationGate('passenger',true)" aria-label="Ligar localização">◎ Ligar localização</button><div id="cityAvailabilityArea" class="citySearch hidden" aria-hidden="true" hidden><label for="citySearchInput"><b>Confira se tem serviço disponível na cidade</b></label><div class="row"><input id="citySearchInput" placeholder="Ex.: São Miguel do Oeste/SC ou Santa Catarina" autocomplete="off"><button type="button" class="ghost" onclick="searchCityAvailability()">Buscar cidade</button></div><div id="citySearchResult" class="muted" aria-live="polite"></div></div><p class="muted destCashback">Você tem direito a 5% de cashback ao finalizar sua corrida.</p><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><div id="categoryOptions" class="categoryStrips" role="group" aria-live="polite" aria-label="Serviços da corrida"></div><select id="cat" class="hidden" aria-hidden="true" tabindex="-1" onchange="document.getElementById('estimate').innerHTML=''"><option value="moto">Up Moto</option><option value="economico">Up Economic</option><option value="executivo">Up Executive</option><option value="viagem" id="catViagem" hidden disabled>Up Viagem</option></select><div class="ridePayBox" role="radiogroup" aria-label="Forma de pagamento da corrida"><p class="ridePayTitle">Pagamento</p><div class="ridePayOptions"><label><input type="radio" name="ridePayment" value="cartao" onchange="saveRidePayment()">💳 Cartão</label><label><input type="radio" name="ridePayment" value="dinheiro" onchange="saveRidePayment()">💵 Dinheiro</label><label><input type="radio" name="ridePayment" value="pix" checked onchange="saveRidePayment()">💠 Pix</label></div></div><div id="estimate"></div></div></div>
+<div class="card destCard"><h2 class="destTitle">📍 Destino</h2><p class="destQuestion">Para onde vai?</p><div class="destInputWrap mapboxSearchBox"><span class="mapboxSearchIcon" aria-hidden="true">⌕</span><input id="dest" oninput="destSearch()" onkeydown="destKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" aria-label="Para onde você vai?" placeholder="Para onde você vai?"><button type="button" id="destClearBtn" class="mapboxSearchClear hidden" onclick="clearDestSearch()" aria-label="Limpar destino" title="Limpar destino">×</button></div><div id="destSuggest" class="suggest mapboxSuggest" role="listbox" aria-label="Sugestões de destino"></div><button type="button" id="findDriverBtn" class="findDriverBtn hidden" onclick="findDriverForDest()">🔎 Encontrar motorista</button><button type="button" id="gpsStrip" class="gpsStrip" onclick="showLocationGate('passenger',true)" aria-label="Ligar localização">◎ Ligar localização</button><div id="cityAvailabilityArea" class="citySearch hidden" aria-hidden="true" hidden><label for="citySearchInput"><b>Confira se tem serviço disponível na cidade</b></label><div class="row"><input id="citySearchInput" placeholder="Ex.: São Miguel do Oeste/SC ou Santa Catarina" autocomplete="off"><button type="button" class="ghost" onclick="searchCityAvailability()">Buscar cidade</button></div><div id="citySearchResult" class="muted" aria-live="polite"></div></div><p class="muted destCashback">Você tem direito a 5% de cashback ao finalizar sua corrida.</p><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><div id="categoryOptions" class="categoryStrips" role="group" aria-live="polite" aria-label="Serviços da corrida"></div><select id="cat" class="hidden" aria-hidden="true" tabindex="-1" onchange="document.getElementById('estimate').innerHTML=''"><option value="moto">Up Moto</option><option value="economico">Up Economic</option><option value="executivo">Up Executive</option><option value="viagem" id="catViagem" hidden disabled>Up Viagem</option></select><div class="ridePayBox" role="radiogroup" aria-label="Forma de pagamento da corrida"><p class="ridePayTitle">Pagamento</p><div class="ridePayOptions"><label><input type="radio" name="ridePayment" value="cartao" onchange="saveRidePayment()">💳 Cartão</label><label><input type="radio" name="ridePayment" value="dinheiro" onchange="saveRidePayment()">💵 Dinheiro</label><label><input type="radio" name="ridePayment" value="pix" checked onchange="saveRidePayment()">💠 Pix</label></div></div><div id="estimate"></div></div></div>
 <div class="card"><button type="button" id="passengerFoodBtn" class="foodStrip" onclick="choose('food')"><span class="serviceIcon foodIcon" role="img" aria-label="Talheres cruzados do Up Food"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-28 32 32)" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><path d="M26 7v13M32 7v13M38 7v13M26 20c0 6 12 6 12 0M32 26v31"/></g><g transform="rotate(28 32 32)"><path d="M29 6c8 7 9 17 4 25h-4z" fill="#fff"/><path d="M31 31v26" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g></svg></span>Up Food · Peça sua comida aqui</button></div>
 <details class="card schedCard"><summary class="schedSummary">🗓️ Agendar viagem</summary><p class="muted">Escolha o destino acima, a categoria e o dia/hora. O servidor guarda o agendamento. Na hora, com sua permissão, o aplicativo <b>vibra e chama você</b>; ao aceitar, seu GPS aciona automaticamente o <b>motorista livre mais próximo</b> no mapeamento.</p><input id="schedWhen" type="datetime-local"><div class="row"><button class="ghost" onclick="schedulePermission()">Permitir vibração/chamada</button><button class="green" onclick="scheduleRide()">Agendar viagem</button></div><div id="schedList" class="muted"><div class="stateEmpty">Nenhuma viagem agendada.</div></div></details>
 </section>
@@ -1212,7 +1248,7 @@ function destCacheKey(q){return normTxt(q)+'@'+destCacheArea()}
 function loadDestCache(){try{const raw=JSON.parse(localStorage[DEST_CACHE_KEY]||'{}');const now=Date.now();for(const [k,v] of Object.entries(raw))if(v&&now-v.t<7*24*3600*1000&&Array.isArray(v.list))destCache.set(k,v)}catch(e){}}
 function saveDestCache(){try{const entries=[...destCache.entries()].slice(-80);localStorage[DEST_CACHE_KEY]=JSON.stringify(Object.fromEntries(entries))}catch(e){}}
 loadDestCache();
-function cacheDest(q,list){destCache.delete(destCacheKey(q));destCache.set(destCacheKey(q),{t:Date.now(),list});while(destCache.size>80)destCache.delete(destCache.keys().next().value);saveDestCache()}
+function cacheDest(q,list){const safe=(list||[]).filter(x=>x&&x.source!=='mapbox'&&!x.mapbox_id);if(!safe.length)return;destCache.delete(destCacheKey(q));destCache.set(destCacheKey(q),{t:Date.now(),list:safe});while(destCache.size>80)destCache.delete(destCache.keys().next().value);saveDestCache()}
 function cachedDest(q){
  const exact=destCache.get(destCacheKey(q));if(exact)return exact.list;
  // Reaproveita na hora uma busca mais curta já feita e filtra enquanto a nova chega.
@@ -1223,9 +1259,9 @@ function cachedDest(q){
  return best.list.filter(x=>{const hay=normTxt(x.display_name+' '+(x.title||''));return tokens.every(t=>hay.includes(t))});
 }
 function recentDest(){try{return JSON.parse(localStorage[DEST_RECENT_KEY]||'[]')}catch(e){return[]}}
-function saveRecentDest(item){try{const list=[item,...recentDest().filter(x=>x.display_name!==item.display_name)].slice(0,8);localStorage[DEST_RECENT_KEY]=JSON.stringify(list)}catch(e){}}
-function destDistanceKm(x){if(!pos||!isFinite(+x.lat)||!isFinite(+x.lon))return null;const R=6371,a=(+x.lat-pos.lat)*Math.PI/180,b=(+x.lon-pos.lng)*Math.PI/180,c=Math.sin(a/2)**2+Math.cos(pos.lat*Math.PI/180)*Math.cos(+x.lat*Math.PI/180)*Math.sin(b/2)**2;return 2*R*Math.asin(Math.sqrt(c))}
-function destIcon(x){const k=String(x.kind||'');if(/restaurant|fast_food|cafe|bakery/.test(k))return '🍽️';if(/pharmacy/.test(k))return '💊';if(/fuel/.test(k))return '⛽';if(/supermarket|convenience|shop/.test(k))return '🛒';if(/hospital/.test(k))return '🏥';if(/school/.test(k))return '🏫';if(/hotel/.test(k))return '🏨';if(/bank/.test(k))return '🏦';if(/highway|street|road|residential/.test(k))return '🛣️';if(x.recent)return '🕘';return '📍'}
+function saveRecentDest(item){if(!item||item.source==='mapbox'||item.mapbox_id)return;try{const list=[item,...recentDest().filter(x=>x.display_name!==item.display_name)].slice(0,8);localStorage[DEST_RECENT_KEY]=JSON.stringify(list)}catch(e){}}
+function destDistanceKm(x){if(x&&isFinite(+x.distance_m))return +x.distance_m/1000;if(!pos||!isFinite(+x.lat)||!isFinite(+x.lon))return null;const R=6371,a=(+x.lat-pos.lat)*Math.PI/180,b=(+x.lon-pos.lng)*Math.PI/180,c=Math.sin(a/2)**2+Math.cos(pos.lat*Math.PI/180)*Math.cos(+x.lat*Math.PI/180)*Math.sin(b/2)**2;return 2*R*Math.asin(Math.sqrt(c))}
+function destIcon(x){const k=String((x.kind||'')+' '+(x.maki||'')+' '+((x.poi_category||[]).join(' '))).toLowerCase();if(/restaurant|fast_food|cafe|bakery|food|bar/.test(k))return '🍽️';if(/pharmacy|drugstore/.test(k))return '💊';if(/fuel|gas/.test(k))return '⛽';if(/supermarket|convenience|shop|store|mall|market/.test(k))return '🛒';if(/hospital|clinic|doctor|dentist/.test(k))return '🏥';if(/school|college|university|education/.test(k))return '🏫';if(/hotel|lodging|hostel/.test(k))return '🏨';if(/bank|atm/.test(k))return '🏦';if(/airport/.test(k))return '✈️';if(/bus|rail|station|transit/.test(k))return '🚌';if(/park|garden/.test(k))return '🌳';if(/church|place_of_worship/.test(k))return '⛪';if(/address|street|road|residential|highway/.test(k))return '🛣️';if(/place|city|town|village|locality|neighborhood|district|region|postcode/.test(k))return '🏙️';if(x.recent)return '🕘';return '📍'}
 function destMercatorY(lat){const r=Math.max(-85,Math.min(85,lat))*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2}
 function destLatFromMercatorY(y){return Math.atan(Math.sinh(Math.PI*(1-2*y)))*180/Math.PI}
 // Cada sugestão vira pino numerado no 3D e enquadra as localizações
@@ -1260,15 +1296,19 @@ function setDestActive(i,center){
 }
 function renderDestSuggest(list,status){
  window._destList=list||[];destActive=-1;
- const box=$('destSuggest'),input=$('dest');
+ const box=$('destSuggest'),input=$('dest'),clearBtn=$('destClearBtn');
+ if(clearBtn)clearBtn.classList.toggle('hidden',!input.value);
  if(window._destList.length)syncDestSearchMap(window._destList);
  else clearDestSearchMap(!input.value.trim());
- if(status&&!window._destList.length){box.innerHTML='<div class="suggestStatus">'+esc(status)+'</div>';input.setAttribute('aria-expanded','true');return}
- box.innerHTML=window._destList.map((x,i)=>{const d=destDistanceKm(x);const sub=[x.subtitle,d!==null?kmFmt(d)+' de você':''].filter(Boolean).join(' · ');
-  return '<button type="button" role="option" aria-selected="false" onmouseenter="setDestActive('+i+',false)" onfocus="setDestActive('+i+',false)" onclick="pickDest('+i+')"><b>'+esc((i+1)+' · '+destIcon(x)+' '+(x.title||x.display_name))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>'}).join('')
-  ||(status?'<div class="suggestStatus">'+esc(status)+'</div>':'');
+ if(status&&!window._destList.length){box.innerHTML='<div class="mapboxSearchLoading">'+esc(status)+'</div>';input.setAttribute('aria-expanded','true');return}
+ const hasMapbox=window._destList.some(x=>x.source==='mapbox');
+ box.innerHTML=window._destList.map((x,i)=>{const d=destDistanceKm(x);const sub=x.subtitle||'';
+  return '<button type="button" role="option" aria-selected="false" onmouseenter="setDestActive('+i+',false)" onfocus="setDestActive('+i+',false)" onclick="pickDest('+i+')"><span class="mapboxSuggestIcon" aria-hidden="true">'+destIcon(x)+'</span><span class="mapboxSuggestText"><b>'+esc(x.title||x.display_name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(d!==null?'<span class="mapboxSuggestDistance">'+esc(kmFmt(d))+'</span>':'<span></span>')+'</button>'}).join('')
+  +(hasMapbox?'<div class="mapboxSuggestAttribution">© Mapbox</div>':'')
+  ||(status?'<div class="mapboxSearchLoading">'+esc(status)+'</div>':'');
  input.setAttribute('aria-expanded',box.innerHTML?'true':'false');
 }
+function clearDestSearch(){const input=$('dest');if(!input)return;input.value='';$('dlat').value='';$('dlng').value='';hideRideOptions();renderDestSuggest([]);updateFindDriverBtn();input.focus();if(typeof drawMap==='function')drawMap()}
 function localDestMatches(q){
  const nq=normTxt(q),tokens=nq.split(' ').filter(Boolean),out=[],seen=new Set();
  const add=(x,recent)=>{const key=normTxt(x.display_name)+'|'+(+x.lat).toFixed(5)+'|'+(+x.lon).toFixed(5);if(seen.has(key))return;seen.add(key);out.push({...x,recent:!!recent})};
@@ -1278,7 +1318,7 @@ function localDestMatches(q){
 function mergeDest(primary,secondary){
  const out=[],seen=new Set();
  for(const x of [...(primary||[]),...(secondary||[])]){
-  const key=normTxt(x.display_name)+'|'+(+x.lat).toFixed(5)+'|'+(+x.lon).toFixed(5);
+  const key=x.mapbox_id?('mapbox:'+x.mapbox_id):normTxt(x.display_name)+'|'+(+x.lat).toFixed(5)+'|'+(+x.lon).toFixed(5);
   if(seen.has(key))continue;seen.add(key);out.push(x);if(out.length>=8)break;
  }
  return out;
@@ -1292,18 +1332,30 @@ function photonItem(f){
  const display=[title,...parts].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
  return {title,subtitle:parts.join(', '),display_name:display,lat:c[1],lon:c[0],city:p.city||'',state:p.state||'',kind:p.osm_value||p.type||p.osm_key||''};
 }
-async function fetchDestSuggest(q,signal){
- // 1) Proxy do nosso servidor (Photon default + fallback Nominatim): sem CORS
- //    e sem o erro lang=pt que derrubava a busca. 2) Direto, se proxy falhar.
+async function fetchDestSuggest(q,signal,opts){
+ opts=opts||{};
+ const role=opts.role||(localStorage.mode==='driver'?'driver':'passenger');
+ const context=opts.context||role;
+ const proximity=opts.proximity||pos||null;
+ // 1) Mapbox Search Box (modelo original): sugestões em português, Brasil,
+ //    perto do GPS/centro do mapa. Coordenadas só no retrieve ao escolher.
+ if(typeof mapboxSearchSuggest==='function'){
+  try{
+   const mapboxList=await mapboxSearchSuggest(q,{signal,role,context,proximity});
+   if(mapboxList)return mapboxList.slice(0,8);
+  }catch(e){if(e.name==='AbortError')throw e;/* Mapbox falhou: reserva abaixo, sem travar */}
+ }
+ // 2) Reserva: proxy do nosso servidor (Photon default + fallback Nominatim).
  try{
-  const params=new URLSearchParams({q});if(pos){params.set('lat',pos.lat);params.set('lon',pos.lng)}
-  const r=await fetch('/api/geocode/suggest?'+params.toString(),{signal,headers:{Accept:'application/json',Authorization:'Bearer '+((localStorage.mode==='driver'?localStorage.tok_driver:localStorage.tok_passenger)||'')}});
+  const params=new URLSearchParams({q});if(proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng)}
+  const token=role==='driver'?localStorage.tok_driver:role==='gestao'?localStorage.tok_gestao:localStorage.tok_passenger;
+  const r=await fetch('/api/geocode/suggest?'+params.toString(),{signal,headers:{Accept:'application/json',Authorization:'Bearer '+(token||'')}});
   if(r.ok){const j=await r.json();if(Array.isArray(j.suggestions)&&j.suggestions.length)return j.suggestions.slice(0,8)}
  }catch(e){if(e.name==='AbortError')throw e}
  // Direto no Photon: perto do GPS + todo o Brasil ao mesmo tempo.
  const photonDirect=async(bias)=>{
   const params=new URLSearchParams({q,limit:'12',lang:'default'});
-  if(bias&&pos){params.set('lat',pos.lat);params.set('lon',pos.lng);params.set('zoom','16');params.set('location_bias_scale','0.25')}
+  if(bias&&proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng);params.set('zoom','16');params.set('location_bias_scale','0.25')}
   const r=await fetch('https://photon.komoot.io/api/?'+params.toString(),{signal,headers:{Accept:'application/json'}});
   if(!r.ok)throw new Error('sugestões indisponíveis');
   const j=await r.json();
@@ -1320,7 +1372,8 @@ function destSearch(){
  const seq=++destSeq,q=$('dest').value.trim(),hadDest=!!($('dlat').value&&$('dlng').value);
  $('dlat').value='';$('dlng').value='';hideRideOptions();if(hadDest)drawMap();updateFindDriverBtn();
  if(q.length<1){renderDestSuggest([]);updateFindDriverBtn();return}
- const local=localDestMatches(q),cached=cachedDest(q);
+ const mapboxKnown=typeof mapboxState!=='undefined'&&mapboxState.configured&&mapboxState.enabled&&!mapboxState.failed;
+ const local=mapboxKnown?[]:localDestMatches(q),cached=mapboxKnown?null:cachedDest(q);
  const instant=mergeDest(local,cached||[]);
  renderDestSuggest(instant,instant.length?'':'Buscando endereços perto de você…');
  // Debounce mínimo: só agrupa teclas quase simultâneas; 1 letra já busca.
@@ -1328,16 +1381,16 @@ function destSearch(){
   if(seq!==destSeq)return;
   const controller=new AbortController();destAbort=controller;
   try{
-   const remote=await fetchDestSuggest(q,controller.signal);
+   const remote=await fetchDestSuggest(q,controller.signal,{role:'passenger',context:'passenger',proximity:pos});
    if(seq!==destSeq||controller.signal.aborted)return; // resposta velha nunca sobrescreve a nova
-   cacheDest(q,remote);
-   const merged=mergeDest(localDestMatches(q),remote);
+   cacheDest(q,remote); // Mapbox nunca entra no cache local
+   const merged=remote.some(x=>x.source==='mapbox')?remote:mergeDest(localDestMatches(q),remote);
    renderDestSuggest(merged,merged.length?'':'Nenhum endereço encontrado. Continue digitando ou confira a rua/cidade.');updateFindDriverBtn();
   }catch(e){
    if(seq!==destSeq||e.name==='AbortError')return;
    if(!instant.length)renderDestSuggest([],'Busca de endereço indisponível agora. Toque em Encontrar motorista para tentar de novo.');updateFindDriverBtn();
   }
- },60);
+ },120);
 }
 
 // Botão visível ao digitar: não depende de achar/tocar a sugestão sob o teclado.
@@ -1370,8 +1423,8 @@ async function findDriverForDest(){
  if(!list.length){
   if(btn){btn.disabled=true;btn.textContent='🔎 Buscando “'+q+'”…'}
   try{
-   const remote=await fetchDestSuggest(q);
-   list=mergeDest(localDestMatches(q),remote);cacheDest(q,remote);renderDestSuggest(list,list.length?'':'Nenhum endereço encontrado para “'+q+'”. Confira a cidade/rua e tente de novo.');
+   const remote=await fetchDestSuggest(q,null,{role:'passenger',context:'passenger',proximity:pos});
+   list=remote.some(x=>x.source==='mapbox')?remote:mergeDest(localDestMatches(q),remote);cacheDest(q,remote);renderDestSuggest(list,list.length?'':'Nenhum endereço encontrado para “'+q+'”. Confira a cidade/rua e tente de novo.');
   }catch(e){renderDestSuggest([],'Busca de endereço indisponível agora. Confira a internet e toque em Encontrar motorista de novo.')}
   if(btn)btn.disabled=false;updateFindDriverBtn();
  }
@@ -1400,11 +1453,18 @@ async function showRideOptions(meta){
 }
 function hideRideOptions(){rideOptionsSeq++;rideDestMeta=null;setCityAvailabilityVisible(false);$('rideOptions').classList.add('hidden');$('estimate').innerHTML='';const box=$('categoryOptions');if(box)box.innerHTML='';const viagem=$('catViagem');if(viagem){viagem.hidden=true;viagem.disabled=true}if($('cat').value==='viagem')$('cat').value='economico'}
 async function pickDest(i){
- const x=(window._destList||[])[i];if(!x)return;
- clearTimeout(destTimer);if(destAbort)destAbort.abort();destSeq++;
+ const list=window._destList||[];let x=list[i];if(!x)return;
+ clearTimeout(destTimer);if(destAbort)destAbort.abort();const seq=++destSeq;
+ if(x.source==='mapbox'&&x.mapbox_id&&!isFinite(+x.lat)){
+  renderDestSuggest([],'Buscando o local no Mapbox…');
+  try{x=await resolveMapboxSuggestion(x,{role:'passenger',context:'passenger',proximity:pos})}
+  catch(e){if(seq===destSeq)renderDestSuggest(list,'Não consegui abrir esse local do Mapbox agora. Toque de novo ou escolha outro.');return}
+  if(seq!==destSeq)return;
+ }
+ if(!isFinite(+x.lat)||!isFinite(+x.lon)){renderDestSuggest(list,'Esse local veio sem coordenada. Escolha outro da lista.');return}
  $('dest').value=x.display_name;$('dlat').value=x.lat;$('dlng').value=x.lon;
- renderDestSuggest([]);updateFindDriverBtn();if($('dest'))$('dest').blur();saveRecentDest({title:x.title,subtitle:x.subtitle,display_name:x.display_name,lat:+x.lat,lon:+x.lon,kind:x.kind||''});
- gpsFollow=false;mapFocus={lat:+x.lat,lng:+x.lon};drawMap();showRideOptions({city:x.city||'',state:x.state||'',display_name:x.display_name});
+ renderDestSuggest([]);updateFindDriverBtn();if($('dest'))$('dest').blur();saveRecentDest({title:x.title,subtitle:x.subtitle,display_name:x.display_name,lat:+x.lat,lon:+x.lon,kind:x.kind||'',source:x.source||'',mapbox_id:x.mapbox_id||''});
+ gpsFollow=false;mapFocus={lat:+x.lat,lng:+x.lon};mapCenter={...mapFocus};if(mapZ<15)mapZ=15;drawMap();showRideOptions({city:x.city||'',state:x.state||'',uf:x.uf||'',display_name:x.display_name});
 }
 function destKeydown(e){
  const list=window._destList||[];if(!list.length){if(e.key==='Enter'&&$('dest').value.trim().length>=2)destKeydownEnter(e);return}
@@ -1430,7 +1490,7 @@ let availBusy=false;async function loadAvailability(){if(!localStorage.tok_passe
  clearInterval(availTimer);availTimer=setInterval(()=>{if(!document.hidden&&!$('passengerApp').classList.contains('hidden'))loadAvailability()},5000)}
 // Taxímetro em tempo real: acumula o GPS no aparelho entre sincronizações e
 // reconcilia com o valor do servidor (mesmo p/ motorista e passageiro).
-const TAXI_FARES={moto:{base:9.90,included_km:2,per_km:2.50},economico:{base:14.89,included_km:2,per_km:3.20},executivo:{base:17.98,included_km:2,per_km:3.80},viagem:{base:60.00,included_km:15,per_km:4.00}};
+const TAXI_FARES={moto:{base:9.90,included_km:2,per_km:2.50},economico:{base:11.99,included_km:2,per_km:3.20},executivo:{base:14.90,included_km:2,per_km:3.80},viagem:{base:60.00,included_km:15,per_km:4.00}};
 let taxi={rideId:null,km:0,price:0,category:'economico',running:false,lastLat:null,lastLng:null,lastAt:0,lastSync:0,status:''};
 function taxiPrice(cat,km){const f=TAXI_FARES[cat]||TAXI_FARES.economico;return Math.round((f.base+Math.max(0,km-f.included_km)*f.per_km)*100)/100}
 function renderTaximeter(){
@@ -1532,7 +1592,7 @@ function gAuthMessage(msg){const el=$('gAuthMsg');if(el)el.innerHTML=msg?'<p cla
 
 function gSensitivePassword(){const el=$('gConfirmPass');const v=el?el.value:'';if(!v){const box=$('gConfirmBox');if(box)box.open=true;if(el)setTimeout(()=>el.focus(),50);throw new Error('Digite sua senha atual da Gestão em “Confirmar senha para ações sensíveis”. É só login + senha, sem código de operação/proteção separado.')}return v}
 let gForceOpen=new Set();
-function gHierarchyFilter(uf,cityEnc){gFilterUf=uf||'';gFilterCity=cityEnc?decodeURIComponent(cityEnc):'';gForceOpen.add('brasil');if(uf)gForceOpen.add('estado-'+uf);if(uf&&gFilterCity)gForceOpen.add('cidade-'+uf+'-'+normTxt(gFilterCity));gRender()}
+function gHierarchyFilter(uf,cityEnc){gFilterUf=uf||'';gFilterCity=cityEnc?decodeURIComponent(cityEnc):'';gMapUserCenter=null;gMapUserZoom=null;gForceOpen.add('brasil');if(uf)gForceOpen.add('estado-'+uf);if(uf&&gFilterCity)gForceOpen.add('cidade-'+uf+'-'+normTxt(gFilterCity));gRender()}
 function gMinimizeSections(openKeys){const info=$('ginfo');if(!info)return;[...info.children].forEach(el=>{if(el.id!=='gMapOpen'&&el.classList&&(el.classList.contains('gsec')||el.classList.contains('gestaoPixBox'))){const h3=el.querySelector(':scope > h3');const title=h3?h3.innerHTML:'Detalhes';if(h3)h3.remove();const det=document.createElement('details');det.className='stripCard gFold';det.dataset.gkey=el.id||('sec-'+title.replace(/<[^>]*>/g,'').trim());const sum=document.createElement('summary');sum.innerHTML=title;det.appendChild(sum);el.parentNode.insertBefore(det,el);det.appendChild(el)}});info.querySelectorAll('details[data-gkey]').forEach(d=>{if(openKeys.has(d.dataset.gkey)||gForceOpen.has(d.dataset.gkey))d.open=true})}
 async function gSetup(){try{gAuthMessage('');let login=$('glogin').value.trim(),email=$('gemail').value.trim(),phone=$('gphone').value.trim();
  if(!login&&!email&&!phone){gAuthMessage('Informe 0001, celular, e-mail ou um login para o primeiro cadastro.');return}
@@ -1646,6 +1706,7 @@ function gHierarchySection(j){
 }
 function gCitySection(j){return gHierarchySection(j)}
 let gData=null,gChartMode='semana',gTimer=null,gFilterUf='',gFilterCity='',gMunList=null,gMunFonte='';
+let gMapSearchQuery='',gMapSearchList=[],gMapSearchFocus=null,gMapSearchTimer=null,gMapSearchAbort=null,gMapSearchSeq=0,gMapUserCenter=null,gMapUserZoom=null;
 function kpi(v,label){return '<div class="kpi"><b>'+v+'</b><span>'+label+'</span></div>'}
 function gChart(){if(!gData)return'';const rows=gData.dashboard.graficos[gChartMode];const max=Math.max(1,...rows.map(r=>r.total));
  const tabs=['dia','semana','mes'].map(m=>'<button class="'+(gChartMode===m?'green':'ghost')+'" onclick="gChartMode=\''+m+'\';gRender()">'+({dia:'Dia (horas)',semana:'Semana (7 dias)',mes:'Mês (dias)'}[m])+'</button>').join(' ');
@@ -1653,11 +1714,48 @@ function gChart(){if(!gData)return'';const rows=gData.dashboard.graficos[gChartM
 function gMapHtml(){const cars=gFilteredCars().filter(c=>c.lat!=null&&c.lng!=null);
  return '<div class="map gmap mode-'+mapMode+'" id="gestaoMap" aria-label="Gestão: Mapa, Satélite ou 3D dos veículos"><div class="mapTiles" id="gestaoMapTiles"></div><div id="gestaoMap3dSlot" class="map3dCanvas" aria-label="Mapa 3D dos veículos online"></div><div class="mapPins" id="gestaoMapPins"></div><div class="mapModes" role="group" aria-label="Tipo de mapa da Gestão"><button type="button" id="gestaoMapModeMapa" onclick="setGestaoMapMode(\'mapa\')">Mapa</button><button type="button" id="gestaoMapModeSatelite" onclick="setGestaoMapMode(\'satelite\')">Satélite</button><button type="button" id="gestaoMapMode3d" onclick="setGestaoMapMode(\'3d\')">3D</button></div><div class="mapInfo">'+(cars.length?cars.length+' carrinho(s) em miniatura no mapa · '+(gFilterCity?gFilterCity+'/'+gFilterUf:gFilterUf?gFilterUf:'Brasil todo')+' · bolinha piscando = em movimento · atualiza a cada 5s do banco':'Nenhum carro online com GPS agora.')+'</div><div class="mapCredit" id="gestaoMapCredit">'+mapCreditText()+'</div></div>'}
 function gRegionOf(c){return{city:(c.current_city||c.city||'Sem cidade'),uf:String(c.current_uf||c.uf||'').toUpperCase()}}
+function gMapSearchSuggestHtml(){
+ if(!gMapSearchList.length)return '';
+ const hasMapbox=gMapSearchList.some(x=>x.source==='mapbox');
+ return gMapSearchList.map((x,i)=>{const d=destDistanceKm(x);return '<button type="button" role="option" aria-selected="false" onclick="gMapSearchPick('+i+')"><span class="mapboxSuggestIcon" aria-hidden="true">'+destIcon(x)+'</span><span class="mapboxSuggestText"><b>'+esc(x.title||x.display_name)+'</b>'+(x.subtitle?'<small>'+esc(x.subtitle)+'</small>':'')+'</span>'+(d!==null?'<span class="mapboxSuggestDistance">'+esc(kmFmt(d))+'</span>':'<span></span>')+'</button>'}).join('')+(hasMapbox?'<div class="mapboxSuggestAttribution">© Mapbox</div>':'');
+}
+function gMapSearchHtml(){
+ return '<div class="gMapSearch"><div class="mapboxSearchBox"><span class="mapboxSearchIcon" aria-hidden="true">⌕</span><input id="gMapSearchInput" value="'+esc(gMapSearchQuery)+'" oninput="gMapSearchInput(this.value)" onkeydown="gMapSearchKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="'+(gMapSearchList.length?'true':'false')+'" aria-controls="gMapSearchSuggest" aria-label="Buscar lugar no mapa da Gestão" placeholder="Buscar cidade, rua ou lugar no mapa"><button type="button" class="mapboxSearchClear'+((gMapSearchQuery||gMapSearchFocus)?'':' hidden')+'" onclick="gMapSearchClear()" aria-label="Limpar busca do mapa" title="Limpar busca">×</button></div><div id="gMapSearchSuggest" class="mapboxSuggest" role="listbox" aria-label="Sugestões do mapa da Gestão">'+gMapSearchSuggestHtml()+'</div>'+(gMapSearchFocus?'<p class="muted">📍 Mapa centrado em <b>'+esc(gMapSearchFocus.display_name)+'</b>. Os carrinhos online continuam sincronizados por região.</p>':'')+'</div>';
+}
+function gMapSearchCenter(){const cars=gFilteredCars().filter(c=>validMapCoord(+c.lat,+c.lng));return gMapSearchFocus||(cars.length?{lat:cars.reduce((a,c)=>a+(+c.lat),0)/cars.length,lng:cars.reduce((a,c)=>a+(+c.lng),0)/cars.length}:BRAZIL_MAP_CENTER)}
+function gMapSearchInput(value){
+ gMapSearchQuery=value;clearTimeout(gMapSearchTimer);if(gMapSearchAbort)gMapSearchAbort.abort();const seq=++gMapSearchSeq,q=value.trim(),box=$('gMapSearchSuggest');
+ if(q.length<1){gMapSearchList=[];if(box)box.innerHTML='';return}
+ if(box)box.innerHTML='<div class="mapboxSearchLoading">Buscando lugares…</div>';
+ gMapSearchTimer=setTimeout(async()=>{
+  if(seq!==gMapSearchSeq)return;const controller=new AbortController();gMapSearchAbort=controller;
+  try{
+   const list=await fetchDestSuggest(q,controller.signal,{role:'gestao',context:'gestao',proximity:gMapSearchCenter()});
+   if(seq!==gMapSearchSeq||controller.signal.aborted)return;
+   gMapSearchList=list||[];const box2=$('gMapSearchSuggest');if(box2)box2.innerHTML=gMapSearchSuggestHtml()||'<div class="mapboxSearchLoading">Nenhum lugar encontrado. Continue digitando.</div>';
+   const input=$('gMapSearchInput');if(input)input.setAttribute('aria-expanded',gMapSearchList.length?'true':'false');
+  }catch(e){if(seq===gMapSearchSeq&&e.name!=='AbortError'){const box2=$('gMapSearchSuggest');if(box2)box2.innerHTML='<div class="mapboxSearchLoading">Busca indisponível agora. Tente de novo.</div>'}}
+ },120);
+}
+async function gMapSearchPick(i){
+ const list=gMapSearchList;let x=list[i];if(!x)return;const seq=++gMapSearchSeq,box=$('gMapSearchSuggest');
+ if(x.source==='mapbox'&&x.mapbox_id&&!isFinite(+x.lat)){
+  if(box)box.innerHTML='<div class="mapboxSearchLoading">Buscando o local no Mapbox…</div>';
+  try{x=await resolveMapboxSuggestion(x,{role:'gestao',context:'gestao',proximity:gMapSearchCenter()})}catch(e){if(seq===gMapSearchSeq&&box)box.innerHTML=gMapSearchSuggestHtml();return}
+  if(seq!==gMapSearchSeq)return;
+ }
+ if(!isFinite(+x.lat)||!isFinite(+x.lon))return;
+ gMapSearchFocus={lat:+x.lat,lng:+x.lon,display_name:x.display_name,city:x.city||'',uf:x.uf||''};gMapSearchQuery=x.display_name;gMapSearchList=[];gMapUserCenter=null;gMapUserZoom=null;
+ gRender();
+}
+function gMapSearchKeydown(e){if(e.key==='Enter'){e.preventDefault();if(gMapSearchList.length)gMapSearchPick(bestDestIndex(gMapSearchList,gMapSearchQuery.trim()))}else if(e.key==='Escape'){gMapSearchList=[];const box=$('gMapSearchSuggest');if(box)box.innerHTML=''}}
+function gMapSearchClear(){gMapSearchQuery='';gMapSearchList=[];gMapSearchFocus=null;gMapUserCenter=null;gMapUserZoom=null;gMapSearchSeq++;if(gMapSearchAbort)gMapSearchAbort.abort();gRender();const input=$('gMapSearchInput');if(input)input.focus()}
 function gMapOpenSection(j){const d=j.dashboard,o=d.online||{},cars=gFilteredCars().filter(c=>c.lat!=null&&c.lng!=null);
  const estados=(o.por_estado||[]).filter(x=>x.total>0),cidades=(o.por_cidade||[]).filter(x=>!gFilterUf||String(x.uf||'').toUpperCase()===gFilterUf);
  const crumb='🇧🇷 Brasil'+(gFilterUf?' › '+esc(gFilterUf):'')+(gFilterCity?' › '+esc(gFilterCity):'');
  let h='<div class="gsec" id="gMapOpen"><h3>🗺️ Mapa aberto da Gestão — carrinhos por região</h3>'
  +'<p class="gBreadcrumb">'+crumb+'</p><p class="muted">'+cars.length+' veículo(s) online com GPS neste filtro · '+o.total+' no Brasil todo · sincronizado com o banco/servidor a cada 5 segundos · toque numa região para filtrar o mapa.</p>'
+ +gMapSearchHtml()
  +'<div class="gRegionChips"><button type="button" class="'+(!gFilterUf?'active':'ghost')+'" onclick="gHierarchyFilter(\'\',\'\')">🇧🇷 Brasil todo ('+o.total+')</button>'
  +estados.map(x=>'<button type="button" class="'+(gFilterUf===x.uf&&!gFilterCity?'active':'ghost')+'" onclick="gHierarchyFilter(\''+esc(x.uf)+'\',\'\')">'+esc(x.nome)+'/'+esc(x.uf)+' ('+x.total+')</button>').join('')+'</div>'
  +(cidades.length?'<div class="gRegionChips">'+cidades.map(x=>'<button type="button" class="'+(gFilterCity&&normTxt(gFilterCity)===normTxt(x.cidade)?'active':'ghost')+'" onclick="gHierarchyFilter(\''+esc(x.uf||'')+'\',\''+encodeURIComponent(x.cidade)+'\')">🏙️ '+esc(x.cidade)+(x.uf?'/'+esc(x.uf):'')+' ('+x.total+' · '+x.livres+' livres)</button>').join('')+'</div>':'<div class="stateEmpty">Nenhuma cidade com veículo online neste filtro agora.</div>')
@@ -1681,9 +1779,12 @@ async function gestaoSignupFee(id,act){try{await api('/api/gestao/drivers/'+id+'
 function gPlatformPixSection(j){if((j.actor||{}).type!=='admin_geral')return '';return '<div class="gsec gestaoPixBox" id="platformPixBox"><h3>💠 Pix da plataforma — '+(j.platform_pix_cadastrado?'chave cadastrada':'chave ainda não cadastrada')+'</h3><p class="muted">'+(j.platform_pix_cadastrado?'Chave cadastrada: os fechamentos geram o Pix automaticamente. Toque para conferir ou trocar.':'Cadastre a chave para o sistema gerar o Pix da comissão.')+' Para salvar, confirme com sua <b>senha atual</b> em “Confirmar senha para ações sensíveis” — sem código de operação/proteção separado.</p><div class="row"><input id="platformPixKey" autocomplete="off" placeholder="Chave Pix da Up Top Brasil"><input id="platformPixName" placeholder="Nome do recebedor" value="Up Top Brasil"><input id="platformPixCity" placeholder="Cidade" value="Sao Miguel do Oeste"></div><button onclick="savePlatformPix()">Salvar chave Pix da plataforma</button></div>'}
 function openPlatformPix(){const box=$('platformPixBox');if(!box)return;const det=box.closest('details');if(det)det.open=true;box.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{const f=$('platformPixKey');if(f)f.focus()},350)}
 
-function gMapboxSection(j){if((j.actor||{}).type!=='admin_geral')return '';const g=j.mapbox||{};const st=g.enabled?'ligado':g.configured?'token salvo, desligado':'sem token — mapa atual em uso';return '<div class="gsec" id="mapboxBox"><h3>🗺️ Mapbox — '+st+'</h3><p class="muted">Com o token público, <b>Mapa, Satélite e 3D</b> do passageiro, motorista, Shopping e Gestão usam o Mapbox, com <b>dia/noite automático</b> pelo sol local (Mapa claro de dia e escuro à noite; 3D claro de dia e noturno à noite; Satélite igual), com carrinhos online por região na Gestão. Estilo personalizado, se salvo, substitui o Mapa dia/noite padrão. Sem token, desligado ou se o Mapbox falhar, o <b>mapa atual</b> assume sem travar. Cole só o <b>token público (pk.)</b>, restrito por URL/domínio do aplicativo no Mapbox; nunca token secreto (sk.). Ele <b>não aparece</b> aqui depois de salvo. Conta/cartão/limites no Mapbox são manuais do responsável — salvar o token aqui <b>não ativa cobrança</b>. Para salvar, confirme sua <b>senha atual</b>.</p><div class="row"><input id="mapboxToken" type="password" autocomplete="off" placeholder="Token público Mapbox pk. (cole aqui)"><input id="mapboxStyle" autocomplete="off" placeholder="Estilo opcional (substitui Mapa dia/noite) mapbox://styles/usuario/estilo"></div><label><input id="mapboxEnabled" type="checkbox" '+(g.enabled||!g.configured?'checked':'')+'> Usar Mapbox quando houver token</label><div class="row"><button onclick="saveMapbox()">Salvar Mapbox</button><button class="ghost" onclick="clearMapbox()">Remover token da Gestão</button></div><p class="muted">Fonte atual: '+esc(g.source||'nenhuma')+(g.style_configured?' · estilo personalizado configurado':'')+'.</p></div>'}
-async function saveMapbox(){try{const j=await api('/api/gestao/mapbox','POST',{access_token:$('mapboxToken').value,style_url:$('mapboxStyle').value,enabled:$('mapboxEnabled').checked,current_password:gSensitivePassword()},'gestao');$('mapboxToken').value='';mapboxState.failed=false;alert(j.note);gOverview()}catch(e){alert(e.message)}}
-async function clearMapbox(){try{const j=await api('/api/gestao/mapbox','POST',{clear:true,current_password:gSensitivePassword()},'gestao');alert(j.note);gOverview()}catch(e){alert(e.message)}}
+function gMapboxSection(j){if((j.actor||{}).type!=='admin_geral')return '';const g=j.mapbox||{};const st=g.enabled?'ligado':g.configured?'token salvo, desligado':'sem token — mapa atual em uso';return '<div class="gsec" id="mapboxBox"><h3>🗺️ Mapbox — '+st+'</h3><p class="muted">Com o token público, <b>Mapa, Satélite e 3D</b> do passageiro, motorista, Shopping e Gestão usam o Mapbox no modelo original, com controles de navegação/bússola, localização, tela cheia, escala e atribuição, <b>dia/noite automático</b> pelo sol local (Mapa claro de dia e escuro à noite; 3D claro de dia e noturno à noite; Satélite igual), carrinhos online por região na Gestão e <b>busca digitável igual ao Mapbox</b> no destino do passageiro, no Editar corrida do motorista e no mapa da Gestão. Estilo personalizado, se salvo, substitui o Mapa dia/noite padrão. Sem token, desligado ou se o Mapbox falhar, o <b>mapa atual</b> assume sem travar. Cole só o <b>token público (pk.)</b>, restrito por URL/domínio do aplicativo no Mapbox; nunca token secreto (sk.). Ele <b>não aparece</b> aqui depois de salvo. Conta/cartão/limites no Mapbox são manuais do responsável — salvar o token aqui <b>não ativa cobrança</b>. Para salvar, confirme sua <b>senha atual</b>.</p><div class="row"><input id="mapboxToken" type="password" autocomplete="off" placeholder="Token público Mapbox pk. (cole aqui)"><input id="mapboxStyle" autocomplete="off" placeholder="Estilo opcional (substitui Mapa dia/noite) mapbox://styles/usuario/estilo"></div><label><input id="mapboxEnabled" type="checkbox" '+(g.enabled||!g.configured?'checked':'')+'> Usar Mapbox quando houver token</label><div class="row"><button onclick="saveMapbox()">Salvar Mapbox</button><button class="ghost" onclick="clearMapbox()">Remover token da Gestão</button></div><p class="muted">Fonte atual: '+esc(g.source||'nenhuma')+(g.style_configured?' · estilo personalizado configurado':'')+'.</p></div>'}
+async function saveMapbox(){try{const j=await api('/api/gestao/mapbox','POST',{access_token:$('mapboxToken').value,style_url:$('mapboxStyle').value,enabled:$('mapboxEnabled').checked,current_password:gSensitivePassword()},'gestao');$('mapboxToken').value='';mapboxState.failed=false;mapboxState.config=null;mapboxState.configLoading=null;mapboxState.searchSessions={};if(j.mapbox)applyMapboxStatus(j.mapbox);alert(j.note);gOverview()}catch(e){alert(e.message)}}
+async function clearMapbox(){try{const j=await api('/api/gestao/mapbox','POST',{clear:true,current_password:gSensitivePassword()},'gestao');mapboxState.config=null;mapboxState.configLoading=null;mapboxState.searchSessions={};if(j.mapbox)applyMapboxStatus(j.mapbox);alert(j.note);gOverview()}catch(e){alert(e.message)}}
+function gFictitiousSection(j){if((j.actor||{}).type!=='admin_geral')return '';const f=(j.dashboard||{}).ficticios_motoristas||{total:0,matriculas:[]};
+ return '<div class="gsec" id="gFictitiousBox"><h3>🧹 Motoristas fictícios TESTE — zerar com segurança</h3><p class="muted">Encontrados: <b>'+f.total+' motorista(s) fictício(s)</b>'+(f.matriculas&&f.matriculas.length?' · matrículas '+esc(f.matriculas.join(', ')):'')+'. Fechamentos/inadimplências fictícias pendentes: <b>'+(f.closings_pending||0)+' ('+money(f.closings_pending_amount||0)+')</b> · taxas de cadastro fictícias pendentes: <b>'+(f.signup_fees_pending||0)+' ('+money(f.signup_fees_pending_amount||0)+')</b>.</p><p class="muted">Só apaga motorista com a palavra <b>TESTE</b> no nome e fora de parceiro, junto das corridas/pedidos, fechamentos, taxas, sessões e aparelhos dele. <b>Motorista real não é tocado.</b> Se algum fictício estiver online ou em serviço ativo, nada é apagado. Para confirmar, digite sua <b>senha atual</b> em “Confirmar senha para ações sensíveis”.</p>'+(f.blocked?'<p class="muted">⚠️ Há fictício online ou em serviço ativo agora; fique offline/finalize antes de zerar.</p>':'')+'<button type="button" class="red" '+(f.total?'':'disabled')+' onclick="clearFictitiousDrivers()">Zerar fictícios e inadimplências TESTE</button></div>'}
+async function clearFictitiousDrivers(){const f=((gData||{}).dashboard||{}).ficticios_motoristas||{};if(!f.total){alert('Nenhum motorista fictício TESTE encontrado.');return}if(!confirm('Zerar '+f.total+' motorista(s) fictício(s) TESTE e as inadimplências/taxas deles?\\n\\nMatrículas: '+(f.matriculas||[]).join(', ')+'\\n\\nMotoristas reais não serão tocados.'))return;try{const j=await api('/api/gestao/fictitious-drivers/clear','POST',{confirm:'ZERAR FICTICIOS',current_password:gSensitivePassword()},'gestao');alert(j.note);gOverview()}catch(e){alert(e.message)}}
 function gClosingSection(j){const list=j.driver_closings||[];let h='<div class="gsec"><h3>🧾 Fechamento diário dos motoristas — repasse total 17%</h3><p class="muted">O dia fecha à <b>00h</b>; o Pix do repasse diário total de 17% vence às <b>10h do dia seguinte</b>, com <b>tolerância até 12h</b> para regularizar. Depois das 12h sem pagar: <b>trava total, sem acesso às corridas</b> até pagar. Pendentes listados <b>pela matrícula</b>. Pagou: libera na hora.</p>';
  if(!list.length)return h+'<div class="stateEmpty">Nenhum fechamento ainda.</div></div>';
  h+=list.map(c=>'<div class="msg"><b>'+esc(c.driver_name||'-')+'</b> (matrícula '+esc(c.matricula||'-')+') · '+esc(c.day_br)+' · '+c.rides_count+' corrida(s) · bruto '+money(c.gross)+'<br>Pix diário: <b>'+money(c.amount_due)+'</b> = <b>'+String(c.repasse_pct??17).replace('.',',')+'%</b> do bruto do dia (plataforma '+money(c.platform_share)+(c.partner_share>0?' + parceiro '+money(c.partner_share):'')+' + fundo '+money(c.guarantee)+' + jurídico '+money(c.legal_share)+')'+'<br>'+esc(c.status_label)+' · vence '+esc(c.due_at_br||'-')+' · tolerância até '+esc(c.tolerancia_ate_br||'-')+(c.paid_at_br?' · pago '+esc(c.paid_at_br)+' ('+esc(c.paid_by||'')+')':'')+'<br>'+(c.status!=='pago'?'<button onclick="gestaoClosing('+c.id+',\'paid\')">Confirmar pagamento e liberar</button>':'<button onclick="gestaoClosing('+c.id+',\'reopen\')">Reabrir (Pix não caiu)</button>')+'</div>').join('');
@@ -1704,7 +1805,7 @@ function gRender(){if(!gData)return;const _keep={};['platformPixKey','platformPi
  const statusPill=c=>c.ocupado?'<span class="pill warn">ocupado</span>':(c.disponivel?'<span class="pill on">online livre</span>':(c.online?'<span class="pill warn">online sem GPS atual</span>':'<span class="pill off">offline</span>'));
  let h='<p><b>'+esc((j.actor||{}).label||'Gestão')+'</b> · só login + senha</p>'
   +'<div class="gSummary"><span>🟢 '+d.online.total+' online</span><span>Hoje '+money(per.dia.faturamento_total)+'</span><span>🚗 '+d.motoristas.ativos+' motoristas ativos</span><span>⏳ '+d.motoristas.pendentes_aprovacao+' aguardando aprovação</span><span>⚠️ '+d.inadimplentes.length+' inadimplente(s)</span><span>'+esc(j.server_time_br||'')+'</span></div>'
-  +gMapOpenSection(j)+gCitySection(j)+gPlatformPixSection(j)+gMapboxSection(j)+gOnlinePanelSection(j)+gDemandSection(j)+gSignupFeeSection(j)+gClosingSection(j)+gResetSection(j)+gPartnerSection(j)
+  +gMapOpenSection(j)+gCitySection(j)+gPlatformPixSection(j)+gMapboxSection(j)+gOnlinePanelSection(j)+gDemandSection(j)+gSignupFeeSection(j)+gClosingSection(j)+gFictitiousSection(j)+gResetSection(j)+gPartnerSection(j)
   +'<p class="muted">Divisão das corridas: motorista '+d.split_pct.motorista+'% · fundo '+d.split_pct.fundo_garantia+'% · empresa '+d.split_pct.empresa+'% · jurídico '+d.split_pct.juridico+'% · Up Food: plataforma só '+d.food.plataforma_pct+'% sobre a comida.</p>';
  h+='<details class="stripCard gFold" data-gkey="indicadores"><summary>📊 Indicadores resumidos</summary><div class="kpis">'+kpi(d.online.total,'carros online agora')+kpi(d.online.disponiveis,'livres para chamada')+kpi(d.online.ocupados,'ocupados em corrida/entrega')
   +kpi(money(per.dia.faturamento_total),'faturamento de hoje')+kpi(money(per.semana.faturamento_total),'faturamento da semana')+kpi(money(per.mes.faturamento_total),'faturamento do mês')
@@ -1848,30 +1949,40 @@ function editRideDestination(id){
  closeEditRideDestination();editDestRideId=id;
  const ov=document.createElement('div');ov.id='editDestOverlay';
  ov.style.cssText='position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:18px 12px;overflow:auto';
- ov.innerHTML='<div style="background:#fff;color:#111;border-radius:18px;max-width:520px;width:100%;padding:16px;box-shadow:0 18px 50px #0008"><h3 style="margin:0 0 6px">✏️ Editar corrida '+id+'</h3><p style="margin:0 0 10px;color:#444">Coloque ou altere o destino. Passageiro e Gestão veem na hora; rota e preço recalculam pelas regras.</p><input id="editDestInput" autocomplete="off" placeholder="Digite o novo destino" style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #bbb;border-radius:12px;font-size:16px"><div id="editDestSuggest" style="margin-top:8px"></div><button type="button" class="ghost" style="width:100%;margin-top:10px" onclick="closeEditRideDestination()">Cancelar</button></div>';
+ ov.innerHTML='<div class="editDestSearch" style="background:#fff;color:#111;border-radius:18px;max-width:520px;width:100%;padding:16px;box-shadow:0 18px 50px #0008"><h3 style="margin:0 0 6px">✏️ Editar corrida '+id+'</h3><p style="margin:0 0 10px;color:#444">Coloque ou altere o destino. Passageiro e Gestão veem na hora; rota e preço recalculam pelas regras.</p><div class="mapboxSearchBox"><span class="mapboxSearchIcon" aria-hidden="true">⌕</span><input id="editDestInput" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="editDestSuggest" aria-label="Para onde você vai?" placeholder="Para onde você vai?"><button type="button" id="editDestClear" class="mapboxSearchClear hidden" aria-label="Limpar destino" title="Limpar destino">×</button></div><div id="editDestSuggest" class="mapboxSuggest" role="listbox" aria-label="Sugestões do novo destino"></div><button type="button" class="ghost" style="width:100%;margin-top:10px" onclick="closeEditRideDestination()">Cancelar</button></div>';
  document.body.appendChild(ov);
- const input=$('editDestInput');input.focus();
+ const input=$('editDestInput'),clearBtn=$('editDestClear');input.focus();
+ if(clearBtn)clearBtn.addEventListener('click',()=>{input.value='';clearBtn.classList.add('hidden');const box=$('editDestSuggest');if(box)box.innerHTML='';input.focus()});
  input.addEventListener('input',()=>{
   clearTimeout(editDestTimer);if(editDestAbort)editDestAbort.abort();
   const q=input.value.trim(),box=$('editDestSuggest');if(!box)return;
-  if(q.length<2){box.innerHTML='';return}
-  box.innerHTML='<p style="color:#555">Buscando endereços…</p>';
+  if(clearBtn)clearBtn.classList.toggle('hidden',!input.value);
+  if(q.length<1){box.innerHTML='';input.setAttribute('aria-expanded','false');return}
+  box.innerHTML='<div class="mapboxSearchLoading">Buscando endereços…</div>';
   editDestTimer=setTimeout(async()=>{
    const ctl=new AbortController();editDestAbort=ctl;
    try{
-    const list=await fetchDestSuggest(q,ctl.signal);
+    const list=await fetchDestSuggest(q,ctl.signal,{role:'driver',context:'driver-edit',proximity:pos});
     if(editDestRideId!==id)return;
-    box.innerHTML=list.length?list.map((x,i)=>'<button type="button" data-edit-dest="'+i+'" style="display:block;width:100%;text-align:left;background:#f3f6fb;color:#111;border:0;border-radius:12px;padding:12px;margin:6px 0;font-size:15px">📍 <b>'+esc(x.title||x.display_name)+'</b>'+(x.subtitle?'<br><small>'+esc(x.subtitle)+'</small>':'')+'</button>').join(''):'<p style="color:#555">Nenhum endereço encontrado. Continue digitando.</p>';
+    const hasMapbox=list.some(x=>x.source==='mapbox');
+    box.innerHTML=list.length?list.map((x,i)=>{const d=destDistanceKm(x);return '<button type="button" role="option" aria-selected="false" data-edit-dest="'+i+'"><span class="mapboxSuggestIcon" aria-hidden="true">'+destIcon(x)+'</span><span class="mapboxSuggestText"><b>'+esc(x.title||x.display_name)+'</b>'+(x.subtitle?'<small>'+esc(x.subtitle)+'</small>':'')+'</span>'+(d!==null?'<span class="mapboxSuggestDistance">'+esc(kmFmt(d))+'</span>':'<span></span>')+'</button>'}).join('')+(hasMapbox?'<div class="mapboxSuggestAttribution">© Mapbox</div>':''):'<div class="mapboxSearchLoading">Nenhum endereço encontrado. Continue digitando.</div>';
+    input.setAttribute('aria-expanded',list.length?'true':'false');
     box.querySelectorAll('[data-edit-dest]').forEach(btn=>btn.addEventListener('click',()=>saveEditRideDestination(list[+btn.getAttribute('data-edit-dest')])));
-   }catch(e){if(e.name!=='AbortError'&&editDestRideId===id)box.innerHTML='<p style="color:#b00020">Busca indisponível agora. Tente de novo.</p>'}
+   }catch(e){if(e.name!=='AbortError'&&editDestRideId===id)box.innerHTML='<div class="mapboxSearchLoading">Busca indisponível agora. Tente de novo.</div>'}
   },120);
  });
 }
 async function saveEditRideDestination(x){
  const id=editDestRideId;if(!id||!x)return;
+ if(x.source==='mapbox'&&x.mapbox_id&&!isFinite(+x.lat)){
+  const box=$('editDestSuggest');if(box)box.innerHTML='<div class="mapboxSearchLoading">Buscando o local no Mapbox…</div>';
+  try{x=await resolveMapboxSuggestion(x,{role:'driver',context:'driver-edit',proximity:pos})}catch(e){alert('Não consegui abrir esse local do Mapbox agora. Toque de novo ou escolha outro.');return}
+  if(editDestRideId!==id)return;
+ }
+ if(!isFinite(+x.lat)||!isFinite(+x.lon)){alert('Esse local veio sem coordenada. Escolha outro da lista.');return}
  if(!confirm('Alterar o destino da corrida '+id+' para:\n'+x.display_name+'?'))return;
  try{
-  const j=await api('/api/rides/'+id+'/edit-destination','POST',{dest:x.display_name,dlat:+x.lat,dlng:+x.lon,dest_city:x.city||'',dest_uf:x.state||''},'driver');
+  const j=await api('/api/rides/'+id+'/edit-destination','POST',{dest:x.display_name,dlat:+x.lat,dlng:+x.lon,dest_city:x.city||'',dest_uf:x.uf||x.state||''},'driver');
   closeEditRideDestination();
   alert('Destino atualizado: '+j.ride.dest+'\n'+kmFmt(j.ride.est_km)+' · '+money(j.ride.est_price)+'\nPassageiro e Gestão já veem o novo destino.');
   myRides();refreshDriverStatus();
@@ -2303,18 +2414,85 @@ const map3dViewCache={};
 // mapa atual (OpenStreetMap/Esri/MapLibre), sem travar cadastro/login/corrida.
 // O token não fica no código nem é mostrado: servidor só entrega a sessão
 // logada, sem cache, para carregar o Mapbox GL JS.
-let mapboxState={configured:false,enabled:false,failed:false,loading:null,config:null,instances:{},markers:{},view:{}};
+let mapboxState={configured:false,enabled:false,failed:false,loading:null,config:null,configLoading:null,instances:{},markers:{},view:{},searchSessions:{}};
 function applyMapboxStatus(st){if(!st)return;mapboxState.configured=!!st.configured;mapboxState.enabled=!!st.enabled;try{updateMapModeUi()}catch(e){}}
 function mapboxWanted(){return !!(mapboxState.configured&&mapboxState.enabled&&!mapboxState.failed)}
 function mapboxRole(){if($('gestao')&&!$('gestao').classList.contains('hidden')&&localStorage.tok_gestao)return'gestao';if($('driverApp')&&!$('driverApp').classList.contains('hidden')&&localStorage.tok_driver)return'driver';if(localStorage.tok_passenger)return'passenger';if(localStorage.tok_driver)return'driver';if(localStorage.tok_gestao)return'gestao';if(localStorage.tok_restaurant)return'restaurant';return'passenger'}
 function mapboxNotice(msg){let box=document.getElementById('mapboxNotice');if(!box){box=document.createElement('div');box.id='mapboxNotice';box.setAttribute('role','alert');box.style.cssText='position:fixed;left:16px;right:16px;bottom:18px;z-index:9999;background:#111;color:#fff;border:2px solid #f59e0b;border-radius:16px;padding:14px;font-size:16px;font-weight:800;box-shadow:0 14px 40px #000c;text-align:center';document.body.appendChild(box)}box.textContent=msg;clearTimeout(box._t);box._t=setTimeout(()=>box.remove(),6000)}
 function mapboxFail(){if(mapboxState.failed)return;mapboxState.failed=true;for(const id of Object.keys(mapboxState.instances)){try{mapboxState.instances[id].remove()}catch(e){}const el=$(id);if(el)el.innerHTML=''}mapboxState.instances={};mapboxState.markers={};mapboxState.view={};try{updateMapModeUi()}catch(e){}mapboxNotice('Mapbox indisponível agora. Abrindo o mapa atual da Up Top Brasil.');setTimeout(()=>{try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}try{if($('gestao')&&!$('gestao').classList.contains('hidden'))syncGestaoMap()}catch(e){}},0)}
+async function ensureMapboxConfig(role){
+ if(mapboxState.config)return mapboxState.config;
+ if(mapboxState.configLoading)return mapboxState.configLoading;
+ mapboxState.configLoading=(async()=>{
+  const cfg=await api('/api/maps/mapbox-config','GET',null,role||mapboxRole());
+  mapboxState.config=cfg;mapboxState.configured=!!cfg.configured;mapboxState.enabled=!!cfg.enabled;
+  try{updateMapModeUi()}catch(e){}
+  return cfg;
+ })().catch(e=>{mapboxState.configLoading=null;throw e});
+ return mapboxState.configLoading;
+}
+function mapboxSearchSession(context){
+ const key=context||'passenger';
+ if(!mapboxState.searchSessions[key]){
+  mapboxState.searchSessions[key]=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16)});
+ }
+ return mapboxState.searchSessions[key];
+}
+function mapboxContextValue(context,key){const v=context&&context[key];return v&&(v.name||v.region_code||v.country_code)||''}
+function mapboxUfFromContext(context){
+ const code=String(mapboxContextValue(context,'region')&&context.region.region_code||'').toUpperCase();
+ if(/^[A-Z]{2}$/.test(code))return code;
+ if(code.includes('-'))return code.split('-').pop();
+ const name=normTxt(mapboxContextValue(context,'region'));
+ const ufs={acre:'AC',alagoas:'AL',amapa:'AP',amazonas:'AM',bahia:'BA',ceara:'CE','distrito federal':'DF','espirito santo':'ES',goias:'GO',maranhao:'MA','mato grosso':'MT','mato grosso do sul':'MS','minas gerais':'MG',para:'PA',paraiba:'PB',parana:'PR',pernambuco:'PE',piaui:'PI','rio de janeiro':'RJ','rio grande do norte':'RN','rio grande do sul':'RS',rondonia:'RO',roraima:'RR','santa catarina':'SC','sao paulo':'SP',sergipe:'SE',tocantins:'TO'};
+ return ufs[name]||'';
+}
+function mapboxSuggestionItem(s){
+ const ctx=s.context||{};
+ const title=s.name||s.address||s.full_address||'Local';
+ const subtitle=s.place_formatted||[s.address,mapboxContextValue(ctx,'neighborhood'),mapboxContextValue(ctx,'place')||mapboxContextValue(ctx,'locality'),mapboxContextValue(ctx,'region')].filter(Boolean).join(', ');
+ const display=s.full_address||[title,subtitle].filter(Boolean).join(', ');
+ return {title,subtitle,display_name:display,lat:null,lon:null,city:mapboxContextValue(ctx,'place')||mapboxContextValue(ctx,'locality')||'',state:mapboxContextValue(ctx,'region')||'',uf:mapboxUfFromContext(ctx),kind:s.feature_type||'',maki:s.maki||'',poi_category:s.poi_category||[],distance_m:isFinite(+s.distance)?+s.distance:null,mapbox_id:s.mapbox_id,source:'mapbox'};
+}
+async function mapboxSearchSuggest(q,opts){
+ opts=opts||{};
+ const cfg=await ensureMapboxConfig(opts.role);
+ if(!cfg.enabled||!cfg.access_token)return null;
+ const context=opts.context||opts.role||'passenger';
+ const params=new URLSearchParams({q,access_token:cfg.access_token,session_token:mapboxSearchSession(context),language:'pt',limit:'8',country:'BR',types:'poi,address,street,neighborhood,locality,place,city,district,postcode,region'});
+ if(opts.proximity&&validMapCoord(+opts.proximity.lat,+opts.proximity.lng))params.set('proximity',(+opts.proximity.lng)+','+(+opts.proximity.lat));
+ preconnectOnce('https://api.mapbox.com');
+ const r=await fetch('https://api.mapbox.com/search/searchbox/v1/suggest?'+params.toString(),{signal:opts.signal,headers:{Accept:'application/json'}});
+ if(!r.ok)throw new Error('Mapbox Search indisponível');
+ const j=await r.json();
+ return (j.suggestions||[]).filter(s=>s&&s.mapbox_id).map(mapboxSuggestionItem);
+}
+async function resolveMapboxSuggestion(item,opts){
+ opts=opts||{};
+ if(!item||!item.mapbox_id)throw new Error('Local Mapbox sem identificação');
+ const cfg=await ensureMapboxConfig(opts.role);
+ if(!cfg.enabled||!cfg.access_token)throw new Error('Mapbox sem token');
+ const context=opts.context||opts.role||'passenger';
+ const params=new URLSearchParams({access_token:cfg.access_token,session_token:mapboxSearchSession(context),language:'pt'});
+ if(opts.proximity&&validMapCoord(+opts.proximity.lat,+opts.proximity.lng))params.set('proximity',(+opts.proximity.lng)+','+(+opts.proximity.lat));
+ const r=await fetch('https://api.mapbox.com/search/searchbox/v1/retrieve/'+encodeURIComponent(item.mapbox_id)+'?'+params.toString(),{signal:opts.signal,headers:{Accept:'application/json'}});
+ if(!r.ok)throw new Error('Mapbox Search indisponível');
+ const j=await r.json(),f=(j.features||[])[0];
+ if(!f)throw new Error('Local não encontrado no Mapbox');
+ delete mapboxState.searchSessions[context]; // sessão concluída; próxima busca ganha UUID novo
+ const p=f.properties||{},ctx=p.context||{},coords=(f.geometry&&f.geometry.coordinates)||[];
+ const routable=p.routable_points&&p.routable_points[0];
+ const lng=routable&&isFinite(+routable.longitude)?+routable.longitude:+coords[0];
+ const lat=routable&&isFinite(+routable.latitude)?+routable.latitude:+coords[1];
+ const title=p.name||item.title||p.address||'Local';
+ const subtitle=p.place_formatted||item.subtitle||'';
+ return {...item,title,subtitle,display_name:p.full_address||item.display_name||[title,subtitle].filter(Boolean).join(', '),lat,lon:lng,city:mapboxContextValue(ctx,'place')||mapboxContextValue(ctx,'locality')||item.city||'',state:mapboxContextValue(ctx,'region')||item.state||'',uf:mapboxUfFromContext(ctx)||item.uf||'',kind:p.feature_type||item.kind||'',maki:p.maki||item.maki||'',poi_category:p.poi_category||item.poi_category||[],source:'mapbox'};
+}
 async function ensureMapbox(){
  if(window.mapboxgl&&window.mapboxgl.Map)return true;
  if(mapboxState.loading)return mapboxState.loading;
  mapboxState.loading=(async()=>{
-  const cfg=await api('/api/maps/mapbox-config','GET',null,mapboxRole());
-  mapboxState.config=cfg;mapboxState.configured=!!cfg.configured;mapboxState.enabled=!!cfg.enabled;
+  const cfg=await ensureMapboxConfig(mapboxRole());
   if(!cfg.enabled||!cfg.access_token)throw new Error('Mapbox sem token');
   const canvas=document.createElement('canvas');
   if(!(canvas.getContext('webgl2')||canvas.getContext('webgl')))throw new Error('WebGL indisponível');
@@ -2387,8 +2565,12 @@ async function syncMapboxInstance(containerId,opts){
  if(map&&(view.mode!==mapMode||view.style!==style||view.period!==period)){try{map.remove()}catch(e){}delete mapboxState.instances[containerId];delete mapboxState.markers[containerId];map=null;el.innerHTML=''}
  if(!map){
   el.innerHTML='';
-  map=new mapboxgl.Map({container:containerId,style:style,...mapboxCamera(center,zoom),attributionControl:{compact:true},maxPitch:60,antialias:true});
+  map=new mapboxgl.Map({container:containerId,style:style,...mapboxCamera(center,zoom),attributionControl:{compact:true},maxPitch:60,minZoom:3,maxZoom:18,antialias:true,dragRotate:true,touchPitch:true,pitchWithRotate:true,scrollZoom:true,boxZoom:true,doubleClickZoom:true,touchZoomRotate:true,keyboard:true,cooperativeGestures:false,locale:{'NavigationControl.ZoomIn':'Aproximar','NavigationControl.ZoomOut':'Afastar','NavigationControl.ResetBearing':'Voltar o norte para cima','GeolocateControl.FindMyLocation':'Minha localização','GeolocateControl.LocationNotAvailable':'Localização indisponível','FullscreenControl.Enter':'Tela cheia','FullscreenControl.Exit':'Sair da tela cheia','ScaleControl.Meters':'m','ScaleControl.Kilometers':'km'}});
   mapboxState.instances[containerId]=map;
+  try{map.addControl(new mapboxgl.NavigationControl({showCompass:true,showZoom:true,visualizePitch:true}),'top-right')}catch(e){}
+  if(containerId!=='gestaoMap3d'){try{map.addControl(new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:true,showUserHeading:true}),'top-right')}catch(e){}}
+  try{map.addControl(new mapboxgl.FullscreenControl(),'top-right')}catch(e){}
+  try{map.addControl(new mapboxgl.ScaleControl({maxWidth:120,unit:'metric'}),'bottom-left')}catch(e){}
   await withTimeout(new Promise((ok,no)=>{
    let done=false;const finish=(fn,v)=>{if(done)return;done=true;fn(v)};
    map.once('load',()=>finish(ok));
@@ -2404,6 +2586,7 @@ async function syncMapboxInstance(containerId,opts){
   const cv=map.getCanvas();
   if(!cv||cv.clientHeight<Math.max(120,el.clientHeight*0.5)||cv.clientWidth<el.clientWidth*0.5)throw new Error('Mapbox não pintou a tela');
   if(containerId==='map3d')map.on('moveend',()=>{const cc=map.getCenter();mapFocus={lat:cc.lat,lng:cc.lng};mapCenter={...mapFocus};mapZ=Math.max(5,Math.min(19,Math.round(map.getZoom()+1)))});
+  if(containerId==='gestaoMap3d')map.on('moveend',e=>{if(!e||!e.originalEvent)return;const cc=map.getCenter();gMapUserCenter={lat:cc.lat,lng:cc.lng};gMapUserZoom=Math.max(5,Math.min(19,Math.round(map.getZoom()+1)))});
  }else{
   const size=el.clientWidth+'x'+el.clientHeight;
   if(view.size!==size)map.resize();
@@ -2633,7 +2816,7 @@ function syncGestaoMap(){
  }
  if(gestaoMap3dHost.parentNode!==slot)slot.appendChild(gestaoMap3dHost);
  const cars=(typeof gFilteredCars==='function'?gFilteredCars():[]).filter(c=>validMapCoord(+c.lat,+c.lng));
- const center=cars.length?{lat:cars.reduce((a,c)=>a+(+c.lat),0)/cars.length,lng:cars.reduce((a,c)=>a+(+c.lng),0)/cars.length}:BRAZIL_MAP_CENTER;
+ const center=(typeof gMapUserCenter!=='undefined'&&gMapUserCenter)?gMapUserCenter:((typeof gMapSearchFocus!=='undefined'&&gMapSearchFocus)?gMapSearchFocus:(cars.length?{lat:cars.reduce((a,c)=>a+(+c.lat),0)/cars.length,lng:cars.reduce((a,c)=>a+(+c.lng),0)/cars.length}:BRAZIL_MAP_CENTER));
  const markers=cars.map(car=>{
   const reg=(typeof gRegionOf==='function')?gRegionOf(car):{city:car.city||'',uf:car.uf||''};
   const title=car.name+' · matrícula '+car.matricula+' · '+reg.city+(reg.uf?'/'+reg.uf:'')+' · '+(car.ocupado?'ocupado':car.disponivel?'online livre':'online')+' · '+(car.em_movimento?'em movimento':'parado')+(car.velocidade_kmh!=null?' · '+String(car.velocidade_kmh).replace('.',',')+' km/h':'');
@@ -2641,8 +2824,9 @@ function syncGestaoMap(){
   b.onclick=()=>{if(reg.uf)gHierarchyFilter(reg.uf,encodeURIComponent(reg.city))};
   return {lat:+car.lat,lng:+car.lng,element:b,title};
  });
+ if(typeof gMapSearchFocus!=='undefined'&&gMapSearchFocus){const pin=document.createElement('button');pin.type='button';pin.className='mapPin3d mapDest3d';pin.textContent='📍 '+gMapSearchFocus.display_name;pin.title=gMapSearchFocus.display_name;pin.setAttribute('aria-label','Local buscado: '+gMapSearchFocus.display_name);markers.push({lat:gMapSearchFocus.lat,lng:gMapSearchFocus.lng,element:pin,title:gMapSearchFocus.display_name,anchor:'bottom'})}
  updateMapModeUi();
- const zoom=gMapZoom(cars);
+ const zoom=(typeof gMapUserZoom!=='undefined'&&gMapUserZoom)?gMapUserZoom:((typeof gMapSearchFocus!=='undefined'&&gMapSearchFocus)?15:gMapZoom(cars));
  if(mapMode==='3d'||mapboxWanted())return syncMap3dInstance('gestaoMap3d',{center,zoom,markers});
  renderFlatMap('gestaoMapTiles','gestaoMapPins',$('gestaoMap'),center,zoom,markers,null);
  return Promise.resolve(null);
