@@ -101,9 +101,9 @@
   // voltar a conexão. Sessão/localStorage nunca é apagado aqui; caches
   // antigos só saem depois que o service worker novo está ativo, para a
   // casca offline antiga continuar valendo se a atualização não completar.
-  const APP_VERSION = '20270101-v73';
-  const CURRENT_CACHE = 'up-top-pwa-v73';
-  const CURRENT_TILE_CACHE = 'up-top-tiles-v73';
+  const APP_VERSION = '20270101-v74';
+  const CURRENT_CACHE = 'up-top-pwa-v74';
+  const CURRENT_TILE_CACHE = 'up-top-tiles-v74';
   function purgeOldCaches() {
     if (!('caches' in window)) return;
     // Só limpa com o service worker v48 já no comando; antes disso a
@@ -118,30 +118,53 @@
       .catch(() => {});
   }
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    const hadController = !!navigator.serviceWorker.controller;
     let reloading = false;
+    function reloadOnceFor(version) {
+      if (reloading || !version || version === APP_VERSION) return;
+      try {
+        const key = 'uptop_sw_reloaded_' + version;
+        if (sessionStorage.getItem(key) === '1') return;
+        sessionStorage.setItem(key, '1');
+      } catch (e) { /* trava em memória abaixo */ }
+      reloading = true;
+      const url = new URL(window.location.href);
+      url.searchParams.set('appv', version);
+      window.location.replace(url.href);
+    }
+    function controllerVersion() {
+      const c = navigator.serviceWorker.controller;
+      try { return c ? new URL(c.scriptURL).searchParams.get('v') : null; } catch (e) { return null; }
+    }
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       purgeOldCaches();
-      if (!hadController || reloading) return; // primeira instalação: não recarrega
-      try {
-        if (sessionStorage.getItem('uptop_sw_reloaded') === APP_VERSION) return;
-        sessionStorage.setItem('uptop_sw_reloaded', APP_VERSION);
-      } catch (e) { /* sem sessionStorage, a trava em memória segura esta página */ }
-      reloading = true;
-      window.location.reload();
+      reloadOnceFor(controllerVersion());
+    });
+    navigator.serviceWorker.addEventListener('message', event => {
+      if (event.data && event.data.type === 'UPTOP_VERSION_ACTIVATED') {
+        purgeOldCaches();
+        reloadOnceFor(event.data.version);
+      }
     });
     let registration = null;
     let registering = false;
     let lastUpdateCheck = 0;
-    function checkForUpdate() {
+    function checkForUpdate(force) {
       if (!registration || navigator.onLine === false) return;
       const now = Date.now();
-      if (now - lastUpdateCheck < 60000) return; // rede oscilando não vira enxurrada
+      if (!force && now - lastUpdateCheck < 15000) return;
       lastUpdateCheck = now;
       registration.update().catch(() => {});
+      // Detecta versão nova no servidor mesmo se o SW ainda não trocou.
+      fetch('/api/health', { cache: 'no-store' }).then(r => r.json()).then(j => {
+        if (j && j.version && j.version !== APP_VERSION) {
+          registration.update().catch(() => {});
+          setTimeout(() => reloadOnceFor(j.version), 2500);
+        }
+      }).catch(() => {});
     }
-    function register() {
-      if (registering || registration) { checkForUpdate(); return; }
+    function register(force) {
+      if (registering) return;
+      if (registration) { checkForUpdate(force); return; }
       registering = true;
       navigator.serviceWorker.register('/service-worker.js?v=' + APP_VERSION, { scope: '/', updateViaCache: 'none' })
         .then(reg => {
@@ -152,21 +175,24 @@
             const installing = reg.installing;
             if (!installing) return;
             installing.addEventListener('statechange', () => {
-              if (installing.state === 'installed' && navigator.serviceWorker.controller) promote(installing);
+              if (installing.state === 'installed') promote(installing);
             });
           });
           if (reg.active) purgeOldCaches();
-          checkForUpdate();
+          checkForUpdate(true);
         })
         .catch(() => { /* offline: tenta de novo no evento online */ })
         .then(() => { registering = false; });
     }
-    if (document.readyState === 'complete') register();
-    else window.addEventListener('load', register);
-    window.addEventListener('online', register);
+    register(true);
+    window.addEventListener('load', () => register(true));
+    window.addEventListener('online', () => register(true));
+    window.addEventListener('focus', () => register(true));
+    window.addEventListener('pageshow', () => register(true));
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') register();
+      if (document.visibilityState === 'visible') register(true);
     });
+    setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(false); }, 30000);
   }
 
   window.UpTopPwaInstall = { install, instructions, isStandalone };

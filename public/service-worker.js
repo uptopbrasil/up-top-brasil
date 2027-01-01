@@ -6,9 +6,9 @@
    Mutação (POST/PUT/PATCH/DELETE) e GET de /api/ vão sempre direto na
    rede (network-only), sem cache. Atualizar o service worker só troca
    caches da Up Top: localStorage/sessão do aparelho nunca é tocado. */
-const CACHE = 'up-top-pwa-v73';
-const TILE_CACHE = 'up-top-tiles-v73'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
-const VERSION = '20270101-v73';
+const CACHE = 'up-top-pwa-v74';
+const TILE_CACHE = 'up-top-tiles-v74'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
+const VERSION = '20270101-v74';
 const SHELL = [
   '/',
   '/site',
@@ -28,10 +28,10 @@ function isOwnCache(key) {
   return key.startsWith('up-top-pwa-') || key.startsWith('up-top-tiles-');
 }
 function clearOldCaches() {
-  return caches.keys().then(keys =>
-    Promise.all(keys
-      .filter(key => isOwnCache(key) && key !== CACHE && key !== TILE_CACHE)
-      .map(key => caches.delete(key))));
+  return caches.keys().then(keys => {
+    const old = keys.filter(key => isOwnCache(key) && key !== CACHE && key !== TILE_CACHE);
+    return Promise.all(old.map(key => caches.delete(key))).then(() => old);
+  });
 }
 
 self.addEventListener('install', event => {
@@ -53,11 +53,27 @@ self.addEventListener('message', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(
-    clearOldCaches()
-      .catch(() => {})
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const oldCaches = await clearOldCaches().catch(() => []);
+    await self.clients.claim();
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      try { client.postMessage({ type: 'UPTOP_VERSION_ACTIVATED', version: VERSION }); } catch (e) {}
+    }
+    // v74: se havia cache de versão anterior, a página aberta pode ser a
+    // antiga (ex.: pedindo senha já removida). Navega UMA vez para a mesma
+    // URL com appv=VERSION; login/dados ficam no localStorage, intactos.
+    if (oldCaches.length) {
+      await Promise.all(clients.map(client => {
+        try {
+          const url = new URL(client.url);
+          if (url.origin !== self.location.origin || url.searchParams.get('appv') === VERSION) return null;
+          url.searchParams.set('appv', VERSION);
+          return client.navigate(url.href).catch(() => {});
+        } catch (e) { return null; }
+      }));
+    }
+  })());
 });
 
 // Rede primeiro com prazo: só desiste para o cache se houver reserva;
@@ -142,7 +158,7 @@ self.addEventListener('fetch', event => {
   }
 
   // Arquivos estáticos do próprio site: rede primeiro; cache só como reserva.
-  // Arquivo com versão na URL (?v=20270101-v73) pode vir do cache direto.
+  // Arquivo com versão na URL (?v=20270101-v74) pode vir do cache direto.
   if (/\.(?:png|webp|jpg|jpeg|svg|ico|css|js|webmanifest)$/i.test(url.pathname)) {
     const versioned = url.searchParams.get('v') === VERSION;
     event.respondWith(
