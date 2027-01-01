@@ -121,7 +121,7 @@ if(DATABASE_URL){const iv=setInterval(()=>{if(backupDirty)scheduleDbBackup(0)},6
    try{execFileSync(process.execPath,[path.join(__dirname,'postgres-snapshot.js'),'backup',DB_PATH,String(candidate)],{env:process.env,timeout:60000})}catch(e){}
   }
   process.exit(0)});}
-const DEFAULT_FARES={moto:{label:'Up Moto',base:9.90,included_km:2,per_km:2.50},economico:{label:'Up Economic',base:11.99,included_km:2,per_km:3.20},executivo:{label:'Up Executive',base:14.90,included_km:2,per_km:3.80},viagem:{label:'Up Viagem',base:60.00,included_km:15,per_km:4.00}};
+const DEFAULT_FARES={moto:{label:'Up Moto',base:9.90,included_km:2,per_km:2.50},economico:{label:'Up Economic',base:11.90,included_km:2,per_km:3.20},executivo:{label:'Up Executive',base:15.00,included_km:3,per_km:3.80},viagem:{label:'Up Viagem',base:60.00,included_km:15,per_km:4.00}};
 const DEFAULT_FOOD_FEES={moto:{label:'Moto',base:10.00,included_km:10,per_km:0.50},economico:{label:'Economic',base:15.00,included_km:6,per_km:0.50},executivo:{label:'Executive',base:18.00,included_km:6,per_km:0.50},viagem:{label:'Viagem (outra cidade)',base:60.00,included_km:15,per_km:4.00},included_items:3,extra_item_pct:0}; // Up Food: até 3 itens mesma entrega; acima de 3, % por item extra configurável na Gestão (0 = ainda não definido/sem acréscimo)
 function foodFeesSafe(){const f=getSet('food_fees');return f&&f.moto&&typeof f.moto==='object'?{...f}:JSON.parse(JSON.stringify(DEFAULT_FOOD_FEES))}
 function getSet(k,d){const r=db.prepare('SELECT v FROM settings WHERE k=?').get(k);return r?JSON.parse(r.v):d}
@@ -133,6 +133,7 @@ if(getSet('fares_version')!==2){setSet('fares',DEFAULT_FARES);setSet('food_fees'
 // Migra uma vez no banco já publicado, preservando km incluído, km extra e
 // demais categorias/configurações; edições futuras da Gestão não são refeitas.
 if(getSet('fares_version')!==3){const f=getSet('fares')||JSON.parse(JSON.stringify(DEFAULT_FARES));f.economico={...DEFAULT_FARES.economico,...(f.economico||{}),base:11.99};f.executivo={...DEFAULT_FARES.executivo,...(f.executivo||{}),base:14.90};setSet('fares',f);setSet('fares_version',3)}
+if(getSet('fares_version')!==4){const f=getSet('fares')||JSON.parse(JSON.stringify(DEFAULT_FARES));f.moto={...DEFAULT_FARES.moto,...(f.moto||{}),base:9.90,included_km:2};f.economico={...DEFAULT_FARES.economico,...(f.economico||{}),base:11.90,included_km:2};f.executivo={...DEFAULT_FARES.executivo,...(f.executivo||{}),base:15.00,included_km:3};setSet('fares',f);setSet('fares_version',4)} // v57 tarifas confirmadas 01/01/2027: Moto 9,90/2km, Economic 11,90/2km, Executive 15,00/3km, depois per_km atual
 // Migração da entrega Up Food por distância: Moto R$10 até 10 km, Economic R$15 e
 // Executive R$18 até 6 km, depois R$0,50/km. Aplica uma vez em banco já publicado,
 // sem resetar tarifas de corrida; edições futuras da Gestão não são sobrescritas.
