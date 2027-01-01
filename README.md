@@ -333,8 +333,8 @@ Opções gratuitas conferidas em 30/12/2026:
   nunca o valor), `disconnect_protection: true`, `sync_always: true` e
   `registrations_blocked: false`. Em produção sem `DATABASE_URL`, o log
   do servidor também alerta na subida.
-- Cache PWA subiu para **v34** (`up-top-pwa-v35`, `20270101-v35`, tiles
-  `up-top-tiles-v35`).
+- Cache PWA subiu para **v34** (`up-top-pwa-v36`, `20270101-v36`, tiles
+  `up-top-tiles-v36`).
 
 ### ⛔ PROIBIDO remover a DATABASE_URL
 
@@ -364,3 +364,19 @@ conversa, em arquivo do repositório ou em print.
 ## v35 — botões respondem visivelmente
 - Up Food no passageiro e na tela inicial responde com aviso visível na tela (sem depender de alerta do navegador): “Indisponível por enquanto para essa região.”
 - Negócios na tela inicial abre as opções; segmentos indisponíveis mostram o mesmo aviso visível e Parceiro Up Top continua liberado.
+
+## v36 — tela de ativar localização Up Top Brasil
+- Antes do mapa do passageiro e do motorista, se a permissão de localização
+  estiver pendente ou negada, aparece tela própria Up Top Brasil (fundo
+  preto, logo oficial, ilustração simples de mapa/rota/pino/carrinho feita
+  para o app — sem copiar arte nem texto de outro aplicativo) com os botões
+  **Ativar localização** e **Talvez mais tarde**.
+- Permissão já concedida entra direto no mapa e sincroniza o GPS
+  (`watchPosition`, disponibilidade do passageiro e status do motorista).
+  "Ativar localização" pede a permissão do sistema no toque; ao conceder,
+  a tela some, o mapa centraliza e o GPS segue sincronizado. Se negada,
+  mostra o aviso para permitir nas configurações do celular.
+- "Talvez mais tarde" libera o mapa nesta sessão sem travar
+  cadastro/login/corrida; o botão Ligar localização/GPS continua na tela e
+  reabre esta tela. Cache PWA v36 (`up-top-pwa-v36`, `20270101-v36`, tiles
+  `up-top-tiles-v36`).
