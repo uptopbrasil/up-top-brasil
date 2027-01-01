@@ -583,3 +583,29 @@ conversa, em arquivo do repositório ou em print.
   perto de você. Por favor, não saia do seu ponto de embarque.”
 - Cache PWA v44 (`up-top-pwa-v44`, `20270101-v44`, tiles
   `up-top-tiles-v44`).
+
+## v45 — Um mapa só: Mapbox sem outro mapa atrás
+
+- Causa corrigida: o status do Mapbox chegava depois do primeiro desenho
+  (configuração pública assíncrona) e nada redesenhava, então o mapa plano
+  OpenStreetMap/Esri já montado ficava na tela e o Mapbox não aparecia;
+  desenhos concorrentes durante a criação do Mapbox também podiam chamar
+  rota/marcadores antes do estilo carregar, derrubar o Mapbox na sessão e
+  voltar ao mapa plano.
+- Agora cada tela (passageiro, motorista, Shopping e Gestão) tem **um
+  mapa só**: com token válido, só o Mapbox renderiza Mapa/Satélite/3D e os
+  tiles/pinos planos são desmontados; `renderFlatMap` nem monta com Mapbox
+  ativo. Fallback OpenStreetMap/Esri/MapLibre só entra se o Mapbox estiver
+  realmente indisponível/falhar, **substituindo** (destruindo a instância
+  anterior e limpando o container), nunca sobrepondo.
+- Sincronização do Mapbox serializada por container (pedido novo durante a
+  criação vira o próximo desenho, sem concorrência); erro de tile/fonte não
+  derruba mais o Mapbox — só recusa de token/estilo (401/403); sucesso por
+  `load` ou `style.load`; falha permite nova tentativa após 45s ou ao
+  trocar de modo. Ao saber do token (config pública ou bootstrap da sessão
+  logada), as telas visíveis redesenham na hora.
+- Preservados: tela de localização aprovada e mensagem GPS, permissão do
+  sistema v44, destino Search Box, taxímetro no topo, tarifas
+  Econômico R$ 11,99 / Executivo R$ 14,90 e zerar fictícios na Gestão.
+- Cache PWA v45 (`up-top-pwa-v45`, `20270101-v45`, tiles
+  `up-top-tiles-v45`).
