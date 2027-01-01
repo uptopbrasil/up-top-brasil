@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v36"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v36" defer></script><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="google-site-verification" content="0J4MVbQ1b8rNhahAR012-y-maSRg0CbhgwVFyP54i5k"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Up Top Brasil</title><meta name="theme-color" content="#000000"><link rel="manifest" href="/manifest.webmanifest?v=20270101-v37"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Up Top"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin><script src="/pwa-install.js?v=20270101-v37" defer></script><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#000;color:#fff}.driverLogoTap{cursor:pointer;vertical-align:-10px;margin-right:8px}h1{font-size:26px;margin:8px 0 2px}.sub{color:#9fc7ff}main{max-width:760px;margin:auto;padding:16px}.card{background:#101e33;border:1px solid #24405f;border-radius:16px;padding:16px;margin:12px 0}.center{max-width:480px;margin:24px auto;text-align:center}input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #355;font-size:16px}button{padding:13px 16px;border:0;border-radius:12px;background:#1683ff;color:#fff;font-weight:700;font-size:16px;cursor:pointer}.choice{display:block;width:100%;margin:10px 0;padding:18px}.ghost{background:#22344d}.green{background:#00a651}.red{background:#d92d20}.foodStrip{background:linear-gradient(90deg,#d92d20,#f59e0b);width:100%;padding:18px;text-shadow:0 1px 3px #0009}.foodChoice{background:linear-gradient(90deg,#d92d20,#f59e0b);text-shadow:0 1px 3px #0009}.areaStrip{display:block;width:100%;margin:8px 0;padding:16px;text-align:left;font-size:18px;border-radius:14px}.areaStrip.active{outline:3px solid #fff}.areaRest{background:linear-gradient(90deg,#00a651,#f59e0b)}.areaBar{background:linear-gradient(90deg,#7c3aed,#d92d20)}.areaFarm{background:linear-gradient(90deg,#0ea5e9,#00a651)}.row{display:flex;gap:8px}.row>*{flex:1}.price{font-size:22px;font-weight:800}.muted{color:#b8c7da}.hidden{display:none!important}a{color:#7db8ff}.msg{background:#1b2c46;padding:9px;border-radius:10px;margin:6px 0}.map{height:42vh;min-height:260px;border-radius:16px;background:#000;color:#fff;position:relative;overflow:hidden}.mapTopStrip,.mapDotsBtn,.mapDotsMenu,.mapModes,.mapTools,.mapIconBtn,.mapIconBar,.profilePanel{z-index:20}.destCard{position:relative;z-index:60}.suggest{background:#fff;color:#123;border-radius:10px;overflow-y:auto;max-height:46vh;position:relative;z-index:61;box-shadow:0 14px 34px #0008}.suggest:not(:empty){border:2px solid #1683ff;margin-top:6px}.suggest button{display:block;width:100%;text-align:left;background:#fff;color:#123;border-bottom:1px solid #ddd;border-radius:0}.gpsStrip{background:#000;color:#fff;width:100%;text-align:left;border:1px solid #333}.findDriverBtn{display:block;width:100%;margin:8px 0;padding:15px 16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-size:17px;font-weight:950;box-shadow:0 8px 22px #00a65155}.findDriverBtn:disabled{opacity:.65}.findDriverBtn.hidden{display:none!important}
 .mapSearchPin3d{background:#1683ff;color:#fff}.mapSearchPin3d.activeSearchPin{background:#d92d20}
 .mapTools{position:absolute;right:8px;top:8px;z-index:7;display:flex;flex-direction:column;gap:6px}.mapTools button{padding:8px 10px}
@@ -517,6 +517,35 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 #locationGateLater{display:block;width:100%;padding:17px;border-radius:999px;background:#1c1c1c;color:#fff;border:1px solid #3a3a3a;font-size:18px;font-weight:800}
 #locationGateActivate:disabled{opacity:.65}
 body.locationGateOpen{overflow:hidden}
+
+/* v37 tela de telefone Up Top Brasil (preto/logo, sem arte de outro app) */
+#phoneGate{position:fixed;inset:0;z-index:990;background:#000;color:#fff;display:flex;overflow-y:auto}
+#phoneGate.hidden{display:none!important}
+.phoneGateCard{width:min(520px,100%);min-height:100dvh;margin:0 auto;padding:18px 24px 26px;display:flex;flex-direction:column}
+.phoneGateBack{align-self:flex-start;width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;background:transparent;border:1px solid #333;color:#fff;font-size:30px;line-height:1}
+.phoneGateBrand{text-align:center;margin:26px 0 34px}
+.phoneGateBrand img{width:92px;height:92px;border-radius:20px;box-shadow:0 2px 18px #ffffff2e}
+.phoneGateBrand b{display:block;font-size:24px;margin-top:8px}
+.phoneGateCard h2{text-align:center;font-size:clamp(27px,7vw,36px);line-height:1.16;margin:0 0 18px}
+.phoneGateCountry{align-self:center;border:1px solid #444;border-radius:999px;padding:7px 16px;font-size:19px;font-weight:800;color:#fff;background:#111}
+.phoneGateField{position:relative;margin-top:34px}
+#phoneGateInput{width:100%;background:transparent;color:#fff;border:0;border-bottom:3px solid #1683ff;border-radius:0;padding:10px 52px 12px 4px;font-size:clamp(30px,9vw,42px);font-weight:850;letter-spacing:.5px;text-align:left;outline:none}
+#phoneGateInput::placeholder{color:#666}
+#phoneGateClear{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:42px;height:42px;min-height:42px;padding:0;border-radius:50%;background:#2a2a2a;color:#fff;font-size:24px;line-height:1}
+#phoneGateClear.hidden{display:none!important}
+.phoneGateHint{color:#bdbdbd;text-align:center;font-size:16px;margin:14px 0 0}
+.phoneGateMsg{min-height:26px;color:#fbbf24;text-align:center;font-weight:750;margin:10px 0 0}
+.phoneGateSpacer{flex:1;min-height:36px}
+.phoneGateLegalPanel{background:#111;border:1px solid #333;border-radius:16px;padding:14px 16px;color:#e5e5e5;font-size:15px;line-height:1.5;margin:0 0 14px;max-height:32dvh;overflow-y:auto}
+.phoneGateLegalPanel h3{margin:0 0 8px;font-size:18px}
+.phoneGateLegalPanel p{margin:0 0 8px}
+.phoneGateAccept{display:flex;gap:12px;align-items:flex-start;color:#d7d7d7;font-size:16px;line-height:1.45;margin:0 0 16px}
+#phoneGateTerms{width:26px;height:26px;flex:0 0 auto;margin:1px 0 0;accent-color:#1683ff}
+.phoneGateLegalLink{display:inline;width:auto;min-height:0;padding:0;background:transparent;border:0;color:#7db8ff;font:inherit;font-weight:800;text-decoration:underline}
+#phoneGateNext{display:block;width:100%;padding:19px;border-radius:999px;background:#fff;color:#000;font-size:20px;font-weight:950;border:0}
+#phoneGate.driver #phoneGateNext{background:#1683ff;color:#fff}
+#phoneGateNext:disabled{opacity:.38}
+body.phoneGateOpen{overflow:hidden}
 </style></head><body>
 <main>
 <section id="locationGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="locationGateTitle" aria-describedby="locationGateText">
@@ -537,6 +566,26 @@ body.locationGateOpen{overflow:hidden}
   <p id="locationGateNote" class="locationGateNote" aria-live="polite"></p>
   <button type="button" id="locationGateActivate" onclick="activateLocationGate()">Ativar localização</button>
   <button type="button" id="locationGateLater" onclick="locationGateLater()">Talvez mais tarde</button>
+ </div>
+</section>
+
+<section id="phoneGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="phoneGateTitle">
+ <div class="phoneGateCard">
+  <button type="button" class="phoneGateBack" onclick="phoneGateBack()" aria-label="Voltar" title="Voltar">‹</button>
+  <div class="phoneGateBrand"><img src="/logo-app.png" alt="Up Top Brasil"><b>Up Top Brasil</b></div>
+  <h2 id="phoneGateTitle">Insira o número de telefone</h2>
+  <span class="phoneGateCountry" aria-label="Brasil, código +55">+55 ▾</span>
+  <div class="phoneGateField">
+   <input id="phoneGateInput" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="next" placeholder="49 99999 9999" aria-label="Número de telefone com DDD" oninput="phoneGateInputChanged()" onkeydown="phoneGateKeydown(event)">
+   <button type="button" id="phoneGateClear" class="hidden" onclick="phoneGateClear()" aria-label="Limpar telefone" title="Limpar">×</button>
+  </div>
+  <p class="phoneGateHint" id="phoneGateHint">Use o celular com DDD do seu cadastro.</p>
+  <p class="phoneGateMsg" id="phoneGateMsg" aria-live="polite"></p>
+  <div class="phoneGateSpacer"></div>
+  <div id="phoneGateTermsPanel" class="phoneGateLegalPanel hidden"><h3>Termos de Uso — Up Top Brasil</h3><p>A Up Top Brasil conecta passageiros e motoristas autorizados para corridas e viagens. Confira origem, destino e valor antes de confirmar; o taxímetro da corrida só conta depois que o passageiro entra e o motorista toca em Iniciar viagem.</p><p>Você é responsável pelos dados do seu cadastro e pelo uso da sua conta neste aparelho. Motoristas devem manter documentos, veículo e repasses em dia para continuar recebendo chamadas.</p></div>
+  <div id="phoneGatePrivacyPanel" class="phoneGateLegalPanel hidden"><h3>Política de Privacidade — Up Top Brasil</h3><p>Usamos telefone, CPF, localização e dados da corrida para cadastro, chamada do motorista mais próximo, segurança, pagamento, suporte e cumprimento da lei.</p><p>A localização é usada durante o uso do aplicativo para sincronizar passageiro e motorista. Não vendemos seus dados pessoais. Você pode pedir acesso, correção ou exclusão dos seus dados pela Central de Atendimento.</p></div>
+  <div class="phoneGateAccept"><input id="phoneGateTerms" type="checkbox" onchange="phoneGateRefresh()"><span><label for="phoneGateTerms">Li e aceito os</label> <button type="button" class="phoneGateLegalLink" onclick="togglePhoneLegal('terms')">Termos de Uso</button> <label for="phoneGateTerms">e a</label> <button type="button" class="phoneGateLegalLink" onclick="togglePhoneLegal('privacy')">Política de Privacidade</button> <label for="phoneGateTerms">da Up Top Brasil.</label></span></div>
+  <button type="button" id="phoneGateNext" onclick="phoneGateNext()" disabled>Próximo</button>
  </div>
 </section>
 
@@ -677,12 +726,90 @@ if(window.visualViewport){visualViewport.addEventListener('resize',syncAuthViewp
 window.addEventListener('resize',syncAuthViewport);window.addEventListener('orientationchange',()=>setTimeout(syncAuthViewport,250));syncAuthViewport();
 document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.closest&&t.closest('.authCenter')&&/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName))setTimeout(()=>{syncAuthViewport();try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){t.scrollIntoView()}},280)});
 function togglePass(id,btn){const e=$(id);if(!e)return;const show=e.type==='password';e.type=show?'text':'password';btn.textContent=show?'🙈':'👁️';btn.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha')}
-function hideAll(){hideLocationGate();for(const x of['initial','serviceSwitcher','passengerLogin','passengerApp','driverLogin','driverApp','foodLogin','foodApp','gestao','common','resetPassword','signupFeePayment'])$(x).classList.add('hidden')}
+function hideAll(){hideLocationGate();hidePhoneGate();for(const x of['initial','serviceSwitcher','passengerLogin','passengerApp','driverLogin','driverApp','foodLogin','foodApp','gestao','common','resetPassword','signupFeePayment'])$(x).classList.add('hidden')}
 function showInitial(){hideAll();$('initial').classList.remove('hidden');$('centralStrip').classList.add('hidden');$('privacyNote').classList.add('hidden')}
 let selectedInitialService='passenger';
 function selectInitialService(service,btn){selectedInitialService=service;document.querySelectorAll('.initialServices .choice').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));if(UNAVAILABLE_SERVICES[service])serviceUnavailable(service)}
-async function initialAuth(mode){const service=selectedInitialService||'passenger';await choose(service);const prefix={passenger:'p',driver:'d',food:'f',ecommerce:'f'}[service];const loginId={passenger:'passengerLogin',driver:'driverLogin',food:'foodLogin',ecommerce:'foodLogin'}[service];if(prefix&&loginId&&!$(loginId).classList.contains('hidden'))authChoice(prefix,mode)}
-function hideAuthScreens(){for(const x of['initial','passengerLogin','driverLogin','foodLogin','resetPassword'])$(x).classList.add('hidden')}function setGestaoLoggedIn(logged){const auth=$('gestaoAuth'),dash=$('gestaoDashboard');if(auth)auth.classList.toggle('hidden',!!logged);if(dash)dash.classList.toggle('hidden',!logged)}function showAfterService(){hideAuthScreens();$('serviceSwitcher').classList.add('hidden');$('centralStrip').classList.remove('hidden');$('privacyNote').classList.remove('hidden')} /* troca de serviço só pelo perfil/menu, sem misturar telas */ function hideBeforeLogin(){$('serviceSwitcher').classList.add('hidden');$('centralStrip').classList.add('hidden');$('privacyNote').classList.add('hidden')}
+async function initialAuth(mode){const service=selectedInitialService||'passenger';if(showPhoneGate(service,mode))return;await choose(service);const prefix={passenger:'p',driver:'d',food:'f',ecommerce:'f'}[service];const loginId={passenger:'passengerLogin',driver:'driverLogin',food:'foodLogin',ecommerce:'foodLogin'}[service];if(prefix&&loginId&&!$(loginId).classList.contains('hidden'))authChoice(prefix,mode)}
+/* v37: tela de telefone antes do cadastro/login (passageiro/motorista).
+   Só aparece para quem ainda não está logado neste aparelho; quem já está
+   logado entra direto. O telefone preenche os formulários que já existiam:
+   passageiro continua podendo entrar com CPF e motorista continua com senha. */
+let phoneGateService='passenger',phoneGateMode='login',phoneGateBusy=false;
+function phoneDigitsBR(v){let d=String(v||'').replace(/\D/g,'');if((d.length===12||d.length===13)&&d.startsWith('55'))d=d.slice(2);return d.slice(0,11)}
+function formatPhoneBR(v){const d=phoneDigitsBR(v);if(d.length<=2)return d;if(d.length<=6)return d.slice(0,2)+' '+d.slice(2);if(d.length<=10)return d.slice(0,2)+' '+d.slice(2,6)+' '+d.slice(6);return d.slice(0,2)+' '+d.slice(2,7)+' '+d.slice(7)}
+function validPhoneBR(v){const d=phoneDigitsBR(v);return (d.length===10||d.length===11)&&+d.slice(0,2)>=11&&(d.length===10||d[2]==='9')}
+function phoneGateLoggedIn(service){return service==='driver'?!!localStorage.tok_driver:!!(localStorage.tok_passenger||savedProfile('passenger'))}
+function hidePhoneGate(){const g=$('phoneGate');if(g)g.classList.add('hidden');document.body.classList.remove('phoneGateOpen')}
+function showPhoneGate(service,mode){
+ if(service!=='passenger'&&service!=='driver')return false;
+ if(phoneGateLoggedIn(service))return false;
+ const g=$('phoneGate');if(!g)return false;
+ phoneGateService=service;phoneGateMode=mode==='register'?'register':'login';phoneGateBusy=false;
+ hideAll();hideBeforeLogin();
+ g.classList.toggle('driver',service==='driver');
+ const hint=$('phoneGateHint');if(hint)hint.textContent=service==='driver'?'Motorista: depois do telefone, você entra com a sua senha.':'Passageiro: depois do telefone, você continua sem senha; o CPF continua valendo.';
+ const prof=savedProfile(service)||{};
+ const existing=service==='driver'?($('dphone')&&$('dphone').value||$('dloginid')&&$('dloginid').value||prof.phone||prof.login_id||''):($('pphone')&&$('pphone').value||prof.phone||'');
+ const input=$('phoneGateInput');if(input)input.value=formatPhoneBR(existing);
+ const terms=$('phoneGateTerms');try{if(terms)terms.checked=localStorage.uptop_terms_accepted_v1==='1'}catch(e){}
+ const msg=$('phoneGateMsg');if(msg)msg.textContent='';
+ for(const id of['phoneGateTermsPanel','phoneGatePrivacyPanel']){const el=$(id);if(el)el.classList.add('hidden')}
+ g.classList.remove('hidden');document.body.classList.add('phoneGateOpen');
+ phoneGateRefresh();
+ if(input)setTimeout(()=>{try{input.focus()}catch(e){}},60);
+ return true;
+}
+function phoneGateRefresh(){
+ const input=$('phoneGateInput'),clear=$('phoneGateClear'),next=$('phoneGateNext'),terms=$('phoneGateTerms');
+ const d=input?phoneDigitsBR(input.value):'';
+ if(clear)clear.classList.toggle('hidden',!d);
+ if(next)next.disabled=phoneGateBusy||!validPhoneBR(d)||!(terms&&terms.checked);
+}
+function phoneGateInputChanged(){const input=$('phoneGateInput');if(input)input.value=formatPhoneBR(input.value);const msg=$('phoneGateMsg');if(msg)msg.textContent='';phoneGateRefresh()}
+function phoneGateClear(){const input=$('phoneGateInput');if(input){input.value='';input.focus()}phoneGateRefresh()}
+function phoneGateKeydown(ev){if(ev.key==='Enter'){ev.preventDefault();phoneGateNext()}}
+function togglePhoneLegal(which){const terms=$('phoneGateTermsPanel'),privacy=$('phoneGatePrivacyPanel');if(which==='terms'){if(terms)terms.classList.toggle('hidden');if(privacy)privacy.classList.add('hidden')}else{if(privacy)privacy.classList.toggle('hidden');if(terms)terms.classList.add('hidden')}}
+function phoneGateBack(){hidePhoneGate();showInitial()}
+async function phoneGateNext(){
+ if(phoneGateBusy)return;
+ const input=$('phoneGateInput'),terms=$('phoneGateTerms'),msg=$('phoneGateMsg');
+ const phone=phoneDigitsBR(input?input.value:'');
+ if(!validPhoneBR(phone)){if(msg)msg.textContent='Confira o telefone: DDD + número, por exemplo 49 99999 9999.';if(input)input.focus();return}
+ if(!(terms&&terms.checked)){if(msg)msg.textContent='Para continuar, aceite os Termos de Uso e a Política de Privacidade.';return}
+ try{localStorage.uptop_terms_accepted_v1='1'}catch(e){}
+ phoneGateBusy=true;phoneGateRefresh();
+ const service=phoneGateService,mode=phoneGateMode;
+ try{
+  hidePhoneGate();
+  await choose(service);
+  const prefix=service==='driver'?'d':'p';
+  const loginId=service==='driver'?'driverLogin':'passengerLogin';
+  if($(loginId).classList.contains('hidden'))return; /* sessão restaurada: já entrou */
+  authChoice(prefix,mode);
+  if(service==='passenger'){
+   if($('pphone'))$('pphone').value=formatPhoneBR(phone);
+   if(mode==='login'){
+    if($('pid'))$('pid').value=phone;
+    await pLogin(true);
+   }else{
+    const focusEl=($('pname')&&!$('pname').value)?$('pname'):$('pcpf');
+    if(focusEl)setTimeout(()=>{try{focusEl.focus()}catch(e){}},60);
+   }
+  }else{
+   if($('dphone'))$('dphone').value=formatPhoneBR(phone);
+   if(mode==='login'){
+    if($('dloginid'))$('dloginid').value=phone;
+    if($('dpass'))setTimeout(()=>{try{$('dpass').focus()}catch(e){}},60);
+   }else{
+    if(localStorage.pending_referral&&$('dreferral')&&!$('dreferral').value)$('dreferral').value=localStorage.pending_referral;
+    const focusEl=($('dname')&&!$('dname').value)?$('dname'):$('dcpf');
+    if(focusEl)setTimeout(()=>{try{focusEl.focus()}catch(e){}},60);
+   }
+  }
+ }finally{phoneGateBusy=false;phoneGateRefresh()}
+}
+function hideAuthScreens(){hidePhoneGate();for(const x of['initial','passengerLogin','driverLogin','foodLogin','resetPassword'])$(x).classList.add('hidden')}function setGestaoLoggedIn(logged){const auth=$('gestaoAuth'),dash=$('gestaoDashboard');if(auth)auth.classList.toggle('hidden',!!logged);if(dash)dash.classList.toggle('hidden',!logged)}function showAfterService(){hideAuthScreens();$('serviceSwitcher').classList.add('hidden');$('centralStrip').classList.remove('hidden');$('privacyNote').classList.remove('hidden')} /* troca de serviço só pelo perfil/menu, sem misturar telas */ function hideBeforeLogin(){$('serviceSwitcher').classList.add('hidden');$('centralStrip').classList.add('hidden');$('privacyNote').classList.add('hidden')}
 
 const UP_SERVICES=[['passenger','🧳 Passageiro — pedir corrida','corrida viagem passageiro chamar motorista'],['driver','🧑‍✈️ Motorista / entregador','motorista entregador trabalhar online'],['food','🍽️ Up Food — restaurantes','comida restaurante pedir lanche'],['delivery','🛵 Up Delivery — encomenda e comércios','entrega encomenda entregador farmacia conveniencia mercado levar pacote'],['ecommerce','🛍️ Up Shopping — comprar produtos','compras shopping loja roupa calcado produto e-commerce'],['negocios','💼 Negócios — Parceiro Up Top','negocios parceiro outro aplicativo anexar entrar cadastrar chave integracao']];
 /* Foco atual: passageiro, motorista e Parceiro Up Top (outro aplicativo pode
@@ -884,7 +1011,7 @@ function choosePartner(){hideAll();hideBeforeLogin();localStorage.mode='partner'
 function logoTap(){if(!$('driverLogin').classList.contains('hidden')){logoTaps++;if(logoTaps>=5){logoTaps=0;hideAll();hideBeforeLogin();$('gestao').classList.remove('hidden');authChoice('g','login');setGestaoLoggedIn(!!localStorage.tok_gestao);if(!localStorage.tok_gestao)authChoice('g','login');
  const prof=savedProfile('gestao');if(prof&&$('glogin')&&!$('glogin').value)$('glogin').value=prof.login_id||prof.email||prof.phone||'';
  if(localStorage.tok_gestao)gOverview()}}}
-loadPublicConfig(); const route=location.pathname; initResetPassword().then(isReset=>{if(isReset)return;if(route.startsWith('/pagamento/taxa-cadastro-motorista/')){openSignupFeePayment(route.split('/').pop());return}const refCode=(new URLSearchParams(location.search).get('indicacao')||new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();if(refCode){localStorage.pending_referral=refCode;choose('driver');if(!localStorage.tok_driver){authChoice('d','register');if($('dreferral'))$('dreferral').value=refCode}}else if(externalRideParams){choose('passenger')}else if(route.includes('motorista')){choose('driver');if(localStorage.pending_referral&&$('dreferral')&&!$('dreferral').value)$('dreferral').value=localStorage.pending_referral}else if(route.includes('shopping')||route.includes('ecommerce'))choose('ecommerce');else if(route.includes('negocios')||route.includes('parceiro'))choosePartner();else if(route.includes('delivery'))choose('delivery');else if(route.includes('food'))choose('food');else if(route.includes('passageiro'))choose('passenger');else showInitial()});
+loadPublicConfig(); const route=location.pathname; initResetPassword().then(isReset=>{if(isReset)return;if(route.startsWith('/pagamento/taxa-cadastro-motorista/')){openSignupFeePayment(route.split('/').pop());return}const refCode=(new URLSearchParams(location.search).get('indicacao')||new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();if(refCode){localStorage.pending_referral=refCode;if(!showPhoneGate('driver','register')){choose('driver');if(!localStorage.tok_driver){authChoice('d','register');if($('dreferral'))$('dreferral').value=refCode}}}else if(externalRideParams){if(!showPhoneGate('passenger','login'))choose('passenger')}else if(route.includes('motorista')){if(!showPhoneGate('driver','login')){choose('driver');if(localStorage.pending_referral&&$('dreferral')&&!$('dreferral').value)$('dreferral').value=localStorage.pending_referral}}else if(route.includes('shopping')||route.includes('ecommerce'))choose('ecommerce');else if(route.includes('negocios')||route.includes('parceiro'))choosePartner();else if(route.includes('delivery'))choose('delivery');else if(route.includes('food'))choose('food');else if(route.includes('passageiro')){if(!showPhoneGate('passenger','login'))choose('passenger')}else showInitial()});
 async function api(path,method='GET',data,role){let r;try{r=await fetch(path,{method,headers:{'Content-Type':'application/json','X-Device-Id':device,Authorization:'Bearer '+(localStorage['tok_'+role]||'')},body:data?JSON.stringify(data):undefined})}catch(e){const err=new Error('Sem conexão com o servidor agora. Seu login continua salvo neste aparelho; tente de novo em instantes.');err.status=0;err.network=true;throw err}
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const err=new Error(j.error||'Erro');err.status=r.status;err.data=j;throw err}return j}
@@ -1058,7 +1185,7 @@ document.addEventListener('visibilitychange',refreshLocationOnReturn);
 window.addEventListener('pageshow',refreshLocationOnReturn);
 window.addEventListener('focus',refreshLocationOnReturn);
 async function pRegister(){try{const j=await api('/api/passenger/register','POST',{name:$('pname').value,cpf:$('pcpf').value,phone:$('pphone').value,device_id:device});localStorage.tok_passenger=j.token;saveProfile('passenger',{name:j.user.name,cpf:j.user.cpf||$('pcpf').value,phone:j.user.phone||$('pphone').value,matricula:j.user.matricula});setPassengerProfile(j.user);await choose(pendingFood?(['food','delivery','ecommerce'].includes(localStorage.mode)?localStorage.mode:'food'):'passenger');$('pinfo').textContent='Olá, '+j.user.name+' · matrícula '+j.user.matricula+' · '+j.user.points+' pontos'}catch(e){alert(e.message)}}
-async function pLogin(){try{const j=await api('/api/passenger/login','POST',{id:$('pid').value,device_id:device});localStorage.tok_passenger=j.token;saveProfile('passenger',{name:j.user.name,cpf:j.user.cpf||'',phone:j.user.phone||'',matricula:j.user.matricula});setPassengerProfile(j.user);await choose(pendingFood?(['food','delivery','ecommerce'].includes(localStorage.mode)?localStorage.mode:'food'):'passenger');$('pinfo').textContent='Olá, '+j.user.name+' · matrícula '+j.user.matricula+' · '+j.user.points+' pontos';myRides()}catch(e){alert(e.message)}}
+async function pLogin(fromPhoneGate){try{const j=await api('/api/passenger/login','POST',{id:$('pid').value,device_id:device});localStorage.tok_passenger=j.token;saveProfile('passenger',{name:j.user.name,cpf:j.user.cpf||'',phone:j.user.phone||'',matricula:j.user.matricula});setPassengerProfile(j.user);await choose(pendingFood?(['food','delivery','ecommerce'].includes(localStorage.mode)?localStorage.mode:'food'):'passenger');$('pinfo').textContent='Olá, '+j.user.name+' · matrícula '+j.user.matricula+' · '+j.user.points+' pontos';myRides()}catch(e){if(fromPhoneGate){showPassengerLogin('Não encontramos esse telefone. Confira o número, entre com seu CPF ou faça o primeiro cadastro.');if($('pid'))$('pid').value=phoneDigitsBR($('pid').value)}else alert(e.message)}}
 let lastEstimatePrice=null;
 function ridePaymentMethod(){const el=document.querySelector('input[name="ridePayment"]:checked');return el?el.value:(localStorage.ride_payment_method||'pix')}
 function saveRidePayment(){localStorage.ride_payment_method=ridePaymentMethod()}
