@@ -11,7 +11,7 @@ Passageiro, Motorista e Food no **mesmo servidor**, prontos para hospedagem grat
 Local: `npm start` → http://localhost:3000/passageiro · /motorista · /gestao
 
 ## Regras incluídas
-- Tarifas corridas: Moto R$ 9,90/2 km depois R$ 2,50/km · Economic R$ 14,89/2 km depois R$ 3,20/km · Executive R$ 17,98/2 km depois R$ 3,80/km · Viagem R$ 60,00/15 km depois R$ 4,00/km.
+- Tarifas corridas: Moto R$ 9,90/2 km depois R$ 2,50/km · Economic R$ 11,99/2 km depois R$ 3,20/km · Executive R$ 14,90/2 km depois R$ 3,80/km · Viagem R$ 60,00/15 km depois R$ 4,00/km.
 - Food com taxa fixa de entrega em todo o perímetro urbano, sem adicional por km: moto R$ 12,00 · econômico/utilitário R$ 15,00 · executivo R$ 18,00, taxa embutida e repassada ao entregador. Mesmo cadastro/matrícula única passageiro/cliente/motorista/entregador/restaurante; catálogo digital editável (nome/preço), pagamento Pix/cartão/dinheiro na entrega, extrato com comida/desconto/taxa/total/pagamento e matrículas. Compra de comida a partir de R$ 49,90 gera 15% de desconto do restaurante para a próxima compra no mesmo restaurante, sem acumular e sem afetar o entregador. Entregador por GPS aceita/rejeita (rejeitar passa ao próximo), chat do pedido, Gestão aprova restaurantes/motoristas, divisão Food: plataforma só 5% da comida, restaurante 95% líquido, taxa de entrega separada ao entregador.
 - Pix corrida: motorista cadastra chave Pix/banco/nome da conta (sem senha do banco); ao finalizar, servidor gera QR Code + copia e cola com valor final e descrição, sincroniza no chat passageiro/motorista, passageiro copia e cola no banco dele, motorista confirma recebimento, Gestão registra pagamento/divisão 83/5/10/2.
 - Passageiro progressivo: logo depois do mapa, área de destino destacada — nome **“📍 Destino”** em azul claro e pergunta **“Para onde vai?”** em amarelo acima do campo, com **“Digite seu destino”** dentro do campo; em seguida a faixa Food “Peça sua comida aqui” visível e a tirinha de pontos comerciais. Informações só conforme avança: explicação da chamada, motoristas online, horário do servidor, categorias e valores só aparecem depois de escolher o destino; “Agendar viagem” fica recolhido e abre ao tocar. Sem informações aleatórias na tela inicial do passageiro.
@@ -500,3 +500,60 @@ conversa, em arquivo do repositório ou em print.
 - Matrícula do motorista automática e sequencial (ex.: motorista 2, próximo 3), nunca reutilizada; motorista sem matrícula recebe a próxima da sequência. Pendentes na Gestão listados pela matrícula, em ordem.
 - Repasse diário: vence às 10h do dia seguinte, tolerância para regularizar até 12h (meio-dia, ainda trabalha); depois das 12h sem pagar, trava total (offline, sem chamadas) até pagar. Serviço já aceito/em andamento não é interrompido.
 - Painel de aprovação na Gestão: pendentes em ordem de matrícula, com **Abrir documentação** (CNH, veículo, mídia, Pix e pendências) antes de aprovar.
+
+## v43 — Mapbox modelo completo + destino digitável igual ao Mapbox
+
+- Com token público configurado, passageiro, motorista, Shopping e Gestão
+  usam o **Mapbox GL JS** nos modos Mapa/Satélite/3D, com dia/noite
+  automático, prédios/objetos e terreno no 3D, carrinhos em miniatura
+  orientados, rota verde, GPS sincronizado e Gestão com carrinhos online
+  por Brasil/estado/cidade.
+- Controles originais do Mapbox em português: navegação com zoom e
+  bússola/inclinação, localização do aparelho (passageiro/motorista),
+  tela cheia, escala métrica, logo e atribuição compacta. Arrastar,
+  girar, inclinar, zoom por toque/roda/teclado e clique duplo ficam
+  ligados; na Gestão, arrastar/zoom manual é preservado entre as
+  atualizações de 5 segundos.
+- **Destino digitável igual ao Mapbox** com **Search Box API**:
+  - passageiro: campo **“Para onde você vai?”**, lupa, botão limpar,
+    sugestões com ícone/categoria, nome, endereço/contexto, distância e
+    atribuição © Mapbox; sem microfone;
+  - motorista: mesmo campo/lista no **Editar corrida — colocar/alterar
+    destino**, só para o motorista da corrida aceita/em viagem;
+  - Gestão: mesmo campo/lista no mapa aberto, centralizando com pino sem
+    apagar carrinhos, filtros de região ou escopo do gestor.
+- Busca em português (`language=pt`), restrita ao Brasil (`country=BR`),
+  com proximidade do GPS ou do centro do mapa da Gestão, tipos de ponto
+  comercial, endereço, rua, bairro, localidade, cidade, distrito, CEP e
+  região. Cada campo usa sessão UUID própria; sugestão e retrieve usam a
+  mesma sessão, e a coordenada só é buscada ao escolher o local.
+- Resultado Mapbox **não entra em cache local nem em destinos recentes**
+  do aparelho. Sem token, desligado ou se o Mapbox falhar, a busca volta
+  para Photon/Nominatim e o mapa volta para OpenStreetMap/Esri/MapLibre,
+  sem travar cadastro, login, chamada, Editar corrida ou Gestão.
+- **Taxímetro sempre no topo** da tela do motorista: pílula fixa no topo
+  centro, acima do mapa; logo/nome, Mapa/Satélite/3D e demais controles
+  descem para não ficar embaixo dele. A regra financeira não muda:
+  taxímetro zerado no aceite/caminho até o passageiro e só conta depois
+  que o passageiro entra e o motorista toca **Iniciar viagem**.
+- Ressalva de uso/custo: Search Box é serviço do Mapbox e pode contar
+  uso/cobrança conforme a conta e os limites do plano; salvar o token no
+  aplicativo não adiciona cartão nem ativa cobrança por si só. Antes de
+  uso amplo, restringir o token público por URL/domínio e acompanhar o
+  uso. Resultados temporários do Mapbox não devem ser tratados como base
+  própria permanente; por isso não são cacheados no aparelho.
+- **Tarifas atualizadas:** Up Economic **R$ 11,99** e Up Executive
+  **R$ 14,90**, base até 2 km; km extra permanece R$ 3,20/km no
+  Economic e R$ 3,80/km no Executive. Moto e Viagem não mudam. A
+  migração `fares_version=3` atualiza o banco já publicado uma vez,
+  preservando demais configurações.
+- **Zerar fictícios na Gestão 0001:** seção segura mostra quantos
+  motoristas com a palavra **TESTE** no nome existem (fora de parceiro),
+  matrículas, fechamentos/inadimplências e taxas fictícias pendentes.
+  Com confirmação e senha atual, apaga em uma transação esses
+  motoristas e seus fechamentos, taxas, corridas/pedidos, sessões e
+  aparelhos. Motorista real sem TESTE no nome nunca é selecionado; se
+  algum fictício estiver online ou em serviço ativo, nada é apagado.
+  Matrículas removidas não são reutilizadas.
+- Cache PWA v43 (`up-top-pwa-v43`, `20270101-v43`, tiles
+  `up-top-tiles-v43`).

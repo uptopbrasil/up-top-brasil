@@ -101,7 +101,7 @@ if(DATABASE_URL){const iv=setInterval(()=>{if(backupDirty)runDbBackup()},60000);
  for(const sig of['SIGTERM','SIGINT'])process.on(sig,()=>{try{db.exec('PRAGMA wal_checkpoint(TRUNCATE)')}catch(e){}
   try{execFileSync(process.execPath,[path.join(__dirname,'postgres-snapshot.js'),'backup',DB_PATH],{env:process.env,timeout:60000})}catch(e){}
   process.exit(0)});}
-const DEFAULT_FARES={moto:{label:'Up Moto',base:9.90,included_km:2,per_km:2.50},economico:{label:'Up Economic',base:14.89,included_km:2,per_km:3.20},executivo:{label:'Up Executive',base:17.98,included_km:2,per_km:3.80},viagem:{label:'Up Viagem',base:60.00,included_km:15,per_km:4.00}};
+const DEFAULT_FARES={moto:{label:'Up Moto',base:9.90,included_km:2,per_km:2.50},economico:{label:'Up Economic',base:11.99,included_km:2,per_km:3.20},executivo:{label:'Up Executive',base:14.90,included_km:2,per_km:3.80},viagem:{label:'Up Viagem',base:60.00,included_km:15,per_km:4.00}};
 const DEFAULT_FOOD_FEES={moto:{label:'Moto',base:10.00,included_km:10,per_km:0.50},economico:{label:'Economic',base:15.00,included_km:6,per_km:0.50},executivo:{label:'Executive',base:18.00,included_km:6,per_km:0.50},viagem:{label:'Viagem (outra cidade)',base:60.00,included_km:15,per_km:4.00},included_items:3,extra_item_pct:0}; // Up Food: até 3 itens mesma entrega; acima de 3, % por item extra configurável na Gestão (0 = ainda não definido/sem acréscimo)
 function foodFeesSafe(){const f=getSet('food_fees');return f&&f.moto&&typeof f.moto==='object'?{...f}:JSON.parse(JSON.stringify(DEFAULT_FOOD_FEES))}
 function getSet(k,d){const r=db.prepare('SELECT v FROM settings WHERE k=?').get(k);return r?JSON.parse(r.v):d}
@@ -109,6 +109,10 @@ function setSet(k,v){db.prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLI
 if(!getSet('fares'))setSet('fares',DEFAULT_FARES);
 else{const f=getSet('fares');if(f.moto&&f.moto.base===9.9&&f.economico&&f.economico.base===9.9&&f.executivo&&f.executivo.base===15)setSet('fares',DEFAULT_FARES)}
 if(getSet('fares_version')!==2){setSet('fares',DEFAULT_FARES);setSet('food_fees',DEFAULT_FOOD_FEES);setSet('fares_version',2)}
+// Tarifas v43: Up Economic R$ 11,99 e Up Executive R$ 14,90 (base até 2 km).
+// Migra uma vez no banco já publicado, preservando km incluído, km extra e
+// demais categorias/configurações; edições futuras da Gestão não são refeitas.
+if(getSet('fares_version')!==3){const f=getSet('fares')||JSON.parse(JSON.stringify(DEFAULT_FARES));f.economico={...DEFAULT_FARES.economico,...(f.economico||{}),base:11.99};f.executivo={...DEFAULT_FARES.executivo,...(f.executivo||{}),base:14.90};setSet('fares',f);setSet('fares_version',3)}
 // Migração da entrega Up Food por distância: Moto R$10 até 10 km, Economic R$15 e
 // Executive R$18 até 6 km, depois R$0,50/km. Aplica uma vez em banco já publicado,
 // sem resetar tarifas de corrida; edições futuras da Gestão não são sobrescritas.
@@ -377,7 +381,7 @@ function mapboxConfig(){
  const enabled=stored.enabled!==false&&String(process.env.MAPBOX_ENABLED||'').toLowerCase()!=='false';
  return {access_token:accessToken,style_url:styleUrl,configured:!!accessToken,enabled:!!accessToken&&enabled,source:envToken?'ambiente':accessToken?'gestao':'nenhuma',style_configured:!!styleUrl};
 }
-function mapboxStatus(){const c=mapboxConfig();return {configured:c.configured,enabled:c.enabled,source:c.source,style_configured:c.style_configured,provider:c.enabled?'mapbox':'atual',fallback:'OpenStreetMap/Esri/MapLibre'}}
+function mapboxStatus(){const c=mapboxConfig();return {configured:c.configured,enabled:c.enabled,source:c.source,style_configured:c.style_configured,provider:c.enabled?'mapbox':'atual',search_provider:c.enabled?'mapbox-search-box':'photon-nominatim',search_language:'pt',search_country:'BR',controls:['navigation','geolocate','fullscreen','scale','attribution'],fallback:'OpenStreetMap/Esri/MapLibre + Photon/Nominatim'}}
 function validMapboxToken(v){return /^pk\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(String(v||'').trim())}
 function validMapboxStyle(v){const x=String(v||'').trim();return !x||/^mapbox:\/\/styles\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(x)}
 // Taxa cadastral inicial do motorista: R$ 49,99 no primeiro cadastro, para a
@@ -786,6 +790,52 @@ function gestaoPasswordMatches(actor,password){
 }
 function requireGestaoPassword(actor,b){return gestaoPasswordMatches(actor,b&&b.current_password)}
 function gestaoPasswordError(){return 'Confirme com a sua senha atual da Gestão para continuar. É só login + senha: não há código de operação/proteção separado.'}
+// Limpeza segura dos motoristas fictícios criados em testes: só entra quem
+// tem a palavra TESTE no nome e não é motorista de parceiro. Motorista real
+// sem TESTE no nome nunca é selecionado por esta rotina.
+function isFictitiousDriver(d){return !!(d&&!d.partner_id&&normPlace(d.name).split(' ').includes('teste'))}
+function fictitiousDrivers(){return db.prepare('SELECT * FROM drivers ORDER BY matricula,id').all().filter(isFictitiousDriver)}
+function fictitiousDriversSummary(){
+ const drivers=fictitiousDrivers(),ids=drivers.map(d=>d.id);
+ const empty={total:0,matriculas:[],online:0,active_rides:0,active_food_orders:0,blocked:false,closings_pending:0,closings_pending_amount:0,signup_fees_pending:0,signup_fees_pending_amount:0,rides:0,food_orders:0};
+ if(!ids.length)return empty;
+ const marks=ids.map(()=>'?').join(',');
+ const one=(sql)=>db.prepare(sql).get(...ids);
+ const closings=one(`SELECT COUNT(*) c,COALESCE(SUM(amount_due),0) total FROM driver_daily_closings WHERE driver_id IN (${marks}) AND status IN ('aguardando_pagamento','tolerancia','inadimplente')`);
+ const activeRides=one(`SELECT COUNT(*) c FROM rides WHERE driver_id IN (${marks}) AND status IN ('chamando','aceita','em_viagem')`).c;
+ const activeFood=one(`SELECT COUNT(*) c FROM food_orders WHERE driver_id IN (${marks}) AND status IN ('chamando_entregador','aceito_entregador','em_entrega','retornando_estabelecimento')`).c;
+ const online=drivers.filter(d=>d.online).length;
+ return{total:drivers.length,matriculas:drivers.map(d=>d.matricula).filter(Boolean),online,active_rides:activeRides,active_food_orders:activeFood,blocked:!!(online||activeRides||activeFood),
+  closings_pending:closings.c,closings_pending_amount:money(closings.total),
+  signup_fees_pending:drivers.filter(d=>d.signup_fee_status==='pendente').length,
+  signup_fees_pending_amount:money(drivers.filter(d=>d.signup_fee_status==='pendente').reduce((a,d)=>a+(d.signup_fee_amount??DRIVER_SIGNUP_FEE),0)),
+  rides:one(`SELECT COUNT(*) c FROM rides WHERE driver_id IN (${marks})`).c,
+  food_orders:one(`SELECT COUNT(*) c FROM food_orders WHERE driver_id IN (${marks})`).c};
+}
+function clearFictitiousDrivers(actor){
+ const drivers=fictitiousDrivers(),ids=drivers.map(d=>d.id),summary=fictitiousDriversSummary();
+ if(!ids.length)return{...summary,removed_drivers:0,removed_closings:0,removed_rides:0,removed_food_orders:0,removed_sessions:0,removed_devices:0};
+ if(summary.blocked){const e=new Error('Há motorista fictício online ou em serviço ativo. Fique offline/finalize o serviço antes de zerar; nada foi apagado.');e.code='FICTITIOUS_ACTIVE';e.summary=summary;throw e}
+ const marks=ids.map(()=>'?').join(',');
+ const run=(sql)=>db.prepare(sql).run(...ids).changes;
+ let removedClosings=0,removedRides=0,removedFood=0,removedSessions=0,removedDevices=0;
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  run(`DELETE FROM messages WHERE ride_id IN (SELECT id FROM rides WHERE driver_id IN (${marks}))`);
+  removedRides=run(`DELETE FROM rides WHERE driver_id IN (${marks})`);
+  run(`DELETE FROM food_order_messages WHERE order_id IN (SELECT id FROM food_orders WHERE driver_id IN (${marks}))`);
+  removedFood=run(`DELETE FROM food_orders WHERE driver_id IN (${marks})`);
+  removedClosings=run(`DELETE FROM driver_daily_closings WHERE driver_id IN (${marks})`);
+  removedSessions=run(`DELETE FROM sessions WHERE role='driver' AND uid IN (${marks})`);
+  removedDevices=run(`DELETE FROM devices WHERE role='driver' AND uid IN (${marks})`);
+  run(`DELETE FROM password_reset_requests WHERE profile IN ('motorista','driver') AND account_id IN (${marks})`);
+  run(`UPDATE drivers SET referred_by_driver_id=NULL WHERE referred_by_driver_id IN (${marks})`);
+  const removedDrivers=run(`DELETE FROM drivers WHERE id IN (${marks})`);
+  setSet('fictitious_cleanup_last',{at:now(),by:actor&&actor.label||'Gestão 0001',removed_drivers:removedDrivers,matriculas:summary.matriculas,removed_closings:removedClosings,removed_rides:removedRides,removed_food_orders:removedFood});
+  db.exec('COMMIT');
+  return{...summary,removed_drivers:removedDrivers,removed_closings:removedClosings,removed_rides:removedRides,removed_food_orders:removedFood,removed_sessions:removedSessions,removed_devices:removedDevices};
+ }catch(e){try{db.exec('ROLLBACK')}catch(_){}throw e}
+}
 
 function canGestaoRide(s,ride){
  const actor=gestaoActor(s);if(!actor||!ride)return false;
@@ -924,7 +974,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/maps/mapbox-config'){
     if(!session(req))return send(res,401,{error:'Entre para carregar o mapa.'});
     const c=mapboxConfig();
-    return send(res,200,{ok:true,configured:c.configured,enabled:c.enabled,provider:c.enabled?'mapbox':'atual',access_token:c.enabled?c.access_token:null,style_url:c.enabled?(c.style_url||null):null,fallback:'OpenStreetMap/Esri/MapLibre'});
+    return send(res,200,{ok:true,configured:c.configured,enabled:c.enabled,provider:c.enabled?'mapbox':'atual',search_provider:c.enabled?'mapbox-search-box':'photon-nominatim',search_language:'pt',search_country:'BR',access_token:c.enabled?c.access_token:null,style_url:c.enabled?(c.style_url||null):null,fallback:'OpenStreetMap/Esri/MapLibre + Photon/Nominatim'});
   }
   if(req.method==='GET'&&p==='/api/public/config')return send(res,200,publicConfig());
   if(req.method==='GET'&&p==='/api/public/driver-registration')return send(res,200,{ok:true,...driverRegistrationConfig()});
@@ -976,7 +1026,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&p==='/api/food/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);const rest=db.prepare("SELECT * FROM food_restaurants WHERE id=? AND status='aprovado'").get(+b.restaurant_id);if(!rest)return send(res,404,{error:'Loja/estabelecimento não aprovado/encontrado.'});if(!Number.isFinite(+b.lat)||!Number.isFinite(+b.lng)||b.lat===null||b.lng===null)return send(res,400,{error:'Ligue o GPS do cliente para calcular a distância da entrega.'});if(!Number.isFinite(+rest.lat)||!Number.isFinite(+rest.lng)||rest.lat===null||rest.lng===null)return send(res,409,{error:'Restaurante ainda não salvou endereço/GPS. Peça para o restaurante salvar a localização no Up Food.'});const d=await foodDeliveryQuote(rest,b.category,+b.lat,+b.lng,b.items_count,b.city,b.uf,b.address);return send(res,200,{...serverTime(),restaurant:{id:rest.id,name:rest.name,address:rest.address||'',lat:rest.lat,lng:rest.lng},delivery:{km:d.km,fee:d.fee,category:d.category,label:d.label,intermunicipal:d.intermunicipal},food_min_order:FOOD_MIN_ORDER})}
   if(req.method==='GET'&&p==='/api/maps/config'){return send(res,200,{provider:mapboxStatus().enabled?'mapbox':'openstreetmap_satelite_3d',map_modes:['mapa','satelite','3d'],map_3d:true,api_key_required:false,mapbox:mapboxStatus(),fallback:'OpenStreetMap/Esri/MapLibre',places:false})}
   if(req.method==='POST'&&p==='/api/gestao/maps-key'){return send(res,410,{error:'Chave de mapa removida: o Up Top usa o primeiro mapa Mapa/Satélite/3D dentro do aplicativo, sem chave nem faturamento.'})}
-  if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon)})}
+  if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver','gestao'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon)})}
   if(req.method==='GET'&&p==='/api/geocode/reverse'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return send(res,400,{error:'Ligue o GPS para identificar sua cidade.'});const rev=await geocodeReverseCity(lat,lon);const c=await withIbgeCode({city:rev.city,uf:rev.state});return send(res,200,{city:c?c.city:'',state:rev.state||'',uf:c?c.uf||'':'',city_code:c?c.code||null:null})}
   if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});if(!validGps(b.dlat,b.dlng))return send(res,400,{error:'Escolha o destino na lista.'});const route=await rideRouteQuote(+b.olat,+b.olng,+b.dlat,+b.dlng);const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;const originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code});const out={...serverTime(),availability:availabilitySummary(+b.olat,+b.olng,undefined,originCity,true),route};for(const c of(cat?[cat]:cats))out[c]={km,price:price(c,km),duration_min:route.duration_min,distance_source:route.distance_source,straight_km:route.straight_km};return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);const name=String(b.name||'').trim(),cpf=normCpf(b.cpf),phone=normPhone(b.phone);
@@ -1418,6 +1468,7 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
    online:online.length,com_pendencia_documento:gDrivers.filter(d=>d.pendencias_documento.length).length,
    pendencias:gDrivers.filter(d=>d.pendencias_documento.length),pendentes_aprovacao_lista:gDrivers.filter(d=>d.status!=='aprovado'),lista:gDrivers},
   inadimplentes,inadimplencia_definicao:'Pendentes pela matrícula: repasse do fechamento diário (dia fecha à 00h, Pix vence às 10h do dia seguinte, tolerância até 12h; depois das 12h trava total até pagar) e Pix de corrida/pedido aguardando confirmação. Não é dívida inventada: é o que está registrado no sistema.',pendentes_por_matricula:inadimplentes,
+  ficticios_motoristas:(!scope||scope.type==='brasil')?fictitiousDriversSummary():{total:0,matriculas:[],online:0,active_rides:0,active_food_orders:0,blocked:false,closings_pending:0,closings_pending_amount:0,signup_fees_pending:0,signup_fees_pending_amount:0,rides:0,food_orders:0},
   fundo_garantia:{retido_total:money(finR.reduce((a,r)=>a+(r.guarantee||0),0)),por_motorista:gDrivers.filter(d=>d.fundo_garantia_retido>0).map(d=>({id:d.id,matricula:d.matricula,name:d.name,retido:d.fundo_garantia_retido,corridas:d.corridas_finalizadas})).sort((a,b)=>b.retido-a.retido)},
   cashback:{restrito_administrador_geral:!includeCashbackDetails,
    descricao:includeCashbackDetails?'Cashback do passageiro: 5% gerado ao finalizar a corrida, sem acumular; o saldo é abatido automaticamente na corrida seguinte, até o valor dela. A divisão da corrida continua calculada sobre o valor bruto, sem reduzir os percentuais do motorista, fundo de garantia, empresa/parceiro e jurídico.':null,
@@ -1539,7 +1590,13 @@ const gActor=gestaoActor(s);
     const old=mapboxStored();
     setSet('mapbox',{access_token:accessToken||String(old.access_token||''),style_url:styleUrl,enabled:b.enabled!==false});
     const st=mapboxStatus();
-    return send(res,200,{ok:true,mapbox:st,note:st.enabled?'Mapbox configurado. Mapa, Satélite e 3D passam a usar o Mapbox; se ele falhar, o mapa atual assume.':st.configured?'Token salvo, mas Mapbox desligado. O mapa atual continua em uso.':'Sem token do Mapbox: o mapa atual continua em uso.'})}
+    return send(res,200,{ok:true,mapbox:st,note:st.enabled?'Mapbox configurado. Mapa, Satélite, 3D e busca digitável de destino passam a usar o Mapbox; se ele falhar, o mapa/busca atual assume.':st.configured?'Token salvo, mas Mapbox desligado. O mapa/busca atual continua em uso.':'Sem token do Mapbox: o mapa/busca atual continua em uso.'})}
+  if(gActor&&req.method==='POST'&&p==='/api/gestao/fictitious-drivers/clear'){const b=await body(req);
+    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só o administrador geral (Gestão 0001) pode zerar motoristas fictícios.'});
+    if(!requireGestaoPassword(gActor,b))return send(res,403,{error:gestaoPasswordError()});
+    if(String(b.confirm||'').trim().toUpperCase()!=='ZERAR FICTICIOS')return send(res,400,{error:'Confirmação não confere. Nada foi apagado.'});
+    try{const result=clearFictitiousDrivers(gActor);return send(res,200,{ok:true,...result,note:result.removed_drivers?('Fictícios zerados com segurança: '+result.removed_drivers+' motorista(s) TESTE removido(s), '+result.removed_closings+' fechamento(s)/inadimplência(s) e taxas fictícias apagados. Motoristas reais não foram tocados.'):'Nenhum motorista fictício TESTE encontrado. Nada foi apagado.'})}
+    catch(e){if(e.code==='FICTITIOUS_ACTIVE')return send(res,409,{error:e.message,ficticios_motoristas:e.summary});throw e}}
   const closingGestao=p.match(/^\/api\/gestao\/driver-closings\/(\d+)\/(paid|reopen)$/);
   if(gActor&&req.method==='POST'&&closingGestao){const b=await body(req);processDailyClosings();
     const c=db.prepare('SELECT * FROM driver_daily_closings WHERE id=?').get(+closingGestao[1]);
