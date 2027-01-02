@@ -19,11 +19,12 @@ const IS_PRODUCTION=process.env.NODE_ENV==='production'||!!process.env.RENDER||!
 // A proteção é só não desconectar: DATABASE_URL nunca deve ser removida em
 // produção. Se faltar, o health/log alertam, mas cadastros e corridas NÃO
 // são bloqueados (nada de página de manutenção travando o passageiro).
+function cleanPgDetail(t){return String(t||'').split('\n').filter(l=>!/^\s*(Warning|SECURITY|.*sslmode|.*pg-connection-string|.*verify-full|.*uselibpqcompat)/i.test(l)).join('\n').trim().slice(0,500)} // 1.5: warning SSL do pg não é erro de sincronização
 let persistence={mode:DATABASE_URL?'postgres':'sqlite',persistent:!!DATABASE_URL,ephemeral_disk:DB_EPHEMERAL,production:IS_PRODUCTION,database_url_configured:!!DATABASE_URL,disconnect_protection:true,sync_always:true,registrations_blocked:false,restored:false,restore_failed:false,restore_error:null,backup_blocked:false,generation:0,backup_generation:0,last_backup_at:null,last_backup_error:null};
 function persistenceStatus(){
- const alert=(IS_PRODUCTION&&!DATABASE_URL)||!!persistence.last_backup_error||!!persistence.restore_failed||!!persistence.backup_blocked;
-const status=!DATABASE_URL?(IS_PRODUCTION?'alerta_sem_banco_externo':'sqlite_local'):persistence.restore_failed?'alerta_restauracao_falhou_backup_bloqueado':persistence.backup_blocked?'alerta_backup_bloqueado_geracao':persistence.last_backup_error?'alerta_erro_sincronizacao':'sincronizado';
-const warning=!DATABASE_URL?(IS_PRODUCTION?'ALERTA: DATABASE_URL ausente em produção — banco e servidor desconectados. Religue a DATABASE_URL (Neon) no Render; nunca remova essa variável. Cadastros seguem liberados, mas podem zerar em deploy/reinício até religar.':'Banco local (teste): sem DATABASE_URL, os dados ficam só neste aparelho/servidor de teste.'):persistence.restore_failed?'ALERTA: restauração do Postgres falhou; backup BLOQUEADO para não sobrescrever o snapshot bom. Corrija a conexão e reinicie para restaurar.':persistence.backup_blocked?'ALERTA: backup bloqueado por geração antiga/concorrente; snapshot bom preservado. Reinicie para restaurar a geração atual.':persistence.last_backup_error?'ALERTA: última sincronização banco-servidor falhou e será tentada de novo automaticamente. Não remova a DATABASE_URL.':null;
+ const realBackupError=persistence.last_backup_error&&cleanPgDetail(persistence.last_backup_error)?persistence.last_backup_error:null;const alert=(IS_PRODUCTION&&!DATABASE_URL)||!!realBackupError||!!persistence.restore_failed||!!persistence.backup_blocked;
+const status=!DATABASE_URL?(IS_PRODUCTION?'alerta_sem_banco_externo':'sqlite_local'):persistence.restore_failed?'alerta_restauracao_falhou_backup_bloqueado':persistence.backup_blocked?'alerta_backup_bloqueado_geracao':realBackupError?'alerta_erro_sincronizacao':'sincronizado';
+const warning=!DATABASE_URL?(IS_PRODUCTION?'ALERTA: DATABASE_URL ausente em produção — banco e servidor desconectados. Religue a DATABASE_URL (Neon) no Render; nunca remova essa variável. Cadastros seguem liberados, mas podem zerar em deploy/reinício até religar.':'Banco local (teste): sem DATABASE_URL, os dados ficam só neste aparelho/servidor de teste.'):persistence.restore_failed?'ALERTA: restauração do Postgres falhou; backup BLOQUEADO para não sobrescrever o snapshot bom. Corrija a conexão e reinicie para restaurar.':persistence.backup_blocked?'ALERTA: backup bloqueado por geração antiga/concorrente; snapshot bom preservado. Reinicie para restaurar a geração atual.':realBackupError?'ALERTA: última sincronização banco-servidor falhou e será tentada de novo automaticamente. Não remova a DATABASE_URL.':null;
  return {...persistence,status,alert,warning};
 }
 if(IS_PRODUCTION&&!DATABASE_URL)console.error('[persistência] ALERTA v34: DATABASE_URL ausente em produção. Banco e servidor desconectados — religue a DATABASE_URL (Neon) no Render e NUNCA remova essa variável. Uso não bloqueado.');
@@ -37,7 +38,7 @@ if(DATABASE_URL){
   persistence.generation=Number(info.generation||0)||0;
   persistence.backup_generation=persistence.generation;
   console.log('[persistência] Postgres:',info.restored?'banco restaurado ('+info.bytes+' bytes)':'sem snapshot ainda, começando do banco local');
- }catch(e){const detail=String((e&&e.stderr)||(e&&e.message)||e).trim().slice(0,500);persistence.restore_failed=true;persistence.backup_blocked=true;persistence.restore_error=detail;persistence.last_backup_error='restauração: '+detail;console.error('[persistência] Falha ao restaurar do Postgres; backup BLOQUEADO para não sobrescrever o snapshot bom:',detail)}
+ }catch(e){const detail=cleanPgDetail((e&&e.stderr)||(e&&e.message)||e)||'falha de restauração sem detalhe';persistence.restore_failed=true;persistence.backup_blocked=true;persistence.restore_error=detail;persistence.last_backup_error='restauração: '+detail;console.error('[persistência] Falha ao restaurar do Postgres; backup BLOQUEADO para não sobrescrever o snapshot bom:',detail)}
 }
 const db=new DatabaseSync(DB_PATH);
 db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA temp_store=MEMORY; PRAGMA cache_size=-64000; PRAGMA mmap_size=268435456; PRAGMA busy_timeout=5000;
@@ -114,7 +115,7 @@ function runDbBackup(){
   {env:process.env,timeout:120000},(err,stdout,stderr)=>{
    backupRunning=false;try{fs.unlinkSync(tmp)}catch(e){}
    if(err){
-    const detail=String(stderr||err.message||err).trim().slice(0,500);
+    const detail=cleanPgDetail(stderr)||cleanPgDetail(err.message)||'falha de backup sem detalhe';
     persistence.last_backup_error=detail;
     console.error('[persistência] Backup Postgres falhou:',detail);
     if(/geração|stale|snapshot bom preservado/i.test(detail)){persistence.backup_blocked=true;return} // não tenta de novo por cima
@@ -1859,7 +1860,7 @@ if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND s
   const rideMatch=p.match(/^\/api\/rides\/(\d+)\/(accept|reject|silence|start|finish|cancel|rate|messages|pix-confirm|edit-destination)$/);
   if(rideMatch){const id=+rideMatch[1],act=rideMatch[2];let ride=db.prepare('SELECT * FROM rides WHERE id=?').get(id);if(!ride)return send(res,404,{error:'Corrida não encontrada.'});const b=req.method==='POST'?await body(req):{};
     if(act==='messages'){
-      if(!['aceita','em_viagem','finalizada'].includes(ride.status))return send(res,403,{error:'Chat abre após o aceite.'});
+      if(!['chamando','buscando','aceita','em_viagem','finalizada'].includes(ride.status)||!ride.driver_id)return send(res,403,{error:'Chat abre quando um motorista é chamado.'}); // 1.5 chamada via chat: durante chamando e após aceite, só participantes
       const participant=(s.role==='passenger'&&ride.passenger_id===s.uid)||(s.role==='driver'&&ride.driver_id===s.uid)||canGestaoRide(s,ride);
       if(!participant)return send(res,403,{error:'Chat só para participantes da corrida e Gestão autorizada.'});
       if(req.method==='GET')return send(res,200,{...serverTime(),messages:db.prepare('SELECT * FROM messages WHERE ride_id=? ORDER BY id').all(id).map(m=>({...m,created_at_br:fmtBR(m.created_at)}))});
