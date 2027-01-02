@@ -206,7 +206,7 @@ function serverFinalKm(ride){
  // v1.2: taxímetro iniciado manda (km só do deslocamento com passageiro);
  // sem deslocamento = 0 km e preço base, nunca a estimativa nem o caminho
  // até o passageiro. Teto anti tremida/salto de GPS sobre a estimativa.
- if(ride.taximeter_started_at){const cap=est>0?est*1.5+2:tax;return money(Math.min(tax,cap))}
+ if(ride.taximeter_started_at){const cap=est>0?est:tax;return money(Math.min(tax,cap))} // 1.5: final nunca passa da media das rotas cotada, mesmo se motorista optar pela rota mais longa
  return money(est);
 }
 function activeRideForPassenger(uid){
@@ -214,7 +214,7 @@ function activeRideForPassenger(uid){
  rows=rows.map(r=>expireStaleRideCall(r)).filter(r=>['buscando','chamando','sem_motorista','aceita','em_viagem'].includes(r.status));
  return rows[0]||null;
 }
-function pubTaximeter(r){if(!r)return null;const running=r.status==='em_viagem'&&!!r.taximeter_started_at;const km=running?money(r.taximeter_km||0):0;return{ride_id:r.id,running,km,price:running?(r.taximeter_price!=null?money(r.taximeter_price):price(r.category,km)):0,category:r.category,started_at:running?r.taximeter_started_at:null,updated_at:running?r.taximeter_at:null}} // v1.3 taxímetro sempre zerado fora de viagem (cancelar/finalizar/recusar/expirar/reabrir): exibição R$0,00/0km; valor final fica em final_price/final_km
+function pubTaximeter(r){if(!r)return null;const running=r.status==='em_viagem'&&!!r.taximeter_started_at;const rawKm=running?money(r.taximeter_km||0):0,capKm=+r.est_km>0?+r.est_km:rawKm,km=running?money(Math.min(rawKm,capKm)):0;return{ride_id:r.id,running,km,price:running?price(r.category,km):0,category:r.category,started_at:running?r.taximeter_started_at:null,updated_at:running?r.taximeter_at:null}} // v1.3 taxímetro sempre zerado fora de viagem (cancelar/finalizar/recusar/expirar/reabrir): exibição R$0,00/0km; valor final fica em final_price/final_km
 function startTaximeter(ride,drv){const t=now();db.prepare('UPDATE rides SET taximeter_km=0,taximeter_price=?,taximeter_lat=?,taximeter_lng=?,taximeter_at=?,taximeter_started_at=? WHERE id=?').run(price(ride.category,0),drv&&Number.isFinite(+drv.lat)?+drv.lat:null,drv&&Number.isFinite(+drv.lng)?+drv.lng:null,t,t,ride.id);return pubTaximeter(db.prepare('SELECT * FROM rides WHERE id=?').get(ride.id))}
 function resetTaximeter(rideId){db.prepare('UPDATE rides SET taximeter_km=0,taximeter_price=NULL,taximeter_lat=NULL,taximeter_lng=NULL,taximeter_at=NULL,taximeter_started_at=NULL WHERE id=?').run(rideId)}
 function updateTaximeter(driverId,lat,lng){
@@ -228,7 +228,7 @@ function updateTaximeter(driverId,lat,lng){
   const kmh=dist/(dt/3600);
   if(dist>=0.015&&dist<=1&&kmh<=140)km=money(km+dist); // v1.2: ignora tremida de GPS <15m (inflava km/preço)
  }
- const t=now(),pr=price(ride.category,km);
+ const t=now(),capKm=+ride.est_km>0?+ride.est_km:km,pr=price(ride.category,Math.min(km,capKm)); // taximetro exibido/cobrado limitado a media cotada
  db.prepare('UPDATE rides SET taximeter_km=?,taximeter_price=?,taximeter_lat=?,taximeter_lng=?,taximeter_at=? WHERE id=?').run(km,pr,+lat,+lng,t,ride.id);
  return pubTaximeter(db.prepare('SELECT * FROM rides WHERE id=?').get(ride.id));
 }
@@ -303,7 +303,7 @@ async function foodRouteKms(fromLat,fromLng,toLat,toLng){
    if(kms.some(k=>Math.abs(k-km)<0.01))continue; // alternativa duplicada não pesa na média
    kms.push(km);
   }
-  if(kms.length)value={kms,source:kms.length>1?'osrm_alternativas_media':'osrm_rota_unica',straight_km:money(straight)};
+  kms.sort((a,b)=>a-b);if(kms.length)value={kms,source:kms.length>1?'osrm_alternativas_media':'osrm_rota_unica',straight_km:money(straight)};
  }catch(e){value=fallback}
  if(foodRouteCache.size>500)foodRouteCache.clear();
  foodRouteCache.set(key,{at:Date.now(),value});
@@ -334,16 +334,18 @@ async function rideRouteQuote(fromLat,fromLng,toLat,toLng){
  if(hit&&Date.now()-hit.at<10*60000)return hit.value;
  let value=fallback;
  try{
-  const url=OSRM_BASE_URL+'/route/v1/driving/'+fromLng+','+fromLat+';'+toLng+','+toLat+'?alternatives=false&overview=false&steps=false';
+  const url=OSRM_BASE_URL+'/route/v1/driving/'+fromLng+','+fromLat+';'+toLng+','+toLat+'?alternatives=2&overview=false&steps=false';
   const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),OSRM_TIMEOUT_MS);
   let j=null;
-  try{const r=await fetch(url,{signal:ctl.signal,headers:{'User-Agent':'UpTopBrasil/1.0 (corrida passageiro; rota OSRM)'}});
+  try{const r=await fetch(url,{signal:ctl.signal,headers:{'User-Agent':'UpTopBrasil/1.0 (corrida passageiro; rota economica OSRM)'}});
    if(r.ok)j=await r.json();}finally{clearTimeout(timer)}
-  const route=j&&Array.isArray(j.routes)?j.routes[0]:null;
-  const km=route?money((+route.distance||0)/1000):null;
-  if(km!==null&&Number.isFinite(km)&&km>=0&&km<=straight*4+50){
-   const durationMin=Number.isFinite(+route.duration)&&+route.duration>0?Math.max(1,Math.ceil(+route.duration/60)):null;
-   value={km,straight_km:money(straight),duration_min:durationMin,distance_source:'osrm_vias'};
+  // 1.5 rota economica: havendo rota secundaria, preco usa a MEDIA das duas
+  // rotas validas (nunca a mais longa sozinha); rota absurda/snap errado fora.
+  const validRoutes=(j&&Array.isArray(j.routes)?j.routes:[]).map(route=>({km:money((+route.distance||0)/1000),duration:+route.duration||0})).filter(route=>Number.isFinite(route.km)&&route.km>=0&&route.km<=straight*3+50&&route.km>=straight*0.85).sort((a,b)=>a.km-b.km).slice(0,2);
+  if(validRoutes.length){
+   const routeKms=validRoutes.map(route=>route.km),km=money(routeKms.reduce((a,k)=>a+k,0)/routeKms.length);
+   const durationMin=validRoutes[0].duration>0?Math.max(1,Math.ceil(validRoutes[0].duration/60)):null;
+   value={km,straight_km:money(straight),duration_min:durationMin,distance_source:validRoutes.length>1?'osrm_media_duas_rotas':'osrm_vias',route_count:validRoutes.length,route_kms:routeKms,route_avg_km:km,route_economic_km:routeKms[0]};
   }
  }catch(e){value=fallback}
  if(rideRouteCache.size>500)rideRouteCache.clear();
@@ -1369,7 +1371,7 @@ async function geocodeSuggest(q,lat,lon){
   const j=await fetchJsonTimeout(GEOCODE_NOMINATIM+'?'+params,4500);list=(Array.isArray(j)?j:[]).map(x=>{const a=x.address||{},title=x.name||a.road||String(x.display_name||'Local').split(',')[0],parts=[a.road&&a.road!==title?a.road:'',a.suburb||a.neighbourhood,a.city||a.town||a.municipality,a.state,a.postcode].filter(Boolean);return{title,subtitle:parts.join(', '),display_name:x.display_name,lat:+x.lat,lon:+x.lon,city:a.city||a.town||a.municipality||'',state:a.state||'',cep:a.postcode||'',kind:x.type||x.class||''}}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon))}catch(e){list=[]}}
  {const seen=new Set();list=list.filter(x=>{const k=normPlace(x.display_name)+'|'+x.lat.toFixed(4)+'|'+x.lon.toFixed(4);if(seen.has(k))return false;seen.add(k);return true});
   const nq=normPlace(q),tokens=nq.split(' ').filter(Boolean);
-  const score=x=>{const title=normPlace(x.title),display=normPlace(x.display_name),city=normPlace(x.city);let v=0;if(title===nq)v+=120;else if(title.startsWith(nq))v+=90;else if(title.includes(nq))v+=65;if(display.includes(nq))v+=45;if(city&&city===nq)v+=55;v+=tokens.filter(t=>display.includes(t)).length*12;if(Number.isFinite(lat)&&Number.isFinite(lon))v-=Math.min(45,Math.log10(haversine(lat,lon,x.lat,x.lon)+1)*16);return v};
+  const score=x=>{const title=normPlace(x.title),display=normPlace(x.display_name),city=normPlace(x.city),state=normPlace(x.state),cep=String(x.cep||'').replace(/\D/g,''),qCep=nq.replace(/\D/g,'');let v=0;if(title===nq)v+=160;else if(title.startsWith(nq))v+=100;else if(title.includes(nq))v+=70;if(display===nq)v+=180;else if(display.includes(nq))v+=60;if(city&&city===nq)v+=120;if(tokens.length&&tokens.every(t=>display.includes(t)))v+=90;v+=tokens.filter(t=>display.includes(t)).length*18;const nums=tokens.filter(t=>/^\d+$/.test(t));if(nums.length&&nums.every(t=>display.split(' ').includes(t)))v+=80;if(qCep.length>=5&&cep.startsWith(qCep.slice(0,5)))v+=100;if(state&&tokens.some(t=>t===state))v+=40;if(/city|town|village|municipality/.test(String(x.kind||''))&&city===nq)v+=60;if(Number.isFinite(lat)&&Number.isFinite(lon))v-=Math.min(8,Math.log10(haversine(lat,lon,x.lat,x.lon)+1)*3);return v}; // destino exato manda; proximidade so desempata, nao troca outra cidade por rua perto
   list.sort((a,b)=>score(b)-score(a)||((Number.isFinite(lat)&&Number.isFinite(lon))?haversine(lat,lon,a.lat,a.lon)-haversine(lat,lon,b.lat,b.lon):0));list=list.slice(0,8)}
  GEOCODE_CACHE.set(key,{t:Date.now(),list,source});while(GEOCODE_CACHE.size>300)GEOCODE_CACHE.delete(GEOCODE_CACHE.keys().next().value);
  return list;
@@ -1483,7 +1485,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&p==='/api/gestao/maps-key'){return send(res,410,{error:'Chave de mapa removida: o Up Top usa o mapa Mapa/3D dentro do aplicativo, sem chave nem faturamento.'})}
   if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver','restaurant','gestao'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon)})}
   if(req.method==='GET'&&p==='/api/geocode/reverse'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return send(res,400,{error:'Ligue o GPS para identificar sua cidade.'});const rev=await geocodeReverseCity(lat,lon);const c=await withIbgeCode({city:rev.city,uf:rev.state});return send(res,200,{city:c?c.city:'',state:rev.state||'',uf:c?c.uf||'':'',city_code:c?c.code||null:null,cep:rev.cep||''})}
-  if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0,straight_km:null,duration_min:null,distance_source:'destino_texto_sem_coordenada'};const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;let originCity=null;try{originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let avail=null;try{avail=availabilitySummary(+b.olat,+b.olng,undefined,originCity,true)}catch(e){avail={available_count:0,drivers:[]}}const out={...serverTime(),availability:avail,route,dest_lat:dc.lat,dest_lng:dc.lng,dest_text_only:dc.lat===null}; // v81: estimate nunca falha por cidade/disponibilidade; preço sempre calcula
+  if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0,straight_km:null,duration_min:null,distance_source:'destino_texto_sem_coordenada'};const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;let originCity=null;try{originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let avail=null;try{avail=availabilitySummary(+b.olat,+b.olng,undefined,originCity,true)}catch(e){avail={available_count:0,drivers:[]}}const out={...serverTime(),availability:avail,route,dest_lat:dc.lat,dest_lng:dc.lng,dest_display_name:dc.display_name||null,dest_source:dc.source||null,dest_text_only:dc.lat===null}; // v81: estimate nunca falha por cidade/disponibilidade; preço sempre calcula
 const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.uid);const cbBal=money((passCb&&passCb.cashback)||0);for(const c of(cat?[cat]:cats)){const full=price(c,km),disc=money(Math.min(cbBal,full*0.05,30));out[c]={km,price:full,price_full:full,cashback_discount:disc,price_pay:money(full-disc),duration_min:route.duration_min,distance_source:route.distance_source,straight_km:route.straight_km}}out.cashback_balance=cbBal;return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);const name=cleanText(b.name,120),cpf=normCpf(b.cpf),phone=normPhone(b.phone);
     if(!name||cpf.length!==11||phone.length<10||phone.length>11)return send(res,400,{error:'Informe nome completo, CPF com 11 dígitos e celular com DDD. Passageiro não precisa de senha nem e-mail.'});
