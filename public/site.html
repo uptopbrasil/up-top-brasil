@@ -149,7 +149,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
     <div class="topActions" aria-label="Ações principais Up Top Brasil"><a class="btn btn-ride" href="/passageiro">🚕 Pedir corrida</a><a class="btn btn-driver" href="/motorista">🚘 Quero ser motorista</a><a class="btn btn-ghost" href="#sobre">ℹ️ Quero saber mais sobre Up Top Brasil</a></div>
     <p class="driverCredential">Seja um motorista autorizado da Up Top Brasil na sua cidade. Aceite corridas no primeiro aplicativo do mundo com fundo de garantia para os seus motoristas e apoio jurídico em todas as cidades onde a Up Top Brasil estiver.</p>
     <h1>Sua corrida, do seu jeito,<br>em qualquer cidade do Brasil</h1>
-    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, com o <b>GPS ligado</b>, a <b>1ª rodada</b> procura motoristas em até <b>15 km</b> de você e a <b>2ª rodada</b> amplia para até <b>20 km</b> — pode ser da cidade vizinha dentro do raio, nunca além de 20 km nem de região distante. A fila é ordenada pela distância real nas vias; se a rota não responder, vale a linha reta.</p>
+    <p>A Up Top Brasil conecta passageiro e motorista no mesmo aplicativo: você pode pedir em qualquer lugar do Brasil. Confira os motoristas disponíveis por cidade/estado; ao chamar, com o <b>GPS ligado</b>, de <b>0 a 15 segundos até 2 km</b> (quem estiver nesse raio é o primeiro que pode aceitar, mais próximo primeiro), de <b>15 a 30 segundos até 5 km</b> e de <b>30 segundos até 2 minutos (tempo máximo) até 15 km</b> — pode ser da cidade vizinha dentro do raio, nunca além de 15 km nem de região distante. A fila é ordenada pela distância real nas vias; se a rota não responder, vale a linha reta.</p>
     <div class="campaignBox" aria-label="Campanha de cadastro Up Top Brasil">
       <h2 data-registration-campaign>Corridas liberadas para todo o Brasil</h2>
       <div class="actions"><a class="btn" href="/passageiro">Cadastrar como passageiro</a><a class="btn btn-driver" href="/motorista">Cadastrar como motorista</a></div>
@@ -210,7 +210,7 @@ footer .accessLink{font-size:18px;margin:12px auto}
           <li>Up Moto, Up Economic e Up Executive na cidade</li>
           <li>Up Viagem para outra cidade</li>
           <li>Busque e confira motoristas disponíveis por cidade/estado antes de pedir</li>
-          <li>GPS obrigatório do passageiro e do motorista</li><li>Chamada em rodadas: 1ª até 15 km, 2ª até 20 km — cidade vizinha dentro do raio pode atender; além de 20 km, nunca</li><li>Motorista mais próximo pelas vias, com linha reta se a rota não responder</li>
+          <li>GPS obrigatório do passageiro e do motorista</li><li>Chamada em rodadas: 0 a 15 segundos até 2 km, 15 a 30 segundos até 5 km, 30 segundos até 2 minutos (tempo máximo) até 15 km — cidade vizinha dentro do raio pode atender; além de 20 km, nunca</li><li>Motorista mais próximo pelas vias, com linha reta se a rota não responder</li>
           <li>Acompanhe o motorista no Mapbox dia/noite automático ou no 3D e converse pelo chat</li>
           <li>Agende sua viagem com antecedência</li>
         </ul>
@@ -273,11 +273,11 @@ footer .accessLink{font-size:18px;margin:12px auto}
         <input class="accessInput" id="citySearchInput" type="search" placeholder="Cidade/UF ou estado" aria-label="Buscar motoristas por cidade ou estado" onkeydown="if(event.key==='Enter')searchCityAvailability()">
         <button class="btn btn-app copyBtn" type="button" onclick="searchCityAvailability()">Buscar</button>
       </div>
-      <p id="citySearchResult" aria-live="polite">A disponibilidade é por cidade/estado. Para pedir, ligue o GPS: 1ª rodada até 15 km e 2ª rodada até 20 km.</p>
+      <p id="citySearchResult" aria-live="polite">A disponibilidade é por cidade/estado. Para pedir, ligue o GPS: de 0 a 15 segundos até 2 km, de 15 a 30 segundos até 5 km e de 30 segundos até 2 minutos (tempo máximo) até 15 km.</p>
     </div>
     <div class="grid">
       <div class="card passenger"><h3>📍 Disponibilidade por cidade/estado</h3><p>Confira antes de pedir quantos motoristas estão livres na cidade ou no estado que você buscou.</p></div>
-      <div class="card driver"><h3>🏙️ Chamada em rodadas: 15 km, depois 20 km</h3><p>Quem pede no Norte não chama motorista do Sul. Com o GPS ligado, a 1ª rodada chama motoristas em até 15 km do passageiro; se ninguém aceitar, a 2ª rodada amplia para até 20 km — se a cidade vizinha estiver a 7 km, ela pode atender já na 1ª rodada; além de 20 km, nunca. A ordem da fila é pela distância nas vias, com linha reta se a rota não responder. Se não houver ninguém livre até 20 km, a chamada fica aguardando nesse raio.</p></div>
+      <div class="card driver"><h3>🏙️ Chamada em rodadas: 2 km, depois 5 km, depois 15 km</h3><p>Quem pede no Norte não chama motorista do Sul. Com o GPS ligado, de 0 a 15 segundos até 2 km do passageiro e quem estiver nesse raio é o primeiro que pode aceitar, mais próximo primeiro; de 15 a 30 segundos até 5 km; de 30 segundos até 2 minutos (tempo máximo) até 15 km — se a cidade vizinha estiver a 7 km, ela entra a partir de 30 segundos; além de 15 km, nunca. A ordem da fila é pela distância nas vias, com linha reta se a rota não responder.</p></div>
     </div>
   </section>
 
