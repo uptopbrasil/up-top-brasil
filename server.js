@@ -1422,7 +1422,7 @@ function externalDriver(partner,externalId){return db.prepare('SELECT * FROM dri
 // (WhatsApp/e-mail). A Gestão nunca vê nem define a senha: quem digita a
 // nova senha é a própria pessoa, no link.
 const RESET_TTL_MS=2*60*60*1000; // link vale 2 horas, uso único
-const RESET_PROFILE_LABELS={motorista:'Motorista/entregador',restaurante:'Restaurante/conveniência/farmácia',gestor_cidade:'Gestor/Cidade',gestao:'Administrador geral'};
+const RESET_PROFILE_LABELS={passageiro:'Passageiro/cliente',motorista:'Motorista/entregador',restaurante:'Restaurante/conveniência/farmácia',gestor_cidade:'Gestor/Cidade',gestao:'Administrador geral'};
 function resetAccount(profile,idRaw){
  const id=String(idRaw||'').trim();if(!id)return null;
  if(profile==='motorista'){const d=findByLoginId('drivers',id);return d?{profile,account_id:d.id,name:d.name,city:d.city||'',uf:d.uf||'',phone:d.phone||null,email:d.email||null}:null}
@@ -1811,12 +1811,16 @@ const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.u
     const r=token?db.prepare("SELECT * FROM password_reset_requests WHERE token_hash=? AND status<>'resolvido'").get(hash(token)):null;
     if(!r)return send(res,404,{error:'Link inválido ou já usado. Peça um novo link à Gestão da sua cidade.'});
     if(r.token_expires_at&&new Date(r.token_expires_at)<new Date())return send(res,410,{error:'Link expirado. Peça um novo link à Gestão da sua cidade.'});
-    return send(res,200,{ok:true,profile:r.profile,profile_label:RESET_PROFILE_LABELS[r.profile]||r.profile,name:r.name,city:r.city,uf:r.uf,expires_at:r.token_expires_at,expires_at_br:fmtBR(r.token_expires_at),note:'Crie sua nova senha. Este link é de uso único.'})}
+    return send(res,200,{ok:true,profile:r.profile,profile_label:RESET_PROFILE_LABELS[r.profile]||r.profile,sem_senha:r.profile==='passageiro',name:r.name,city:r.city,uf:r.uf,expires_at:r.token_expires_at,expires_at_br:fmtBR(r.token_expires_at),note:r.profile==='passageiro'?'Link seguro de reentrada: passageiro não tem senha, entra só com CPF ou celular. Toque para entrar; uso único.':'Crie sua nova senha. Este link é de uso único.'})}
   if(req.method==='POST'&&p==='/api/password/reset'){const b=await body(req);const token=String(b.token||'');
-    if(String(b.new_password||b.password||'').length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
     const r=token?db.prepare("SELECT * FROM password_reset_requests WHERE token_hash=? AND status<>'resolvido'").get(hash(token)):null;
     if(!r)return send(res,404,{error:'Link inválido ou já usado. Peça um novo link à Gestão da sua cidade.'});
     if(r.token_expires_at&&new Date(r.token_expires_at)<new Date())return send(res,410,{error:'Link expirado. Peça um novo link à Gestão da sua cidade.'});
+    if(r.profile==='passageiro'){const ps=db.prepare('SELECT * FROM passengers WHERE id=?').get(r.account_id);
+      if(!ps)return send(res,404,{error:'Cadastro de passageiro não encontrado.'});
+      db.prepare("UPDATE password_reset_requests SET status='resolvido',token_hash=NULL,token_expires_at=NULL,resolved_at=? WHERE id=?").run(now(),r.id);
+      return send(res,200,{ok:true,sem_senha:true,token:makeSession('passenger',ps.id,b.device_id),user:{id:ps.id,matricula:ps.matricula,name:ps.name},note:'Entrada confirmada pelo link seguro. Passageiro continua sem senha: CPF ou celular.'})}
+    if(String(b.new_password||b.password||'').length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
     const newHash=hash(b.new_password||b.password);
     if(r.profile==='motorista')db.prepare('UPDATE drivers SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
     else if(r.profile==='restaurante')db.prepare('UPDATE food_restaurants SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
@@ -1923,7 +1927,7 @@ const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.u
   if(p==='/api/partner/overview'&&s.role!=='city_manager')return crossForbidden('Negócios/Parceiros é só para gestor/parceiro com login individual.');
   if(p.startsWith('/api/gestao/')){
     if(s.role==='city_manager'){
-      const partnerAllowed=['/api/gestao/approve-driver','/api/gestao/reject-driver','/api/gestao/request-driver-documents','/api/gestao/partners/drivers','/api/gestao/change-password','/api/gestao/city-managers/change-password'];
+      const partnerAllowed=['/api/gestao/approve-driver','/api/gestao/reject-driver','/api/gestao/request-driver-documents','/api/gestao/partners/drivers','/api/gestao/change-password','/api/gestao/city-managers/change-password','/api/gestao/password-resets/generate'];
       if(!partnerAllowed.includes(p))return crossForbidden('Gestor/parceiro só entra em Negócios, com os motoristas da própria cidade. Administração geral não aparece aqui.');
     }else if(s.role!=='gestao')return crossForbidden('Gestão é só do administrador central 0001, pelos cinco toques no logo da página do motorista + login.');
   }
@@ -2240,7 +2244,7 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
  const rides=db.prepare('SELECT * FROM rides ORDER BY id DESC').all().filter(r=>!scope||scope.type==='brasil'||scopeOk({city:r.origin_city,uf:r.origin_uf},scope)); // v70 só origem na cidade
  const food=db.prepare('SELECT * FROM food_orders ORDER BY id DESC').all().filter(o=>!scope||scope.type==='brasil'||restaurantIds.has(o.restaurant_id)||scopeOk({city:o.pickup_city,uf:o.pickup_uf},scope)||scopeOk({city:o.delivery_city,uf:o.delivery_uf},scope));
  const passengerIds=new Set([...rides.map(r=>r.passenger_id),...food.map(o=>o.passenger_id)]);
- const passengers=db.prepare('SELECT * FROM passengers').all().filter(p=>!scope||scope.type==='brasil'||passengerIds.has(p.id));
+ const passengers=db.prepare('SELECT * FROM passengers').all().filter(p=>!scope||scope.type==='brasil'||passengerIds.has(p.id)||scopeOk({city:p.current_city,uf:p.current_uf},scope));
  const finR=rides.filter(r=>r.status==='finalizada'&&r.finished_at);
  const finF=food.filter(o=>o.status==='finalizado'&&o.finished_at);
  const gross=r=>money((r.final_price||0)+(r.cashback_used||0));
@@ -2309,7 +2313,56 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
  const scopedRideIds=new Set(rides.map(r=>r.id));
  const trackingEvents=db.prepare('SELECT * FROM ride_tracking_events ORDER BY id DESC LIMIT 500').all().filter(e=>scopedRideIds.has(e.ride_id)).slice(0,200).map(pubRideEvent);
  const trackingSummary={em_corrida:gDrivers.filter(d=>d.corrida).map(d=>({name:d.name,plate:d.plate||null,matricula:d.matricula,city:d.current_city||d.city||null,uf:d.current_uf||d.uf||null,lat:d.lat,lng:d.lng,loc_at:d.loc_at||null,gps_atualizado:d.gps_atualizado,corrida:d.corrida})),historico_recente:trackingEvents,passageiros_inadimplentes:rides.filter(r=>r.status==='aguardando_pagamento'||(r.status==='cancelada'&&r.cancellation_fee_status==='pendente')).map(r=>{const ps=db.prepare('SELECT name,matricula FROM passengers WHERE id=?').get(r.passenger_id);const d=r.driver_id?db.prepare('SELECT name,matricula,plate FROM drivers WHERE id=?').get(r.driver_id):null;return{ride_id:r.id,passenger_name:ps?ps.name:null,passenger_matricula:ps?ps.matricula:null,valor:r.status==='cancelada'?r.cancellation_fee:r.final_price,tipo:r.status==='cancelada'?'taxa_cancelamento':'corrida',payment_accepted:!!r.payment_accepted_at,driver_name:d?d.name:null,driver_matricula:d?d.matricula:null,plate:d?d.plate:null,origin:r.origin,dest:r.dest,desde_br:fmtBR(r.trip_finished_at)}}),nota:'Rastreio de seguranca: chamada, aceite, passageiro entrou, deslocamento e chegada ao destino, com nome, placa, matricula e localizacao. Historico completo por corrida em /api/gestao/rides/:id/tracking.'};
- return{rastreio:trackingSummary,scope:scope?{type:scope.type,uf:scope.uf||null,city:scopeCity?pubCity(scopeCity):null,label:scopeLabel(scope)}:{type:'brasil',label:scopeLabel(null)},scope_city:scopeCity?pubCity(scopeCity):null,
+
+ // ===== Gestão em tirinhas (02/01/2027): presença agora, clientes, ganhos
+ // por cidade/estado/geral, cidades com disponibilidade e situações.
+ const PRESENCE_MS=2*60*1000;
+ const recentMs=v=>{const t=v?new Date(v).getTime():0;return t&&Date.now()-t<=PRESENCE_MS&&t-Date.now()<=5*60*1000};
+ const driversAtivosAgora=gDrivers.filter(d=>d.online&&recentMs(d.last_seen_at||d.loc_at));
+ const passageirosAtivosAgora=passengers.filter(x=>recentMs(x.last_seen_at));
+ const usuariosAgora={janela_segundos:120,atualizado_em:now(),atualizado_em_br:fmtBR(now()),
+  passageiros_ativos:passageirosAtivosAgora.length,motoristas_online_ativos:driversAtivosAgora.length,
+  total:passageirosAtivosAgora.length+driversAtivosAgora.length,
+  passageiros_lista:passageirosAtivosAgora.slice(0,1000).map(x=>({id:x.id,matricula:x.matricula,name:x.name,cidade:x.current_city||null,uf:x.current_uf||null,ultimo_acesso_br:fmtBR(x.last_seen_at)})),
+  motoristas_lista:driversAtivosAgora.slice(0,1000).map(d=>({id:d.id,matricula:d.matricula,name:d.name,placa:d.plate||null,categoria:d.category,cidade:d.current_city||d.city||null,uf:d.current_uf||d.uf||null,disponivel:!!d.disponivel,ocupado:!!d.ocupado,selo:d.selo})),
+  nota:'Ativo agora = sistema aberto com sinal recente (heartbeat/poll) nos últimos 2 minutos.'};
+ const pendPassageiro={};for(const r of rides){if(r.status==='aguardando_pagamento'||(r.status==='cancelada'&&r.cancellation_fee_status==='pendente')){const x=pendPassageiro[r.passenger_id]=pendPassageiro[r.passenger_id]||{quantidade:0,valor:0,tipos:[]};x.quantidade++;x.valor=money(x.valor+(r.status==='cancelada'?(r.cancellation_fee||0):(r.final_price||0)));x.tipos.push(r.status==='cancelada'?'taxa_cancelamento':'pagamento_corrida')}}
+ const clientesLista=passengers.map(x=>({id:x.id,matricula:x.matricula,name:x.name,telefone:x.phone||null,cidade:x.current_city||null,uf:x.current_uf||null,
+  ativo_agora:!!recentMs(x.last_seen_at),ultimo_acesso_br:fmtBR(x.last_seen_at),pontos:x.points||0,
+  ...(includeCashbackDetails?{cashback:x.cashback||0}:{}),
+  pendencias:pendPassageiro[x.id]||{quantidade:0,valor:0,tipos:[]},inadimplente:!!pendPassageiro[x.id]}))
+  .sort((a,b)=>(b.inadimplente-a.inadimplente)||(b.ativo_agora-a.ativo_agora)||((a.matricula??1e9)-(b.matricula??1e9)));
+ const clientes={total:clientesLista.length,ativos_agora:passageirosAtivosAgora.length,
+  com_pendencia:clientesLista.filter(x=>x.inadimplente).length,lista:clientesLista.slice(0,1000)};
+ const ganhoBase=()=>({corridas:0,faturamento:0,motorista_83:0,fundo_5:0,plataforma:0,parceiro_5:0,juridico_2:0});
+ const ganhoAdd=(x,r)=>{x.corridas++;x.faturamento=money(x.faturamento+gross(r));x.motorista_83=money(x.motorista_83+(r.driver_share||0));x.fundo_5=money(x.fundo_5+(r.guarantee||0));x.plataforma=money(x.plataforma+(r.platform_share||0));x.parceiro_5=money(x.parceiro_5+(r.partner_share||0));x.juridico_2=money(x.juridico_2+(r.legal_share||0))};
+ const ganhosGeral=ganhoBase(),gCidadeMap={},gEstadoMap={};
+ for(const r of finR){ganhoAdd(ganhosGeral,r);
+  const cidade=(r.origin_city||'Sem cidade informada').trim()||'Sem cidade informada',uf=String(r.origin_uf||'').trim().toUpperCase()||'--';
+  const ck=(cidade+'/'+uf).toLowerCase();const cx=gCidadeMap[ck]=gCidadeMap[ck]||{cidade,uf:uf==='--'?null:uf,...ganhoBase()};ganhoAdd(cx,r);
+  const ex=gEstadoMap[uf]=gEstadoMap[uf]||{uf,nome:UF_NAMES[uf]||'Sem UF informada',...ganhoBase()};ganhoAdd(ex,r)}
+ const ganhosGeo={geral:ganhosGeral,
+  por_cidade:Object.values(gCidadeMap).sort((a,b)=>b.faturamento-a.faturamento),
+  por_estado:Object.values(gEstadoMap).sort((a,b)=>b.faturamento-a.faturamento),
+  nota:'Ganhos reais das corridas finalizadas: faturamento bruto, motorista 83%, fundo de garantia individual 5%, plataforma/parceiro e jurídico 2% que fica com a plataforma.'};
+ const cidadesMap={};
+ const cidadeSlot=(cidade,uf)=>{const c=String(cidade||'').trim();if(!c)return null;const u=String(uf||'').trim().toUpperCase();const k=(c+'/'+u).toLowerCase();
+  return cidadesMap[k]=cidadesMap[k]||{cidade:c,uf:u||null,motoristas_aprovados:0,online:0,livres:0,ocupados:0,total_motoristas:0}};
+ for(const c of cidadesCadastradas)cidadeSlot(c.name,c.uf);
+ for(const d of gDrivers){const x=cidadeSlot(d.current_city||d.city,d.current_uf||d.uf);if(!x)continue;x.total_motoristas++;
+  if(d.status==='aprovado')x.motoristas_aprovados++;if(d.online&&recentMs(d.last_seen_at||d.loc_at))x.online++;if(d.disponivel)x.livres++;if(d.ocupado)x.ocupados++}
+ const cidadesDisponibilidade=Object.values(cidadesMap).sort((a,b)=>b.online-a.online||b.motoristas_aprovados-a.motoristas_aprovados||a.cidade.localeCompare(b.cidade,'pt-BR'));
+ const inadDriverIds=new Set(inadimplentes.filter(x=>x.tipo==='comissao_fechamento'||x.tipo==='corrida').map(x=>x.id));
+ const situacaoIds={
+  ativos:gDrivers.filter(d=>d.status==='aprovado').map(d=>d.id),
+  online:driversAtivosAgora.map(d=>d.id),
+  pendentes:gDrivers.filter(d=>d.status==='pendente').map(d=>d.id),
+  inadimplentes:gDrivers.filter(d=>inadDriverIds.has(d.id)||(d.selo&&d.selo.estado==='inadimplente')).map(d=>d.id),
+  bloqueados:gDrivers.filter(d=>d.selo&&d.selo.estado==='bloqueado').map(d=>d.id),
+  recusados:gDrivers.filter(d=>d.status==='recusado').map(d=>d.id),
+  documentos_pendentes:gDrivers.filter(d=>d.status==='documentos_pendentes').map(d=>d.id)};
+ const motoristasSituacoes=Object.fromEntries(Object.entries(situacaoIds).map(([k,ids])=>[k,{quantidade:ids.length,ids}]));
+ return{usuarios_agora:usuariosAgora,clientes,ganhos_geo:ganhosGeo,cidades_disponibilidade:cidadesDisponibilidade,motoristas_situacoes:motoristasSituacoes,rastreio:trackingSummary,scope:scope?{type:scope.type,uf:scope.uf||null,city:scopeCity?pubCity(scopeCity):null,label:scopeLabel(scope)}:{type:'brasil',label:scopeLabel(null)},scope_city:scopeCity?pubCity(scopeCity):null,
   brasil:{estados:UFS.filter(uf=>!scope||scope.type==='brasil'||(scope.type==='estado'&&scope.uf===uf)).map(uf=>({uf,nome:UF_NAMES[uf],veiculos_online:(porEstadoMap[uf]||{}).total||0,livres:(porEstadoMap[uf]||{}).livres||0,ocupados:(porEstadoMap[uf]||{}).ocupados||0,em_movimento:(porEstadoMap[uf]||{}).em_movimento||0,parados:(porEstadoMap[uf]||{}).parados||0,gps_atualizado:(porEstadoMap[uf]||{}).gps_atualizado||0,municipios_cadastrados:cidadesCadastradas.filter(c=>c.uf===uf).length,gestores:gestoresArea.filter(m=>managerScope(m).uf===uf).length})),
    municipios_cadastrados:cidadesCadastradas.map(pubCity),gestores:gestoresArea.map(pubCityManager)},split_pct:(!scope||scope.type==='brasil')?SPLIT:null,split_parceiro_pct:(!scope||scope.type==='brasil')?{motorista:83,fundo_garantia:5,parceiro:5,uptop:5,juridico:2}:null,geral_restrito_administrador:!!(scope&&scope.type!=='brasil'),parceiros:db.prepare('SELECT * FROM partners ORDER BY brand_name').all().filter(x=>scopeOk({city:x.city,uf:x.uf},scope)).map(x=>pubPartner(x,scope)),
   periodos:{dia:period(dayStart),semana:period(weekStart),mes:period(monthStart),total:period(new Date(0))},
@@ -2323,7 +2376,7 @@ function gestaoDashboard(scope=null,includeCashbackDetails=!scope||scope.type===
    pendencias:gDrivers.filter(d=>d.pendencias_documento.length).slice(0,1000),pendentes_aprovacao_lista:gDrivers.filter(d=>d.status!=='aprovado').slice(0,1000),lista:gDrivers.slice(0,1000),lista_total:gDrivers.length,lista_limite:1000,paginacao:'v80: lista da Gestão limitada a 1000 por vez (total em lista_total); pendentes primeiro pela matrícula'}, // v80 paginação Gestão
   inadimplentes,inadimplencia_definicao:'Pendentes pela matrícula: repasse do fechamento diário (dia fecha à 00h, Pix vence às 10h do dia seguinte, tolerância até 12h; depois das 12h trava total até pagar) e Pix de corrida/pedido aguardando confirmação. Não é dívida inventada: é o que está registrado no sistema.',pendentes_por_matricula:inadimplentes,
   ficticios_motoristas:(!scope||scope.type==='brasil')?fictitiousDriversSummary():{total:0,matriculas:[],online:0,online_matriculas:[],active_rides:0,active_food_orders:0,blocked:false,closings_pending:0,closings_pending_amount:0,signup_fees_pending:0,signup_fees_pending_amount:0,rides:0,food_orders:0},
-  fundo_garantia:{individual:true,nota:'Saldo individual por motorista (5% das próprias corridas), sem pool/grupo; cobertura limitada ao saldo de cada um.',retido_total:money(finR.reduce((a,r)=>a+(r.guarantee||0),0)),por_motorista:gDrivers.filter(d=>d.fundo_garantia_retido>0).map(d=>({id:d.id,matricula:d.matricula,name:d.name,retido:d.fundo_garantia_retido,corridas:d.corridas_finalizadas})).sort((a,b)=>b.retido-a.retido)},
+  fundo_garantia:{individual:true,nota:'Fundo de garantia individual e bem definido: 5% de cada corrida finalizada daquele motorista, valor depositado/acumulado na conta dele, com saldo visível para o próprio motorista; sem pool/grupo e cobertura limitada ao saldo de cada um. Jurídico: os 2% ficam com a plataforma; se o motorista precisar de um advogado, a plataforma busca um advogado naquela cidade para defender o motorista.',retido_total:money(finR.reduce((a,r)=>a+(r.guarantee||0),0)),por_motorista:gDrivers.filter(d=>d.fundo_garantia_retido>0).map(d=>({id:d.id,matricula:d.matricula,name:d.name,retido:d.fundo_garantia_retido,corridas:d.corridas_finalizadas})).sort((a,b)=>b.retido-a.retido)},
   cashback:{restrito_administrador_geral:!includeCashbackDetails,
    descricao:includeCashbackDetails?'Cashback do passageiro: 5% gerado ao finalizar a corrida, sem acumular; o saldo é abatido automaticamente na corrida seguinte, até o valor dela. A divisão da corrida continua calculada sobre o valor bruto, sem reduzir os percentuais do motorista, fundo de garantia, empresa/parceiro e jurídico.':null,
    saldo_passageiros:includeCashbackDetails?money(passengers.reduce((a,p)=>a+(p.cashback||0),0)):null,gerado_corridas:includeCashbackDetails?money(finR.reduce((a,r)=>a+(r.cashback_earned||0),0)):null,
@@ -2550,6 +2603,49 @@ const gActor=gestaoActor(s);
         whatsapp_url:waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg):null,
         email_url:r.email?'mailto:'+r.email+'?subject='+encodeURIComponent('Up Top Brasil — criar nova senha')+'&body='+encodeURIComponent(msg):null},
       note:'Envie o link para o contato da pessoa (WhatsApp ou e-mail). Ela cria a nova senha; você não vê a senha. Link de uso único, expira em 2 horas. Gerar outro link invalida o anterior.'})}
+
+  if(gActor&&req.method==='POST'&&p==='/api/gestao/password-resets/generate'){
+    // Gestão gera direto (Clientes/Motoristas): token aleatório, só hash no
+    // banco, expira em 2h, uso único. Motorista cria nova senha sem a Gestão
+    // ver; passageiro recebe link seguro de reentrada, sem criar senha.
+    const b=await body(req);const profile=String(b.profile||'').trim();const accountId=+b.account_id;
+    if(!['motorista','passageiro'].includes(profile)||!accountId)return send(res,400,{error:'Informe profile motorista/passageiro e account_id.'});
+    let acc=null;
+    if(profile==='motorista'){const d=db.prepare('SELECT * FROM drivers WHERE id=?').get(accountId);
+      if(!d)return send(res,404,{error:'Motorista não encontrado.'});
+      if(gActor.type!=='admin_geral'&&!scopeOk(d,gActor.scope))return send(res,403,{error:'Você só gera link para motorista da sua cidade ('+scopeLabel(gActor.scope)+').'});
+      acc={name:d.name,city:d.current_city||d.city||'',uf:d.current_uf||d.uf||'',phone:d.phone||null,email:d.email||null}}
+    else{const ps=db.prepare('SELECT * FROM passengers WHERE id=?').get(accountId);
+      if(!ps)return send(res,404,{error:'Passageiro não encontrado.'});
+      const inScope=gActor.type==='admin_geral'||scopeOk({city:ps.current_city,uf:ps.current_uf},gActor.scope)
+        ||db.prepare('SELECT origin_city,origin_uf FROM rides WHERE passenger_id=?').all(ps.id).some(r=>scopeOk({city:r.origin_city,uf:r.origin_uf},gActor.scope));
+      if(!inScope)return send(res,403,{error:'Você só gera link para cliente da sua cidade ('+scopeLabel(gActor.scope)+').'});
+      acc={name:ps.name,city:ps.current_city||'',uf:ps.current_uf||'',phone:ps.phone||null,email:null}}
+    const cityRow=acc.city?db.prepare('SELECT * FROM cities WHERE name_key=? AND uf=?').get(normPlace(acc.city),String(acc.uf||'').toUpperCase()):null;
+    let reqRow=db.prepare("SELECT * FROM password_reset_requests WHERE profile=? AND account_id=? AND status<>'resolvido' ORDER BY id DESC").get(profile,accountId);
+    if(reqRow)db.prepare('UPDATE password_reset_requests SET name=?,city=?,uf=?,city_id=?,phone=?,email=? WHERE id=?')
+      .run(acc.name,acc.city,acc.uf,cityRow?cityRow.id:null,acc.phone,acc.email,reqRow.id);
+    else{const info=db.prepare('INSERT INTO password_reset_requests(profile,account_id,name,city,uf,city_id,phone,email,status,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .run(profile,accountId,acc.name,acc.city,acc.uf,cityRow?cityRow.id:null,acc.phone,acc.email,'pendente',now());
+      reqRow=db.prepare('SELECT * FROM password_reset_requests WHERE id=?').get(info.lastInsertRowid)}
+    const token=crypto.randomBytes(24).toString('hex');
+    const expires=new Date(Date.now()+RESET_TTL_MS).toISOString();
+    db.prepare('UPDATE password_reset_requests SET token_hash=?,token_expires_at=?,link_generated_at=?,link_generated_by=? WHERE id=?')
+      .run(hash(token),expires,now(),gActor.label,reqRow.id);
+    const origin=String(b.origin||'').replace(/\/+$/,'');
+    const resetPath='/redefinir-senha?token='+token;
+    const resetUrl=origin?origin+resetPath:resetPath;
+    const msg=profile==='passageiro'
+      ?'Olá, '+acc.name+'! Aqui é a Gestão Up Top. Para entrar de novo na sua conta de passageiro (sem senha, só CPF ou celular), abra este link seguro (vale 2 horas e só pode ser usado uma vez): '+resetUrl
+      :'Olá, '+acc.name+'! Aqui é a Gestão Up Top'+(acc.city?' de '+acc.city+(acc.uf?'/'+acc.uf:''):'')+'. Para criar uma nova senha, abra este link (vale 2 horas e só pode ser usado uma vez): '+resetUrl;
+    const phoneDigits=String(acc.phone||'').replace(/\D/g,'');
+    const waPhone=phoneDigits?(phoneDigits.startsWith('55')?phoneDigits:'55'+phoneDigits):null;
+    return send(res,200,{ok:true,profile,sem_senha:profile==='passageiro',
+      request:pubResetRequest(db.prepare('SELECT * FROM password_reset_requests WHERE id=?').get(reqRow.id)),
+      reset_url:resetUrl,reset_path:resetPath,expires_at:expires,expires_at_br:fmtBR(expires),
+      contato:{phone:acc.phone,email:acc.email,whatsapp_url:waPhone?'https://wa.me/'+waPhone+'?text='+encodeURIComponent(msg):null},
+      note:profile==='passageiro'?'Link seguro de reentrada gerado: passageiro não cria senha. Uso único, expira em 2 horas. Gerar outro invalida o anterior.'
+        :'Link de redefinição gerado: a pessoa cria a nova senha e você não vê a senha. Uso único, expira em 2 horas. Gerar outro invalida o anterior.'})}
   if(gActor&&gActor.type==='admin_geral'&&req.method==='POST'&&p==='/api/gestao/cities'){
     const b=await body(req);
     
