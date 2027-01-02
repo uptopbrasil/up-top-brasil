@@ -527,7 +527,7 @@ body:has(#driverApp:not(.hidden)){overflow:hidden}
 @media(max-width:520px){#driverMap .mapTopStrip{left:72px}#driverMap .mapBrandName{font-size:15px}#driverMap .mapTopName{max-width:22vw}#driverPendencies{bottom:calc(122px + env(safe-area-inset-bottom));padding:14px 16px 12px}.driverPendHead{font-size:19px}.driverPendText b{font-size:16.5px}#driverStartBtn{width:min(58vw,320px)}}
 
 /* v31 rota verde BR-282: linha viva sobre a via, contorno escuro */
-.mapRouteLine{filter:drop-shadow(0 0 5px rgba(0,230,118,.85)) drop-shadow(0 1px 2px #000)}
+.mapRouteLine{filter:drop-shadow(0 0 3px rgba(22,131,255,.45)) drop-shadow(0 1px 2px #000)}
 .mapRouteCasing{filter:drop-shadow(0 1px 2px #0009)}
 
 /* v31 passageiro: mesmo mapa escuro do motorista, rota verde, alvo/camadas lateral */
@@ -766,6 +766,7 @@ body:has(#passengerApp:not(.hidden)){overflow:hidden}
 #passengerApp .catIcon::after{content:"";position:absolute;left:4%;right:4%;bottom:8px;height:18px;border-radius:50%;background:rgba(255,255,255,.13);z-index:-1}
 #passengerApp .catFast{background:#2563eb!important;border-radius:7px!important;font-weight:900}
 #passengerApp .catPrice2 .tag{background:#22c55e!important;color:#052e16!important}
+#passengerApp .categoryStrip{align-items:center!important}#passengerApp .catIcon{justify-self:start!important}#passengerApp .catMain{justify-self:center!important;align-items:center!important;text-align:center!important}#passengerApp .catPrice2{align-self:start!important;justify-self:end!important;margin-top:-3px!important} /* 1.5 carro esquerda, servico meio, etiqueta verde topo direita */
 </style></head><body>
 <main>
 <section id="locationGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="locationGateTitle" aria-describedby="locationGateText">
@@ -1656,30 +1657,56 @@ function photonItem(f){
  const display=[title,...parts].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');
  return {title,subtitle:parts.join(', '),display_name:display,lat:c[1],lon:c[0],city:p.city||'',state:p.state||'',cep:p.postcode||'',kind:p.osm_value||p.type||p.osm_key||''};
 }
+
+function destItemKm(x){if(x&&isFinite(+x.distance_m))return +x.distance_m/1000;return destDistanceKm(x)}
+function destExplicitOtherItem(x,q,cur){
+ const nq=normTxt(q),city=normTxt(x&&x.city||''),curCity=normTxt(cur&&cur.city||''),cep=String(x&&x.cep||'').replace(/\D/g,''),qCep=nq.replace(/\D/g,'');
+ if(qCep.length>=5&&cep.startsWith(qCep.slice(0,5)))return true;
+ if(!city||city===curCity||!nq.endsWith(city))return false;
+ if(nq===city)return true;
+ if(!nq.endsWith(' '+city))return false;
+ const before=nq.slice(0,nq.length-city.length).trim();
+ return !/(^| )(rua|avenida|av|rodovia|estrada|travessa|alameda)$/.test(before);
+}
+function filterDestUrbanPerimeter(list,q,cur){
+ const arr=(list||[]).filter(Boolean);if(!pos)return arr;
+ const explicit=arr.filter(x=>destExplicitOtherItem(x,q,cur));
+ const chosen=explicit.length?explicit:arr.filter(x=>{
+  const city=normTxt(x.city||''),curCity=normTxt(cur&&cur.city||''),d=destItemKm(x);
+  if(curCity&&city===curCity)return true;
+  if(city)return false; /* outra cidade so explicitando cidade/CEP */
+  return d!==null&&d<=15;
+ });
+ return chosen.slice().sort((a,b)=>{const da=destItemKm(a),db=destItemKm(b);return (da===null?1e9:da)-(db===null?1e9:db)}).slice(0,8);
+}
 async function fetchDestSuggest(q,signal,opts){
  opts=opts||{};
  const role=opts.role||(localStorage.mode==='driver'?'driver':'passenger');
  const context=opts.context||role;
  const proximity=opts.proximity||pos||null;
+ const curCity=(role==='passenger'&&proximity&&typeof originCity==='function')?await originCity().catch(()=>({city:'',state:''})):{city:'',state:''}; /* 1.5 perimetro urbano cidade atual GPS */
  // 1) Mapbox Search Box (modelo original): sugestões em português, Brasil,
  //    perto do GPS/centro do mapa. Coordenadas só no retrieve ao escolher.
- if(typeof mapboxSearchSuggest==='function'){
+ if(role!=='passenger'&&typeof mapboxSearchSuggest==='function'){ /* passageiro: servidor local primeiro, perimetro urbano garantido */
   try{
     const mapboxList=await mapboxSearchSuggest(q,{signal,role,context,proximity});
-    if(mapboxList&&mapboxList.length)return mapboxList.slice(0,8); /* vazio/sem resultado: cai p/ Photon/Nominatim abaixo */
+    const localMapbox=filterDestUrbanPerimeter(mapboxList||[],q,curCity);if(localMapbox.length)return localMapbox; /* Mapbox so outra cidade: cai p/ busca local servidor */
   }catch(e){if(e.name==='AbortError')throw e;/* Mapbox falhou: reserva abaixo, sem travar */}
  }
  // 2) Reserva: proxy do nosso servidor (Photon default + fallback Nominatim).
  try{
-  const params=new URLSearchParams({q});if(proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng)}
+  const params=new URLSearchParams({q});if(proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng)}if(curCity.city)params.set('city',curCity.city);if(curCity.state)params.set('state',curCity.state);if(curCity.uf)params.set('uf',curCity.uf)
   const token=role==='driver'?localStorage.tok_driver:role==='gestao'?localStorage.tok_gestao:localStorage.tok_passenger;
-  const r=await fetchTimeout('/api/geocode/suggest?'+params.toString(),{signal,headers:{Accept:'application/json',Authorization:'Bearer '+(token||'')}} ,6000);
-  if(r.ok){const j=await r.json();if(Array.isArray(j.suggestions)&&j.suggestions.length)return j.suggestions.slice(0,8)}
+  const r=await fetchTimeout('/api/geocode/suggest?'+params.toString(),{signal,headers:{Accept:'application/json','X-Device-Id':device,Authorization:'Bearer '+(token||'')}} ,6000);
+  if(r.ok){const j=await r.json();if(Array.isArray(j.suggestions)&&j.suggestions.length)return filterDestUrbanPerimeter(j.suggestions,q,curCity)}
  }catch(e){if(e.name==='AbortError')throw e}
+ if(role==='passenger'&&typeof mapboxSearchSuggest==='function'){
+  try{const mapboxList=await mapboxSearchSuggest(q,{signal,role,context,proximity});const localMapbox=filterDestUrbanPerimeter(mapboxList||[],q,curCity);if(localMapbox.length)return localMapbox}catch(e){if(e.name==='AbortError')throw e}
+ }
  // Direto no Photon: perto do GPS + todo o Brasil ao mesmo tempo.
  const photonDirect=async(bias)=>{
   const params=new URLSearchParams({q,limit:'12',lang:'default'});
-  if(bias&&proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng);params.set('zoom','16');params.set('location_bias_scale','0.25')}
+  if(bias&&proximity){params.set('bbox',[(proximity.lng-0.25).toFixed(6),(proximity.lat-0.22).toFixed(6),(proximity.lng+0.25).toFixed(6),(proximity.lat+0.22).toFixed(6)].join(','))}
   const r=await fetchTimeout('https://photon.komoot.io/api/?'+params.toString(),{signal,headers:{Accept:'application/json'}},6000);
   if(!r.ok)throw new Error('sugestões indisponíveis');
   const j=await r.json();
@@ -1688,7 +1715,7 @@ async function fetchDestSuggest(q,signal,opts){
  const settled=await Promise.allSettled([photonDirect(true),photonDirect(false)]);
  const lists=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
  if(!lists.length)throw new Error('sugestões indisponíveis');
- return mergeDest(lists[0]||[],lists[1]||[]);
+ return filterDestUrbanPerimeter(mergeDest(lists[0]||[],lists[1]||[]),q,curCity);
 }
 function destSearch(){
  clearTimeout(destTimer);
@@ -1698,7 +1725,7 @@ function destSearch(){
  if(q.length<1){renderDestSuggest([]);updateFindDriverBtn();return}
  const mapboxKnown=typeof mapboxState!=='undefined'&&mapboxState.configured&&mapboxState.enabled&&!mapboxState.failed;
  const local=mapboxKnown?[]:localDestMatches(q),cached=mapboxKnown?null:cachedDest(q);
- const instant=mergeDest(local,cached||[]);
+ const instant=filterDestUrbanPerimeter(mergeDest(local,cached||[]),q,originCityCache||{city:'',state:''});
  renderDestSuggest(instant,instant.length?'':'Buscando endereços perto de você…');if(q.length>=2){$('rideOptions').classList.remove('hidden');renderCategoryOptions(null,false);renderRideConfirm(null,'');clearTimeout(window._destPriceTimer);window._destPriceTimer=setTimeout(()=>{if($('dest').value.trim().length>=3)showRideOptions({free_text:true,display_name:$('dest').value.trim()})},300) /* v76 etiqueta verde simultânea ao digitar destino */} // v54: digitou Para onde vamos, abre painel Up Moto/Economic/Executive com preço à direita
  // Debounce mínimo: só agrupa teclas quase simultâneas; 1 letra já busca.
  destTimer=setTimeout(async()=>{
@@ -1708,7 +1735,7 @@ function destSearch(){
    const remote=await fetchDestSuggest(q,controller.signal,{role:'passenger',context:'passenger',proximity:pos});
    if(seq!==destSeq||controller.signal.aborted)return; // resposta velha nunca sobrescreve a nova
    cacheDest(q,remote); // Mapbox nunca entra no cache local
-   const merged=remote.some(x=>x.source==='mapbox')?remote:mergeDest(localDestMatches(q),remote);
+   const merged=filterDestUrbanPerimeter(remote.some(x=>x.source==='mapbox')?remote:mergeDest(localDestMatches(q),remote),q,originCityCache||{city:'',state:''});
    renderDestSuggest(merged,merged.length?'':'Pode chamar assim mesmo com o destino digitado.');updateFindDriverBtn();
   }catch(e){
    if(seq!==destSeq||e.name==='AbortError')return;
@@ -1734,7 +1761,7 @@ function bestDestIndex(list,q){
   else if(title.startsWith(nq)||city.startsWith(nq))score+=70;
   else if(display.includes(nq))score+=40;
   if(/city|town|village|municipality/.test(String(x.kind||'')))score+=15;
-  const d=destDistanceKm(x);if(d!==null)score+=Math.max(0,10-d/50);
+  const d=destDistanceKm(x);const exactPlace=(title===nq||city===nq)&&/city|town|village|municipality|place|locality/.test(String(x.kind||''));if(d!==null&&!exactPlace)score-=Math.min(120,Math.log10(d+1)*45); /* 1.5: Upa generico = perto do GPS, nao outra cidade */
   if(score>bestScore){bestScore=score;best=i}
  });
  return best;
@@ -1769,7 +1796,7 @@ async function showRideOptions(meta){
   if(!pos)await gps();
   const otherCity=await destIsOtherCity(rideDestMeta);if(seq!==rideOptionsSeq)return;
   applyRideCategoryMode(otherCity);
-  const oc=await originCity(),destSent=$('dest').value.trim();const j=await api('/api/estimate','POST',{olat:pos.lat,olng:pos.lng,dest:destSent,dlat:$('dlat').value?+$('dlat').value:null,dlng:$('dlng').value?+$('dlng').value:null,origin_city:oc.city,origin_uf:oc.uf,origin_city_code:oc.city_code},'passenger');if(j.dest_lat&&j.dest_lng&&!$('dlat').value){$('dlat').value=j.dest_lat;$('dlng').value=j.dest_lng}
+  const oc=await originCity(),destSent=$('dest').value.trim();const j=await api('/api/estimate','POST',{olat:pos.lat,olng:pos.lng,dest:destSent,dlat:$('dlat').value?+$('dlat').value:null,dlng:$('dlng').value?+$('dlng').value:null,origin_city:oc.city,origin_uf:oc.uf,origin_city_code:oc.city_code},'passenger');if(j.dest_lat&&j.dest_lng&&!$('dlat').value&&$('dest').value.trim()===destSent){$('dlat').value=j.dest_lat;$('dlng').value=j.dest_lng}
   if(seq!==rideOptionsSeq)return;renderAvailability(j.availability);renderCategoryOptions(j,otherCity);estimate(); // botão de chamada liberado mesmo sem motorista perto (fase de teste)
  }catch(e){if(seq===rideOptionsSeq){if(!$('categoryOptions').querySelector('.categoryStrip'))renderCategoryOptions(null,false);renderRideConfirm(lastEstimatePrice,'Não consegui calcular agora ('+(e.message||'sem resposta')+'). Confira a localização; as categorias e o botão de chamar continuam aqui.')}}
  /* v54: sem rolar a tela — destino e chamar ficam visíveis */
@@ -2662,9 +2689,9 @@ const flatTileCache=new Map(),flatRouteCache={};
 let mapDrawQueued=false,mapDrawLast=0;
 function scheduleMapDraw(){if(mapDrawQueued)return;mapDrawQueued=true;const wait=Math.max(0,120-(Date.now()-mapDrawLast));const run=()=>{mapDrawQueued=false;mapDrawLast=Date.now();try{drawMap()}catch(e){}};setTimeout(()=>{if(window.requestAnimationFrame)requestAnimationFrame(run);else run()},wait)}
 const routeGeomCache=new Map(),routeGeomPending=new Set();
-function routeGeomKey(route){return [+route.fromLat,+route.fromLng,+route.toLat,+route.toLng].map(v=>v.toFixed(5)).join(',')}
-function cachedRoutePoints(route){return routeGeomCache.get(routeGeomKey(route))||null}
-function ensureRouteGeometry(route){const key=routeGeomKey(route);if(routeGeomCache.has(key)||routeGeomPending.has(key))return;routeGeomPending.add(key);const url='https://router.project-osrm.org/route/v1/driving/'+route.fromLng+','+route.fromLat+';'+route.toLng+','+route.toLat+'?overview=full&geometries=geojson&steps=false';fetchTimeout(url,{},8000).then(r=>r.ok?r.json():null).then(j=>{const coords=j&&j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates;if(Array.isArray(coords)&&coords.length>1){routeGeomCache.set(key,coords.map(c=>({lat:+c[1],lng:+c[0]})));if(routeGeomCache.size>24)routeGeomCache.delete(routeGeomCache.keys().next().value);try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}}}).catch(()=>{}).finally(()=>routeGeomPending.delete(key))}
+let lastRouteGeom=null;function routeGeomKey(route){return [(+route.fromLat).toFixed(3),(+route.fromLng).toFixed(3),(+route.toLat).toFixed(5),(+route.toLng).toFixed(5)].join(',')} /* origem arredondada: GPS tremendo nao refaz/pisca a rota */
+function cachedRoutePoints(route){const hit=routeGeomCache.get(routeGeomKey(route));if(hit)return hit;const destKey=(+route.toLat).toFixed(5)+','+(+route.toLng).toFixed(5);return lastRouteGeom&&lastRouteGeom.destKey===destKey?lastRouteGeom.pts:null} /* mantem ultima rota do mesmo destino enquanto atualiza: sem oscilar/piscar */
+function ensureRouteGeometry(route){const key=routeGeomKey(route);if(routeGeomCache.has(key)||routeGeomPending.has(key))return;routeGeomPending.add(key);const url='https://router.project-osrm.org/route/v1/driving/'+route.fromLng+','+route.fromLat+';'+route.toLng+','+route.toLat+'?overview=full&geometries=geojson&steps=false';fetchTimeout(url,{},8000).then(r=>r.ok?r.json():null).then(j=>{const coords=j&&j.routes&&j.routes[0]&&j.routes[0].geometry&&j.routes[0].geometry.coordinates;if(Array.isArray(coords)&&coords.length>1){const pts=coords.map(c=>({lat:+c[1],lng:+c[0]}));routeGeomCache.set(key,pts);lastRouteGeom={destKey:(+route.toLat).toFixed(5)+','+(+route.toLng).toFixed(5),pts};if(routeGeomCache.size>24)routeGeomCache.delete(routeGeomCache.keys().next().value);try{drawMap()}catch(e){}try{drawDriverMap()}catch(e){}try{drawShoppingMap()}catch(e){}}}).catch(()=>{}).finally(()=>routeGeomPending.delete(key))}
 function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
  if(typeof mapboxWanted==='function'&&mapboxWanted())return; // v45: com Mapbox, OSM/Esri nunca monta atrás
  const tilesEl=$(tilesId),pinsEl=$(pinsId);
@@ -2696,10 +2723,10 @@ function renderFlatMap(tilesId,pinsId,containerEl,center,zoom,markers,route){
  if(route&&validMapCoord(+route.fromLat,+route.fromLng)&&validMapCoord(+route.toLat,+route.toLng)){
   ensureRouteGeometry(route);
   const pts=cachedRoutePoints(route)||[{lat:+route.fromLat,lng:+route.fromLng},{lat:+route.toLat,lng:+route.toLng}];
-  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mapRouteSvg');svg.innerHTML='<polyline class="mapRouteCasing" fill="none" stroke="#0b2e1f" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/><polyline class="mapRouteLine" fill="none" stroke="#00e676" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.98"/>';pinsEl.prepend(svg)}
+  if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','mapRouteSvg');svg.innerHTML='<polyline class="mapRouteCasing" fill="none" stroke="#0b2a52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/><polyline class="mapRouteLine" fill="none" stroke="#1683ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>';pinsEl.prepend(svg)}
   svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');
   const points=pts.map(pt=>{const q=px(pt.lat,pt.lng);return q.x.toFixed(1)+','+q.y.toFixed(1)}).join(' ');
-  svg.querySelectorAll('polyline').forEach(line=>line.setAttribute('points',points));const casing=svg.querySelector('.mapRouteCasing'),line=svg.querySelector('.mapRouteLine');if(casing){casing.setAttribute('stroke','#0b2e1f');casing.setAttribute('stroke-width','11')}if(line){line.setAttribute('stroke','#00e676');line.setAttribute('stroke-width','6');line.removeAttribute('stroke-dasharray')}
+  svg.querySelectorAll('polyline').forEach(line=>line.setAttribute('points',points));const casing=svg.querySelector('.mapRouteCasing'),line=svg.querySelector('.mapRouteLine');if(casing){casing.setAttribute('stroke','#0b2a52');casing.setAttribute('stroke-width','9');casing.setAttribute('opacity','0.35')}if(line){line.setAttribute('stroke','#1683ff');line.setAttribute('stroke-width','5');line.setAttribute('opacity','0.45');line.removeAttribute('stroke-dasharray')} /* rota azul fraco meio transparente Up Top */
  }else if(svg)svg.remove();
  for(const item of (markers||[])){
   if(!validMapCoord(+item.lat,+item.lng)||!item.element)continue;
@@ -2955,8 +2982,8 @@ function mapboxAddRoute(map,opts){
   const pts=cachedRoutePoints(route)||[{lat:+route.fromLat,lng:+route.fromLng},{lat:+route.toLat,lng:+route.toLng}];
   data={type:'Feature',geometry:{type:'LineString',coordinates:pts.map(pt=>[pt.lng,pt.lat])}};
  }
- if(map.getSource('uptop-route'))map.getSource('uptop-route').setData(data);
- else{map.addSource('uptop-route',{type:'geojson',data});map.addLayer({id:'uptop-route-casing',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b2e1f','line-width':11,'line-opacity':0.9}});map.addLayer({id:'uptop-route-line',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#00e676','line-width':6,'line-opacity':0.98}})}
+ if(map.getSource('uptop-route')){map.getSource('uptop-route').setData(data);try{map.setPaintProperty('uptop-route-casing','line-color','#0b2a52');map.setPaintProperty('uptop-route-casing','line-opacity',0.35);map.setPaintProperty('uptop-route-line','line-color','#1683ff');map.setPaintProperty('uptop-route-line','line-opacity',0.45)}catch(e){}}
+ else{map.addSource('uptop-route',{type:'geojson',data});map.addLayer({id:'uptop-route-casing',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b2a52','line-width':9,'line-opacity':0.35}});map.addLayer({id:'uptop-route-line',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1683ff','line-width':5,'line-opacity':0.45}})}
 }
 function mapboxSyncMarkers(containerId,map,opts){
  const old=mapboxState.markers[containerId]||{},next={};
@@ -3088,8 +3115,8 @@ function syncFallbackMap3dInstance(containerId,opts){
    ensureRouteGeometry(route);
    const pts=cachedRoutePoints(route)||[{lat:+route.fromLat,lng:+route.fromLng},{lat:+route.toLat,lng:+route.toLng}];
    const data={type:'Feature',geometry:{type:'LineString',coordinates:pts.map(pt=>[pt.lng,pt.lat])}};
-   if(map.getSource('uptop-route'))map.getSource('uptop-route').setData(data);
-   else{map.addSource('uptop-route',{type:'geojson',data});map.addLayer({id:'uptop-route-casing',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b2e1f','line-width':11,'line-opacity':0.9}});map.addLayer({id:'uptop-route-line',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#00e676','line-width':6,'line-opacity':0.98}})}
+   if(map.getSource('uptop-route')){map.getSource('uptop-route').setData(data);try{map.setPaintProperty('uptop-route-casing','line-color','#0b2a52');map.setPaintProperty('uptop-route-casing','line-opacity',0.35);map.setPaintProperty('uptop-route-line','line-color','#1683ff');map.setPaintProperty('uptop-route-line','line-opacity',0.45)}catch(e){}}
+   else{map.addSource('uptop-route',{type:'geojson',data});map.addLayer({id:'uptop-route-casing',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#0b2a52','line-width':9,'line-opacity':0.35}});map.addLayer({id:'uptop-route-line',type:'line',source:'uptop-route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1683ff','line-width':5,'line-opacity':0.45}})}
   }else if(map.getSource('uptop-route'))map.getSource('uptop-route').setData({type:'Feature',geometry:{type:'LineString',coordinates:[]}});
  }catch(e){}
  const old=map3dMarkers[containerId]||{},next={};
@@ -3866,7 +3893,7 @@ function renderCategoryOptions(estimates,otherCity){
  if(c==='economico')return sedan(false); /* v76 Economic sedan branco menor estilo foto 3D sombra */
   return '<svg viewBox="0 0 96 56" width="88" height="51" aria-hidden="true"><defs><linearGradient id="catCarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="'+body+'"/><stop offset="1" stop-color="#6b7280"/></linearGradient></defs><ellipse cx="48" cy="48" rx="42" ry="5" fill="#000" opacity=".45"/><path d="'+(van?'M8 40 L10 18 Q11 12 18 12 L66 12 Q76 12 84 24 L90 34 Q92 40 86 40 L78 40 A10 10 0 0 0 58 40 L36 40 A10 10 0 0 0 16 40 Z':'M6 38 Q8 30 20 28 L32 16 Q36 12 44 12 L58 12 Q66 12 74 22 L86 28 Q92 30 91 38 L80 38 A10 10 0 0 0 60 38 L36 38 A10 10 0 0 0 16 38 Z')+'" fill="url(#catCarGrad)"/><path d="'+(van?'M16 18 L34 18 L34 28 L15 28 Z M40 18 L62 18 Q70 18 76 28 L40 28 Z':'M34 18 L46 18 L46 27 L26 27 Z M51 18 L58 18 Q64 18 70 27 L51 27 Z')+'" fill="'+glass+'"/><circle cx="26" cy="40" r="8" fill="'+wheel+'"/><circle cx="26" cy="40" r="3.5" fill="'+hub+'"/><circle cx="70" cy="40" r="8" fill="'+wheel+'"/><circle cx="70" cy="40" r="3.5" fill="'+hub+'"/></svg>'}
  const CAT_ICON={moto:catVehicleSvg('moto'),economico:catVehicleSvg('economico'),executivo:catVehicleSvg('executivo'),viagem:catVehicleSvg('viagem')};
- box.innerHTML=cats.map(c=>{const r=estimates&&estimates[c],sel=$('cat').value===c;const eta=r&&r.duration_min?new Date(Date.now()+r.duration_min*60000):null;const sub=r?((eta?String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0'):'')+(r.duration_min?' · '+r.duration_min+' min de distância':'')+(r.km?' · '+kmFmt(r.km):'')):''; /* v76 hora chegada + min distância modelo foto */return '<button type="button" class="categoryStrip'+(sel?' selected':'')+'" data-cat="'+c+'" aria-pressed="'+sel+'" aria-label="'+RIDE_CAT_LABELS[c]+(r?', '+money(r.price):'')+'" onclick="chooseRideCategory(\''+c+'\')"><span class="catIcon" aria-hidden="true">'+CAT_ICON[c]+'</span><span class="catMain"><span class="catName">'+RIDE_CAT_LABELS[c]+' <small>👤'+CAT_PAX[c]+'</small></span><small>'+sub+'</small>'+(c==='executivo'?'<span class="catFast">⚡ Mais rápido</span>':'')+'</span>'+(r?'<span class="catPrice2"><span class="tag">◆ '+money(r.price_pay!==undefined?r.price_pay:r.price)+'</span>'+(r.cashback_discount>0?'<s>'+money(r.price_full!==undefined?r.price_full:r.price)+'</s>':'')+'</span>':'<span class="catPrice2"><span class="tag tagCalc" aria-label="Calculando preço">R$ …</span></span>')+'</button>'}).join('')+(otherCity?'<button type="button" class="categoryStrip" onclick="openScheduleTrip()"><span class="catIcon" aria-hidden="true">🗓️</span><span class="catMain"><span class="catName">Agendar viagem</span><small>Destino em outro CEP/cidade</small></span></button>':'');
+ box.innerHTML=cats.map(c=>{const r=estimates&&estimates[c],sel=$('cat').value===c;const eta=r&&r.duration_min?new Date(Date.now()+r.duration_min*60000):null;const sub=r?([(r.km?kmFmt(r.km):''),(r.duration_min?r.duration_min+' min':''),(eta?'chega '+String(eta.getHours()).padStart(2,'0')+':'+String(eta.getMinutes()).padStart(2,'0'):'')].filter(Boolean).join(' · ')):''; /* 1.5 km junto dos minutos, sempre visivel */return '<button type="button" class="categoryStrip'+(sel?' selected':'')+'" data-cat="'+c+'" aria-pressed="'+sel+'" aria-label="'+RIDE_CAT_LABELS[c]+(r?', '+money(r.price):'')+'" onclick="chooseRideCategory(\''+c+'\')"><span class="catIcon" aria-hidden="true">'+CAT_ICON[c]+'</span><span class="catMain"><span class="catName">'+RIDE_CAT_LABELS[c]+' <small>👤'+CAT_PAX[c]+'</small></span><small>'+sub+'</small>'+(c==='executivo'?'<span class="catFast">⚡ Mais rápido</span>':'')+'</span>'+(r?'<span class="catPrice2"><span class="tag">◆ '+money(r.price_pay!==undefined?r.price_pay:r.price)+'</span>'+(r.cashback_discount>0?'<s>'+money(r.price_full!==undefined?r.price_full:r.price)+'</s>':'')+'</span>':'<span class="catPrice2"><span class="tag tagCalc" aria-label="Calculando preço">R$ …</span></span>')+'</button>'}).join('')+(otherCity?'<button type="button" class="categoryStrip" onclick="openScheduleTrip()"><span class="catIcon" aria-hidden="true">🗓️</span><span class="catMain"><span class="catName">Agendar viagem</span><small>Destino em outro CEP/cidade</small></span></button>':'');
 }
 function cepDigits(v){const m=String(v||'').match(/\d{5}-?\d{3}/);return m?m[0].replace(/\D/g,''):String(v||'').replace(/\D/g,'').slice(0,8)}
 function applyRideCategoryMode(otherCity){rideOtherCity=!!otherCity;const sel=$('cat');if(!sel)return;[...sel.options].forEach(o=>{const ok=rideOtherCity?o.value==='viagem':o.value!=='viagem';o.hidden=!ok;o.disabled=!ok});if(rideOtherCity)sel.value='viagem';else if(sel.value==='viagem')sel.value='economico'}
