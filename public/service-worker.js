@@ -6,7 +6,7 @@
    Mutação (POST/PUT/PATCH/DELETE) e GET de /api/ vão sempre direto na
    rede (network-only), sem cache. Atualizar o service worker só troca
    caches da Up Top: localStorage/sessão do aparelho nunca é tocado. */
-const CACHE = 'up-top-pwa-1.5-autocomplete-lista-acima'; // cache novo mantendo versao publica 1.5: forca casca nova no celular
+const CACHE = 'up-top-pwa-1.5-chamada-telefonezinho'; // cache novo mantendo versao publica 1.5: forca casca nova no celular
 const TILE_CACHE = 'up-top-tiles-1.5'; // tiles Mapa/Satélite reutilizados (cache-first, teto ~240)
 const VERSION = '1.5'; // versão pública; subir a cada atualização (1.1, 1.2...) troca cache e força atualização instantânea
 const SHELL = [
