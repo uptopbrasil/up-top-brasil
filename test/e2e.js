@@ -1097,5 +1097,21 @@ assert(require('fs').readFileSync(require('path').join(__dirname,'..','public','
  assert(ctxP.offlineDriverAlertDistance({...driverP,loc_at:new Date(Date.now()-13*3600000).toISOString()},rideP)===null,'localização velha não gera aviso');
  assert(ctxP.offlineDriverAlertDistance({...driverP,status:'pendente'},rideP)===null,'não aprovado não recebe aviso');
 }
+
+{/* 1.5 motorista chegando: painel branco apos aceite, ETA dinamico, pino embarque */
+ const fsA=require('fs'),vmA=require('vm'),appA=fsA.readFileSync(__dirname+'/../public/index.html','utf8'),srvA=fsA.readFileSync(__dirname+'/../server.js','utf8');
+ assert(appA.includes('id="arrivalPanel"')&&appA.includes('Motorista chegando em breve')&&appA.includes('Aguarde o motorista no endereço de embarque')&&appA.includes('id="arrivalEtaMin"')&&appA.includes('id="arrivalPlate"')&&appA.includes('id="arrivalVehicle"')&&appA.includes('id="arrivalDriverName"')&&appA.includes('id="arrivalChatText" placeholder="Digite sua mensagem"')&&appA.includes('Ver detalhes &gt;'),'passageiro: tela motorista chegando igual referencia, marca Up Top Brasil');
+ assert(appA.includes("if(r.status==='aceita'&&r.driver)")&&appA.includes('renderArrivalPanel(r)')&&appA.includes('mapPickupPin')&&appA.includes('Pino de embarque — para onde o motorista está indo')&&appA.includes("key:'pickup-pin'")&&appA.includes('animateTrackedDriver'),'apos aceite: painel abre, motorista animado ate pino de embarque');
+ assert(appA.includes('function arrivalEta')&&appA.includes('straightKm*1.25')&&appA.includes("setText('arrivalEtaMin',_eta.minutes)"),'ETA dinamico recalcula com GPS/movimento do motorista');
+ assert(appA.includes('sendArrivalChat')&&appA.includes("openChat('ride',arrivalRide.id,'passenger')")&&appA.includes('arrivalContactAction')&&appA.includes('openCentralHelp()')&&!appA.includes('arrivalDriverPhone'),'mensagem usa chat existente; telefone abre Central sem expor numero do motorista');
+ assert(srvA.includes('vehicle_color,rating_sum,rating_count,matricula')&&srvA.includes('arrival_eta:')&&srvA.includes('pickup_lat:r.olat'),'servidor entrega modelo-cor, avaliacao real e ETA/pino de embarque na corrida aceita');
+ const iA=appA.indexOf('function arrivalEta'),jA=appA.indexOf('function arrivalVehicleText',iA);assert(iA>=0&&jA>iA,'trecho ETA p/ simulacao');
+ const ctxA={validMapCoord:(a,b)=>Number.isFinite(a)&&Number.isFinite(b),haversineKm:(a,b,c,d)=>{const R=6371,r=v=>v*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))}};
+ vmA.createContext(ctxA);vmA.runInContext(appA.slice(iA,jA),ctxA);
+ const rideA={olat:-26.741,olng:-53.517,driver:{lat:-26.731, lng:-53.517,speed_kmh:30}};
+ const etaFar=ctxA.arrivalEta(rideA),etaNear=ctxA.arrivalEta(rideA,{lat:-26.740,lng:-53.517,speed_kmh:30});
+ assert(etaFar.minutes>etaNear.minutes&&etaNear.minutes===1,'ETA diminui conforme motorista se aproxima do embarque: '+etaFar.minutes+' -> '+etaNear.minutes);
+}
+
 console.log('TODOS OS TESTES PASSARAM');
 }catch(e){console.error(e);process.exitCode=1}finally{srv.kill();try{osrmMock.close()}catch(e){}try{photonMock.close()}catch(e){}try{reverseMock.close()}catch(e){}try{ibgeMock.close()}catch(e){}try{nominatimMock.close()}catch(e){}try{fs.unlinkSync(db)}catch(e){}}})();
