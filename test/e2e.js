@@ -122,6 +122,21 @@ const pixNoConfirm=await api('/api/gestao/platform-pix','POST',{pix_key:'platafo
  assert(dCorDiv.user.status==='pendente'&&!dCorDiv.auto_approval.color_match&&dCorDiv.auto_approval.divergences.some(x=>/cor do carro diverge/.test(x)),'cor divergente do documento: pendência Gestão, sem confirmação automática');
  const dManual=await api('/api/driver/register','POST',{name:'Motorista Manual',cpf:'10234452129',phone:'49924242424',password:'senha-motorista',category:'economico',city:'São Miguel do Oeste',vehicle:'Carro Manual',plate:'MAN2A24',vehicle_year:anoAtual-10,insurance:true,ac:true,vehicle_good_condition:true,cnh_number:'12345678901',cnh_category:'AB',cnh_validity:validadeCnh,cnh_ear:'sim',device_id:'dmanual'});
  assert(dManual.user.status==='pendente'&&dManual.user.vehicle_approved&&!dManual.auto_approval.auto,'sem leitura automática dos documentos, motorista aguarda Gestão mesmo na fase inicial (veículo em dia aprovado)');
+ const reqDocs=await api('/api/gestao/request-driver-documents','POST',{driver_id:dManual.user.id,documents:['CNH legível','documento do veículo'],reason:'Foto borrada'},g);
+ assert(reqDocs.ok&&reqDocs.driver.status==='documentos_pendentes'&&reqDocs.revisao.documentos_faltantes.length===2&&reqDocs.revisao.motivo==='Foto borrada'&&reqDocs.whatsapp_central.url.includes('wa.me'),'1.5 Gestão solicita documentos pendentes com motivo, WhatsApp Central, sem apagar cadastro');
+ const dManualMe=await api('/api/driver/me','GET',null,dManual.token);
+ assert(dManualMe.user.status==='documentos_pendentes'&&dManualMe.user.revisao.pode_reenviar&&dManualMe.user.revisao.documentos_faltantes.includes('CNH legível'),'1.5 motorista vê documentos pendentes e pode reenviar');
+ const resub=await api('/api/driver/documents/resubmit','POST',{note:'CNH e documento reenviados legíveis'},dManual.token);
+ assert(resub.ok&&resub.user.status==='pendente'&&resub.revisao.documentos_reenviados_em,'1.5 motorista reenvia documentos e volta para análise');
+ const rejDriver=await api('/api/gestao/reject-driver','POST',{driver_id:dManual.user.id,reason:'Documento divergente'},g);
+ assert(rejDriver.ok&&rejDriver.driver.status==='recusado'&&rejDriver.revisao.motivo==='Documento divergente'&&rejDriver.whatsapp_central.url.includes('wa.me'),'1.5 Gestão recusa motorista com motivo e WhatsApp, sem código de confirmação');
+ const resub2=await api('/api/driver/documents/resubmit','POST',{note:'Documento corrigido'},dManual.token);
+ assert(resub2.user.status==='pendente','1.5 recusado pode corrigir/reenviar sem novo cadastro');
+ const apprAfter=await api('/api/gestao/approve-driver','POST',{driver_id:dManual.user.id},g);
+ assert(apprAfter.driver.status==='aprovado'&&!apprAfter.driver.revisao.motivo,'1.5 aprovar depois limpa recusa/pendência');
+ const appReview=fs.readFileSync(__dirname+'/../public/index.html','utf8');
+ assert(appReview.includes('Recusar motorista')&&appReview.includes('Solicitar documentos pendentes')&&appReview.includes('Reenviar documentos para nova análise')&&appReview.includes("driverReviewButtons(d.id,'partner')"),'1.5 botões recusar/solicitar documentos junto aprovar na Gestão e Negócios; motorista reenvia');
+
   const phaseOff=await api('/api/gestao/driver-registration','POST',{initial_phase_documents_only:false},g);assert(phaseOff.driver_registration.vehicle_media_optional&&!phaseOff.driver_registration.vehicle_media_required,'v74 foto/vídeo continuam opcionais, sem fase obrigatória');
  const dDepoisFase=await api('/api/driver/register','POST',{name:'Motorista Depois Fase',cpf:'10289617316',phone:'49928282828',email:'depoisfase@exemplo.com',password:'senha-motorista',category:'economico',city:'São Miguel do Oeste',vehicle:'Carro Depois Fase',plate:'DEP2A28',vehicle_year:anoAtual-10,insurance:true,ac:true,vehicle_good_condition:true,...docsOcr,device_id:'ddepoisfase'});
  assert(dDepoisFase.user.status==='aprovado'&&dDepoisFase.auto_approval.auto,'v74 sem foto/vídeo não bloqueia cadastro/aprovação na hora até 15 anos');
