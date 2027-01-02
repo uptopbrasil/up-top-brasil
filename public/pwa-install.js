@@ -101,9 +101,9 @@
   // voltar a conexão. Sessão/localStorage nunca é apagado aqui; caches
   // antigos só saem depois que o service worker novo está ativo, para a
   // casca offline antiga continuar valendo se a atualização não completar.
-  const APP_VERSION = '1.2'; // versão pública; health com versão diferente recarrega uma vez (atualização instantânea)
-  const CURRENT_CACHE = 'up-top-pwa-1.2';
-  const CURRENT_TILE_CACHE = 'up-top-tiles-1.2';
+  const APP_VERSION = '1.3'; // versão pública; health com versão diferente recarrega uma vez (atualização instantânea)
+  const CURRENT_CACHE = 'up-top-pwa-1.3';
+  const CURRENT_TILE_CACHE = 'up-top-tiles-1.3';
   function purgeOldCaches() {
     if (!('caches' in window)) return;
     // Só limpa com o service worker v48 já no comando; antes disso a
