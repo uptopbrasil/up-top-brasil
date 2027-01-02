@@ -657,7 +657,8 @@ body:has(#passengerApp:not(.hidden)){overflow:hidden}
 #passengerApp.panelOpen>.schedCard{display:block!important;position:absolute;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;max-height:55dvh;overflow:auto}
 #passengerApp .destCard{position:absolute!important;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:65}
 #passengerApp .destInputWrap{order:5;min-height:58px;border-radius:999px}
-#passengerApp #destSuggest{bottom:calc(100% + 8px);z-index:120;background:#fff;max-height:min(42dvh,340px);overflow-y:auto;box-shadow:0 18px 40px #000a}/*1.5 autocomplete visivel sobre mapa ancorado no campo, teclado nao esconde*/
+#passengerApp .destInputWrap{overflow:visible!important;position:relative;z-index:90}/*1.5 modelo antigo: lista sobe acima do campo ao digitar, sem corte do overflow hidden*/
+#passengerApp #destSuggest{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:120;background:#fff;max-height:min(42dvh,340px);overflow-y:auto;box-shadow:0 18px 40px #000a}/*1.5 autocomplete visivel sobre mapa ancorado no campo, teclado nao esconde*/
 @media(max-width:560px){#passengerApp #realMap{height:100%!important;min-height:0!important;border-radius:0!important}#passengerApp .destCard{left:10px;right:10px}}
 #passengerApp .destInputWrap{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 10px}
 #passengerApp .destFooterLabel{display:flex;align-items:center;gap:7px;flex:0 0 auto;color:#fff;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.55)}
@@ -1627,7 +1628,7 @@ function renderDestSuggest(list,status){
  else clearDestSearchMap(!input.value.trim());
  if(status&&!window._destList.length){box.innerHTML='<div class="mapboxSearchLoading">'+esc(status)+'</div>';input.setAttribute('aria-expanded','true');return}
  const hasMapbox=window._destList.some(x=>x.source==='mapbox');
- box.innerHTML=window._destList.map((x,i)=>{const d=destDistanceKm(x);const sub=x.subtitle||'';
+ box.innerHTML=window._destList.map((x,i)=>{const d=destDistanceKm(x);let sub=x.subtitle||'';const cityUf=[x.city,x.uf||x.state].filter(Boolean).join('/');if(cityUf&&!normTxt(sub).includes(normTxt(x.city||'')))sub=[sub,cityUf].filter(Boolean).join(', ');
   return '<button type="button" role="option" aria-selected="false" onmouseenter="setDestActive('+i+',false)" onfocus="setDestActive('+i+',false)" onclick="pickDest('+i+')"><span class="mapboxSuggestIcon" aria-hidden="true">'+destIcon(x)+'</span><span class="mapboxSuggestText"><b>'+esc(x.title||x.display_name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+(d!==null?'<span class="mapboxSuggestDistance">'+esc(kmFmt(d))+'</span>':'<span></span>')+'</button>'}).join('')
   +(hasMapbox?'<div class="mapboxSuggestAttribution">© Mapbox</div>':'')
   ||(status?'<div class="mapboxSearchLoading">'+esc(status)+'</div>':'');
@@ -1668,54 +1669,69 @@ function destExplicitOtherItem(x,q,cur){
  const before=nq.slice(0,nq.length-city.length).trim();
  return !/(^| )(rua|avenida|av|rodovia|estrada|travessa|alameda)$/.test(before);
 }
-function filterDestUrbanPerimeter(list,q,cur){
- const arr=(list||[]).filter(Boolean);if(!pos)return arr;
- const explicit=arr.filter(x=>destExplicitOtherItem(x,q,cur));
- const chosen=explicit.length?explicit:arr.filter(x=>{
-  const city=normTxt(x.city||''),curCity=normTxt(cur&&cur.city||''),d=destItemKm(x);
-  if(curCity&&city===curCity)return true;
-  if(curCity&&city)return false; /* outra cidade so explicitando cidade/CEP */
-  return d!==null&&d<=25; /* cidade atual ainda carregando: perto do GPS passa, longe nao (autocomplete nao some) */
- });
- return chosen.slice().sort((a,b)=>{const da=destItemKm(a),db=destItemKm(b);return (da===null?1e9:da)-(db===null?1e9:db)}).slice(0,8);
+function destTier(x,q,cur){
+ if(destExplicitOtherItem(x,q,cur))return 0; /* cidade/CEP explicitado vem primeiro */
+ const city=normTxt(x.city||''),curCity=normTxt(cur&&cur.city||''),d=destItemKm(x);
+ if(curCity&&city===curCity)return 1; /* cidade do GPS primeiro */
+ if(d!==null&&d<=25)return 1; /* ate 25 km do GPS tambem primeiro */
+ return 2; /* outras cidades abaixo, com cidade/UF no subtitulo */
 }
+function orderDestSuggest(list,q,cur){
+ const arr=(list||[]).filter(Boolean);if(!pos)return arr.slice(0,8);
+ return arr.slice().sort((a,b)=>{
+  const ta=destTier(a,q,cur),tb=destTier(b,q,cur);if(ta!==tb)return ta-tb;
+  const da=destItemKm(a),db=destItemKm(b);return (da===null?1e9:da)-(db===null?1e9:db);
+ }).slice(0,8); /* Bonno local antes de outros Bonno; outras opcoes nao somem */
+}
+function filterDestUrbanPerimeter(list,q,cur){return orderDestSuggest(list,q,cur)} /* nome antigo mantido; agora ordena, nao apaga outra cidade */
 async function fetchDestSuggest(q,signal,opts){
  opts=opts||{};
  const role=opts.role||(localStorage.mode==='driver'?'driver':'passenger');
  const context=opts.context||role;
  const proximity=opts.proximity||pos||null;
- const curCity=(role==='passenger'&&proximity&&typeof originCityCache!=='undefined'&&originCityCache)?originCityCache:{city:'',state:''};if(role==='passenger'&&proximity&&typeof originCity==='function'&&!curCity.city)originCity().catch(()=>{}); /* 1.5 perimetro urbano cidade atual GPS; nao bloqueia digitacao esperando reverse */
- // 1) Mapbox Search Box (modelo original): sugestões em português, Brasil,
- //    perto do GPS/centro do mapa. Coordenadas só no retrieve ao escolher.
- if(role!=='passenger'&&typeof mapboxSearchSuggest==='function'){ /* passageiro: servidor local primeiro, perimetro urbano garantido */
-  try{
-    const mapboxList=await mapboxSearchSuggest(q,{signal,role,context,proximity});
-    const localMapbox=filterDestUrbanPerimeter(mapboxList||[],q,curCity);if(localMapbox.length)return localMapbox; /* Mapbox so outra cidade: cai p/ busca local servidor */
-  }catch(e){if(e.name==='AbortError')throw e;/* Mapbox falhou: reserva abaixo, sem travar */}
- }
- // 2) Reserva: proxy do nosso servidor (Photon default + fallback Nominatim).
- try{
-  const params=new URLSearchParams({q});if(proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng)}if(curCity.city)params.set('city',curCity.city);if(curCity.state)params.set('state',curCity.state);if(curCity.uf)params.set('uf',curCity.uf)
+ const curCity=(role==='passenger'&&proximity&&typeof originCityCache!=='undefined'&&originCityCache)?originCityCache:{city:'',state:''};if(role==='passenger'&&proximity&&typeof originCity==='function'&&!curCity.city)originCity().catch(()=>{}); /* perimetro urbano cidade atual GPS primeiro; nao bloqueia digitacao esperando reverse */
+ const order=list=>orderDestSuggest(list||[],q,curCity);
+ // Passageiro: Mapbox Search Box (proximity GPS) e servidor EM PARALELO;
+ // corrida pelo primeiro nao-vazio, sem serie lenta. Se o primeiro so
+ // trouxer cidade longe, espera curtinho o outro p/ local vir primeiro.
+ const mapboxJob=(async()=>{
+  if(typeof mapboxSearchSuggest!=='function')return [];
+  const list=await mapboxSearchSuggest(q,{signal,role,context,proximity});
+  return order(list||[]);
+ })();
+ const serverJob=(async()=>{
+  const params=new URLSearchParams({q});if(proximity){params.set('lat',proximity.lat);params.set('lon',proximity.lng)}if(curCity.city)params.set('city',curCity.city);if(curCity.state)params.set('state',curCity.state);if(curCity.uf)params.set('uf',curCity.uf);
   const token=role==='driver'?localStorage.tok_driver:role==='gestao'?localStorage.tok_gestao:localStorage.tok_passenger;
-  const r=await fetchTimeout('/api/geocode/suggest?'+params.toString(),{signal,headers:{Accept:'application/json','X-Device-Id':device,Authorization:'Bearer '+(token||'')}} ,6000);
-  if(r.ok){const j=await r.json();if(Array.isArray(j.suggestions)&&j.suggestions.length)return filterDestUrbanPerimeter(j.suggestions,q,curCity)}
- }catch(e){if(e.name==='AbortError')throw e}
- if(role==='passenger'&&typeof mapboxSearchSuggest==='function'){
-  try{const mapboxList=await mapboxSearchSuggest(q,{signal,role,context,proximity});const localMapbox=filterDestUrbanPerimeter(mapboxList||[],q,curCity);if(localMapbox.length)return localMapbox}catch(e){if(e.name==='AbortError')throw e}
- }
- // Direto no Photon: perto do GPS + todo o Brasil ao mesmo tempo.
- const photonDirect=async(bias)=>{
-  const params=new URLSearchParams({q,limit:'12',lang:'default'});
-  if(bias&&proximity){params.set('bbox',[(proximity.lng-0.25).toFixed(6),(proximity.lat-0.22).toFixed(6),(proximity.lng+0.25).toFixed(6),(proximity.lat+0.22).toFixed(6)].join(','))}
-  const r=await fetchTimeout('https://photon.komoot.io/api/?'+params.toString(),{signal,headers:{Accept:'application/json'}},6000);
-  if(!r.ok)throw new Error('sugestões indisponíveis');
-  const j=await r.json();
-  return (j.features||[]).map(photonItem).filter(x=>x&&isFinite(+x.lat)&&isFinite(+x.lon));
- };
- const settled=await Promise.allSettled([photonDirect(true),photonDirect(false)]);
- const lists=settled.filter(x=>x.status==='fulfilled').map(x=>x.value);
- if(!lists.length)throw new Error('sugestões indisponíveis');
- return filterDestUrbanPerimeter(mergeDest(lists[0]||[],lists[1]||[]),q,curCity);
+  const r=await fetchTimeout('/api/geocode/suggest?'+params.toString(),{signal,headers:{Accept:'application/json','X-Device-Id':device,Authorization:'Bearer '+(token||'')}} ,2500);
+  if(!r.ok)return [];
+  const j=await r.json();return order(Array.isArray(j.suggestions)?j.suggestions:[]);
+ })();
+ const jobs=[mapboxJob,serverJob].map(p=>p.then(list=>({ok:true,list}),e=>({ok:false,list:[],error:e})));
+ const firstNonEmpty=await new Promise(resolve=>{
+  let pending=jobs.length,done=false,farFirst=null;
+  const finish=v=>{if(!done){done=true;resolve(v)}};
+  jobs.forEach(job=>job.then(r=>{
+   if(done)return;
+   if(r.error&&r.error.name==='AbortError'){finish(r);return}
+   pending--;
+   if(r.list&&r.list.length){
+    const hasLocal=r.list.some(x=>destTier(x,q,curCity)<=1);
+    if(hasLocal||!pending){finish(r);return}
+    if(!farFirst){farFirst=r;setTimeout(()=>finish(farFirst),350)} /* so outra cidade: da chance ao local chegar */
+    return;
+   }
+   if(!pending)finish(farFirst||{ok:true,list:[]});
+  }));
+ });
+ if(firstNonEmpty.error&&firstNonEmpty.error.name==='AbortError')throw firstNonEmpty.error;
+ if(firstNonEmpty.list&&firstNonEmpty.list.length)return firstNonEmpty.list;
+ // Ultimo recurso: Photon direto no cliente, timeout curto (1,5s).
+ const params=new URLSearchParams({q,limit:'12',lang:'default'});
+ if(proximity){params.set('bbox',[(proximity.lng-0.25).toFixed(6),(proximity.lat-0.22).toFixed(6),(proximity.lng+0.25).toFixed(6),(proximity.lat+0.22).toFixed(6)].join(','));params.set('lat',proximity.lat);params.set('lon',proximity.lng)}
+ const r=await fetchTimeout('https://photon.komoot.io/api/?'+params.toString(),{signal,headers:{Accept:'application/json'}},1500);
+ if(!r.ok)throw new Error('sugestões indisponíveis');
+ const j=await r.json();
+ return order((j.features||[]).map(photonItem).filter(x=>x&&isFinite(+x.lat)&&isFinite(+x.lon)));
 }
 function destSearch(){
  clearTimeout(destTimer);
@@ -1754,7 +1770,8 @@ function updateFindDriverBtn(){
 }
 function bestDestIndex(list,q){
  const nq=normTxt(q);let best=0,bestScore=-1;
- (list||[]).forEach((x,i)=>{
+ const cur=(typeof originCityCache!=='undefined'&&originCityCache)||{city:'',state:''};const hasLocal=(list||[]).some(x=>destTier(x,q,cur)<=1); /* preco absurdo barrado: texto livre nao pula p/ outra cidade havendo local */
+ (list||[]).forEach((x,i)=>{if(hasLocal&&destTier(x,q,cur)>1)return;
   const title=normTxt(x.title||''),city=normTxt(x.city||''),display=normTxt(x.display_name||'');
   let score=0;
   if(title===nq||city===nq)score+=100;
@@ -2990,7 +3007,7 @@ async function mapboxSearchSuggest(q,opts){
  const params=new URLSearchParams({q,access_token:cfg.access_token,session_token:mapboxSearchSession(context),language:'pt',limit:'8',country:'BR',types:'poi,address,street,neighborhood,locality,place,city,district,postcode,region'});
  if(opts.proximity&&validMapCoord(+opts.proximity.lat,+opts.proximity.lng))params.set('proximity',(+opts.proximity.lng)+','+(+opts.proximity.lat));
  preconnectOnce('https://api.mapbox.com');
- const r=await fetchTimeout('https://api.mapbox.com/search/searchbox/v1/suggest?'+params.toString(),{signal:opts.signal,headers:{Accept:'application/json'}},8000);
+ const r=await fetchTimeout('https://api.mapbox.com/search/searchbox/v1/suggest?'+params.toString(),{signal:opts.signal,headers:{Accept:'application/json'}},2500); /* suggest espontaneo: timeout curto, servidor corre em paralelo */
  if(!r.ok)throw new Error('Mapbox Search indisponível');
  const j=await r.json();
  return (j.suggestions||[]).filter(s=>s&&s.mapbox_id).map(mapboxSuggestionItem);

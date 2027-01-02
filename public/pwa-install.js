@@ -102,7 +102,7 @@
   // antigos só saem depois que o service worker novo está ativo, para a
   // casca offline antiga continuar valendo se a atualização não completar.
   const APP_VERSION = '1.5'; // versão pública; health com versão diferente recarrega uma vez (atualização instantânea)
-  const CURRENT_CACHE = 'up-top-pwa-1.5';
+  const CURRENT_CACHE = 'up-top-pwa-1.5-autocomplete-lista-acima';
   const CURRENT_TILE_CACHE = 'up-top-tiles-1.5';
   function purgeOldCaches() {
     if (!('caches' in window)) return;
