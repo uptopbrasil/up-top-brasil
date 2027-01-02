@@ -790,9 +790,8 @@ body.passengerArriving #realMap{height:48dvh!important;min-height:340px!importan
 .arrivalDetailsBtn{display:block;margin:18px auto 0;background:transparent;color:#00a9ce;text-decoration:underline;text-underline-offset:4px;font-size:21px;padding:6px 12px}
 .arrivalDetails{margin-top:12px;background:#f4f7fb;border-radius:12px;padding:14px 16px;color:#26364d;line-height:1.55;font-size:16px;white-space:pre-line}
 .arrivalCancel{width:100%;margin-top:12px;background:#fff;color:#d92d20;border:2px solid #f0b4ae}
-.mapPickupPin{position:relative;width:34px;height:34px;border-radius:50%;background:#111;border:4px solid #fff;box-shadow:0 2px 8px #0008;color:#fff;font-weight:900}
-.mapPickupPin:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:#35b6ff;transform:translate(-50%,-50%)}
-.mapPickupTag{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px #0006}
+.mapPickupPin{position:relative;width:26px;height:26px;border-radius:50% 50% 50% 0;background:#111;border:3px solid #fff;box-shadow:0 2px 8px #0008;transform:rotate(-45deg);padding:0} .mapPickupPin:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+.mapPickupTag{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) rotate(45deg);background:#111;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px #0006}
 @media(max-width:520px){body.passengerArriving #realMap{height:46dvh!important;min-height:320px}.arrivalPanel{padding:18px 16px 16px}.arrivalEta{min-width:66px}.arrivalEta b{font-size:30px}.arrivalPhoneBtn{flex-basis:62px}}
 </style></head><body>
 <main>
@@ -1411,7 +1410,7 @@ function applyGpsPosition(p,center){gpsPermissionState='granted';
  const first=!pos,prevPos=pos,nowMs=Date.now();
  pos={lat,lng,accuracy:p.coords.accuracy==null?null:p.coords.accuracy,speed_kmh:p.coords.speed==null?null:p.coords.speed*3.6,heading:p.coords.heading,at:Date.now()};if(first||nowMs-(window.__lastPosSave||0)>=10000){window.__lastPosSave=nowMs;try{localStorage.uptop_last_pos=JSON.stringify({lat,lng,at:pos.at})}catch(e){}}
  if(center||gpsFollow){mapFocus={lat:pos.lat,lng:pos.lng};if(mapZ<16)mapZ=16}
- const origin=$('origin');if(origin)origin.value='Minha localização GPS';
+ const origin=$('origin');if(origin&&(!origin.value||origin.value==='Minha localização GPS'))origin.value='Minha localização GPS';
  setGpsUi('on');try{taximeterGps(pos)}catch(e){}
  const movedM=prevPos?Math.hypot((lat-prevPos.lat)*111320,(lng-prevPos.lng)*111320*Math.cos(lat*Math.PI/180)):9999;
  if(first||center||movedM>=4||nowMs-(window.__lastGpsDraw||0)>=1500){window.__lastGpsDraw=nowMs;(typeof scheduleMapDraw==='function'?scheduleMapDraw():drawMap());try{if(typeof drawShoppingMap==='function'&&shopSegment==='ecommerce')drawShoppingMap()}catch(e){}}
@@ -1641,7 +1640,7 @@ function clearRideMapState(){
  try{destSearchPins=[];destActive=-1;window._destList=[]}catch(e){}
  try{trackedDriver=null}catch(e){}
  const est=$('estimate');if(est)est.innerHTML='';
- window.activeDriverRide=null;window.incomingDriverRide=null;
+ window.activeDriverRide=null;window.incomingDriverRide=null;try{fixedPickupRide=null}catch(e){} /* limpa pino so cancelar/finalizar/avaliar */
  const d=$('dest');if(d)d.value='';
  if($('dlat'))$('dlat').value='';if($('dlng'))$('dlng').value='';
  try{renderDestSuggest([])}catch(e){}
@@ -1841,7 +1840,7 @@ function destKeydownEnter(e){e.preventDefault();findDriverForDest()}
 let rideDestMeta=null,originCityCache=null,rideOptionsSeq=0,rideOtherCity=false; // v61: outro CEP/cidade = só Viagem/agendar; mesmo CEP/cidade = só Moto/Economic/Executive
 // Buscar cidade/disponibilidade: código salvo/oculto no sistema, sem mostrar na tela do passageiro nem após o destino.
 function setCityAvailabilityVisible(show,meta){const area=$('cityAvailabilityArea');if(!area)return;area.classList.add('hidden');area.hidden=true;area.setAttribute('aria-hidden','true');if(meta){const input=$('citySearchInput'),city=String(meta.city||'').trim(),state=String(meta.state||'').trim();if(input&&city)input.value=city+(state?'/'+state:'')}}
-async function originCity(){if(!pos)return{city:'',state:''};const key=pos.lat.toFixed(3)+','+pos.lng.toFixed(3);if(originCityCache&&originCityCache.key===key)return originCityCache;try{const j=await api('/api/geocode/reverse?lat='+pos.lat+'&lon='+pos.lng,'GET',null,'passenger');originCityCache={key,city:j.city||'',state:j.state||'',uf:j.uf||'',city_code:j.city_code||null,cep:j.cep||''}}catch(e){originCityCache={key,city:'',state:'',uf:'',city_code:null,cep:''}}return originCityCache}
+async function originCity(){if(!pos)return{city:'',state:''};const key=pos.lat.toFixed(5)+','+pos.lng.toFixed(5);if(originCityCache&&originCityCache.key===key)return originCityCache;try{const j=await api('/api/geocode/reverse?lat='+pos.lat+'&lon='+pos.lng,'GET',null,'passenger');originCityCache={key,city:j.city||'',state:j.state||'',uf:j.uf||'',city_code:j.city_code||null,cep:j.cep||'',origin_label:j.origin_label||'',pickup_source:j.pickup_source||'gps',pickup_lat:pos.lat,pickup_lng:pos.lng};const o=$('origin');if(o&&j.origin_label)o.value=j.origin_label}catch(e){originCityCache={key,city:'',state:'',uf:'',city_code:null,cep:'',origin_label:''}}return originCityCache} /* embarque exato: nome do estabelecimento no ponto do GPS; coordenada nao muda */
 async function showRideOptions(meta){
  rideDestMeta=meta||rideDestMeta||{};const seq=++rideOptionsSeq;
  setCityAvailabilityVisible(false,rideDestMeta);
@@ -1880,7 +1879,7 @@ function destKeydown(e){
  else if(e.key==='Escape'){renderDestSuggest([])}
 }
 (()=>{const bind=()=>{const c=$('cat');if(c&&!c.dataset.bound){c.dataset.bound='1';c.addEventListener('change',estimate)}};bind();document.addEventListener('DOMContentLoaded',bind)})();
-async function requestRide(){unlockCallAlerts(true);const _btn=document.querySelector('.rideConfirmBtn');if(_btn)_btn.textContent='Chamando motorista…';return withMutationLock('request-ride','.rideConfirmBtn',async()=>{try{if(typeof activeCallId!=='undefined'&&activeCallId){renderRideConfirm(lastEstimatePrice,'Você já tem uma chamada ativa. Acompanhe ou cancele a atual antes de chamar de novo.');myRides();return}if(!$('dest').value.trim()){renderRideConfirm(lastEstimatePrice,'Digite o destino para chamar.');return}await gps();applyRideCategoryMode(await destIsOtherCity(rideDestMeta));const oc=await originCity();const payload={category:$('cat').value,origin:$('origin').value,dest:$('dest').value.trim(),olat:pos.lat,olng:pos.lng,dlat:$('dlat').value?+$('dlat').value:null,dlng:$('dlng').value?+$('dlng').value:null,origin_city:oc.city,origin_uf:oc.uf,origin_city_code:oc.city_code,payment_method:ridePaymentMethod()};const j=await api('/api/rides','POST',withIntent('ride-request',{dest:payload.dest,dlat:payload.dlat,dlng:payload.dlng,category:payload.category,payment:payload.payment_method,olat:+pos.lat.toFixed(3),olng:+pos.lng.toFixed(3)},payload),'passenger',{retries:4,timeoutMs:15000}); // v81: mesma client_request_id nas repetições, sem duplicar chamada
+async function requestRide(){unlockCallAlerts(true);const _btn=document.querySelector('.rideConfirmBtn');if(_btn)_btn.textContent='Chamando motorista…';return withMutationLock('request-ride','.rideConfirmBtn',async()=>{try{if(typeof activeCallId!=='undefined'&&activeCallId){renderRideConfirm(lastEstimatePrice,'Você já tem uma chamada ativa. Acompanhe ou cancele a atual antes de chamar de novo.');myRides();return}if(!$('dest').value.trim()){renderRideConfirm(lastEstimatePrice,'Digite o destino para chamar.');return}await gps();applyRideCategoryMode(await destIsOtherCity(rideDestMeta));const oc=await originCity();const payload={category:$('cat').value,origin:oc.origin_label||$('origin').value,dest:$('dest').value.trim(),olat:pos.lat,olng:pos.lng,dlat:$('dlat').value?+$('dlat').value:null,dlng:$('dlng').value?+$('dlng').value:null,origin_city:oc.city,origin_uf:oc.uf,origin_city_code:oc.city_code,payment_method:ridePaymentMethod()};const j=await api('/api/rides','POST',withIntent('ride-request',{dest:payload.dest,dlat:payload.dlat,dlng:payload.dlng,category:payload.category,payment:payload.payment_method,olat:+pos.lat.toFixed(3),olng:+pos.lng.toFixed(3)},payload),'passenger',{retries:4,timeoutMs:15000}); // v81: mesma client_request_id nas repetições, sem duplicar chamada
 clearIntent('ride-request');$('chatRide').value=j.ride.id;showPassengerCall(j.ride);myRides()}catch(e){if(e.data&&e.data.ride){showPassengerCall(e.data.ride);myRides();return}renderRideConfirm(lastEstimatePrice,'Conexão instável agora — toque em Escolher para tentar de novo. Seu destino continua aqui e a chamada não duplica.')/* v81: sem alert travando a tela; botão volta para Escolher */}})}
 function updateDriverServiceOptions(){const type=($('dvehicletype')||{}).value||'',year=+((($('dyear')||{}).value)||0),age=year?new Date().getFullYear()-year:null,cat=$('dcat'),note=$('dserviceNote'),terms=$('dexecTermsWrap');if(!cat)return;const execOpt=cat.querySelector('option[value="executivo"]'),motoOpt=cat.querySelector('option[value="moto"]'),ecoOpt=cat.querySelector('option[value="economico"]');
  if(type==='moto'){cat.value='moto';cat.disabled=true;if(note)note.textContent='Documento de moto lido: somente modo Up Moto, automático.';if(terms)terms.classList.add('hidden');return}
@@ -1921,7 +1920,7 @@ function renderTaximeter(){
 }
 function resetTaximeterUi(status){taxi={rideId:null,km:0,price:0,category:'economico',running:false,lastLat:null,lastLng:null,lastAt:0,lastSync:0,status:status||'',rideStatus:''};renderTaximeter()} // v1.3 taxímetro sempre zerado fora de viagem: cancelar/finalizar/recusar/expirar/sair e entrar de novo/offline-online sem viagem = R$0,00/0km (tela e PiP)
 function syncTaximeterFromRide(r){
- window.activeDriverRide=(r&&['aceita','em_viagem'].includes(r.status))?r:null;
+ window.activeDriverRide=(r&&['aceita','em_viagem','aguardando_pagamento'].includes(r.status))?r:null;if(r&&typeof setFixedPickupRide==='function')setFixedPickupRide(r);
  if(!r||!['aceita','em_viagem'].includes(r.status)){if(r)clearOfflineRideSnapshot(r.id);resetTaximeterUi();return}
  saveOfflineRideSnapshot(r);
  const t=r.taximeter||{};
@@ -2530,7 +2529,7 @@ async function cancelArrivalRide(){
  if(!confirm('Cancelar a corrida depois que o motorista aceitou pode gerar taxa de cancelamento de 50% da taxa inicial, paga para a central e repassada ao motorista. Cancelar mesmo assim?'))return;
  activeCallId=arrivalRide.id;await cancelPassengerCall();hideArrivalPanel();
 }
-function showPassengerCall(r){if(!r)return;activeCallId=r.id;if(r.status==='aceita'&&r.driver){stopRing();clearInterval(callPoll);clearInterval(callTimerInt);renderArrivalPanel(r);openChat('ride',r.id,'passenger');return}hideArrivalPanel();$('passengerCall').classList.remove('hidden');$('pCallMsg').textContent=callMsgText(r);$('pCallDestShort').textContent=r.dest||'—';$('pCallCat').textContent='🚗 '+(r.category_label||r.category||'Categoria');$('pCallPrice').textContent=money(r.final_price||r.est_price);$('pCallCatDetail').textContent='Distância: '+kmFmt(r.est_km)+'\nValor estimado: '+money(r.final_price||r.est_price)+'\nCategoria: '+(r.category_label||r.category||'—')+'\nPagamento: '+(r.payment_method_label||r.payment_method||'Pix');
+function showPassengerCall(r){if(!r)return;activeCallId=r.id;if(typeof setFixedPickupRide==='function')setFixedPickupRide(r);safeUi(()=>drawMap());if(r.status==='aceita'&&r.driver){stopRing();clearInterval(callPoll);clearInterval(callTimerInt);renderArrivalPanel(r);openChat('ride',r.id,'passenger');return}hideArrivalPanel();$('passengerCall').classList.remove('hidden');$('pCallMsg').textContent=callMsgText(r);$('pCallDestShort').textContent=r.dest||'—';$('pCallCat').textContent='🚗 '+(r.category_label||r.category||'Categoria');$('pCallPrice').textContent=money(r.final_price||r.est_price);$('pCallCatDetail').textContent='Distância: '+kmFmt(r.est_km)+'\nValor estimado: '+money(r.final_price||r.est_price)+'\nCategoria: '+(r.category_label||r.category||'—')+'\nPagamento: '+(r.payment_method_label||r.payment_method||'Pix');
  const searching=['buscando','chamando','sem_motorista'].includes(r.status);
  $('pCallCancel').classList.toggle('hidden',!searching);if($('pCallSilence'))$('pCallSilence').textContent=silencedPassengerCallId===r.id?'Silenciado · vibrando':'Silenciar chamada';$('pCallClose').classList.toggle('hidden',searching);
  if(searching){$('pCallTitle').textContent='Procurando motorista…';const _round=(r.call&&r.call.round)||r.call_round||1,_radius=(r.call&&r.call.radius_km)||(_round>=3?15:(_round>=2?5:2));$('pCallTitle').textContent=r.status==='sem_motorista'?'Aguardando motorista no raio…':'Procurando motorista…';$('pCallStatus').textContent=r.status==='sem_motorista'?('Nenhum livre em até '+_radius+' km · aguardando…'):(_round+'ª rodada · até '+_radius+' km · mais próximo pelas vias');$('pCallDetail').textContent=(r.status==='sem_motorista'?('Nenhum motorista livre em até '+_radius+' km agora. A chamada continua aguardando e expande automaticamente: de 15 a 30 segundos até 5 km, de 30 segundos até 2 minutos (tempo máximo) até 15 km. '):'Chamando na '+_round+'ª rodada o motorista livre mais próximo pelas vias em até '+_radius+' km. ')+'15s para cada um; de 0 a 15 segundos até 2 km (quem estiver nesse raio é o primeiro que pode aceitar), de 15 a 30 segundos até 5 km, de 30 segundos até 2 minutos (tempo máximo) até 15 km. GPS obrigatório. Seu celular vibra e toca enquanto chama; se silenciar, o som para mas ele continua vibrando até aceitar ou cancelar.';
@@ -2543,7 +2542,7 @@ function showPassengerCall(r){if(!r)return;activeCallId=r.id;if(r.status==='acei
 let callPollBusy=false,callPollLast=0;function startCallPoll(){clearInterval(callPoll);callPoll=setInterval(async()=>{if(!activeCallId||callPollBusy)return;if(document.hidden&&Date.now()-callPollLast<5000)return;callPollBusy=true;callPollLast=Date.now();try{const j=await api('/api/rides/'+activeCallId,'GET',null,'passenger',{timeoutMs:5000,retries:1});showPassengerCall(j.ride);if(!['buscando','chamando','sem_motorista'].includes(j.ride.status))myRides()}catch(e){}finally{callPollBusy=false}},1500)}
 async function cancelPassengerCall(){const id=activeCallId;if(!id){closePassengerCall();return}return withMutationLock('cancel-call-'+id,['#pCallCancel'],async()=>{try{const data=withIntent('ride-cancel-'+id,{id},{});savePendingAction({key:'ride-cancel-'+id,path:'/api/rides/'+id+'/cancel',data,role:'passenger',intentKey:'ride-cancel-'+id});await api('/api/rides/'+id+'/cancel','POST',data,'passenger');clearPendingAction('ride-cancel-'+id);clearIntent('ride-cancel-'+id);stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;$('passengerCall').classList.add('hidden');activeCallId=null;resetTaximeterUi();clearRideMapState();myRides()}catch(e){alert(e.message+' A chamada continua ativa até o servidor confirmar o cancelamento.');startCallPoll();myRides()}})}
 function closePassengerCall(){hideArrivalPanel();stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;activeCallId=null;$('passengerCall').classList.add('hidden');clearRideMapState();myRides()}
-function checkDriverCall(rides){const r=(rides||[]).find(x=>x.status==='chamando');window.incomingDriverRide=r||null;
+function checkDriverCall(rides){const r=(rides||[]).find(x=>x.status==='chamando');window.incomingDriverRide=r||null;if(r&&typeof setFixedPickupRide==='function')setFixedPickupRide(r);safeUi(()=>drawDriverMap());
  if(!r){if(incomingCallId){incomingCallId=null;driverNotifiedCallId=null;stopRing();toggleHidden('driverCall',true);safeUi(()=>updateDriverPip())}return}
  if(incomingCallId!==r.id)incomingCallId=r.id
  if((document.hidden||driverPipWindow)&&driverNotifiedCallId!==r.id){driverNotifiedCallId=r.id;showDriverNotification('📞 Up Top — nova corrida!',(r.dest||'Destino')+' · '+money(r.final_price||r.est_price)+' · toque para aceitar.','uptop-driver-call')}updateDriverPip();
@@ -2686,7 +2685,7 @@ async function myRides(){if(myRidesBusy){myRidesPending=true;return}myRidesBusy=
  finally{myRidesBusy=false;if(myRidesPending){myRidesPending=false;myRides()}}}
 async function act(id,a){return withMutationLock('ride-act-'+id+'-'+a,'#rides button',async()=>{try{const data=withIntent('ride-'+a+'-'+id,{id,a},{accept_tapped_at:Date.now()+(typeof clockOffset!=='undefined'?clockOffset:0),lat:pos?pos.lat:undefined,lng:pos?pos.lng:undefined});savePendingAction({key:'ride-'+a+'-'+id,path:'/api/rides/'+id+'/'+a,data,role:localStorage.mode,intentKey:'ride-'+a+'-'+id});await api('/api/rides/'+id+'/'+a,'POST',data,localStorage.mode,{timeoutMs:6000,retries:2});clearPendingAction('ride-'+a+'-'+id);clearIntent('ride-'+a+'-'+id);if(a==='accept'||a==='reject')stopRing();if(a==='reject'||a==='cancel'){resetTaximeterUi();clearRideMapState()}if(a==='accept')openChat('ride',id,'driver')}catch(e){alert(e.message)}myRides();if(localStorage.mode==='driver')refreshDriverStatus()})}
 async function finish(id){const pend=getPendingAction('ride-finish-'+id);const snap=(offlineRideSnapshot&&offlineRideSnapshot.ride&&offlineRideSnapshot.ride.id===id)?offlineRideSnapshot:loadOfflineRideSnapshot();const localKm=Math.max(taxi.rideId===id?taxi.km:0,snap&&snap.ride&&snap.ride.id===id?(snap.local_km||0):0,pend&&pend.data&&pend.data.final_km?+pend.data.final_km:0);let km=localKm>0?String(localKm):null;if(!km){km=prompt('Km rodados no taxímetro/GPS:','');if(!km)return}return withMutationLock('ride-finish-'+id,'#rides button',async()=>{try{const finalKm=+String(km).replace(',','.');const trail=snap&&snap.ride&&snap.ride.id===id?(snap.trail||[]):[];const data=withIntent('ride-finish-'+id,{id,finalKm},{final_km:finalKm,offline_km:localKm,gps_trail:trail,offline_finished_at:new Date().toISOString()});savePendingAction({key:'ride-finish-'+id,path:'/api/rides/'+id+'/finish',data,role:'driver',intentKey:'ride-finish-'+id});const j=await api('/api/rides/'+id+'/finish','POST',data,'driver',{timeoutMs:8000,retries:2});clearPendingAction('ride-finish-'+id);clearIntent('ride-finish-'+id);clearOfflineRideSnapshot(id);resetTaximeterUi();alert('Viagem encerrada — aguardando pagamento: '+money(j.ride.final_price)+' (mesmo valor no app do cliente). Cliente aceita e paga; depois você marca a corrida como paga. '+(j.ride.pix_payload?' · QR Pix enviado ao chat do passageiro.':(j.ride.payment_method==='cartao'?' · Pagamento no cartão (maquininha).':j.ride.payment_method==='dinheiro'?' · Pagamento em dinheiro.':' · Motorista sem chave Pix cadastrada.')));clearRideMapState();openChat('ride',id,'driver');myRides();refreshDriverStatus()}catch(e){if(e.network){showNetBanner('Sem internet — finalização guardada neste aparelho; sincroniza ao voltar.');taxi.status='Finalização guardada neste aparelho; sincroniza ao voltar.';renderTaximeter()}else alert(e.message);myRides()}})}
-async function rate(id){return withMutationLock('ride-rate-'+id,'#rides button',async()=>{try{await api('/api/rides/'+id+'/rate','POST',withIntent('ride-rate-'+id,{id,stars:5},{stars:5}),'passenger');clearIntent('ride-rate-'+id);alert('Obrigado pela avaliação!')}catch(e){alert(e.message)}})}
+async function rate(id){return withMutationLock('ride-rate-'+id,'#rides button',async()=>{try{await api('/api/rides/'+id+'/rate','POST',withIntent('ride-rate-'+id,{id,stars:5},{stars:5}),'passenger');clearIntent('ride-rate-'+id);clearRideMapState();alert('Obrigado pela avaliação!')}catch(e){alert(e.message)}})}
 let chatKind='ride',chatId=null,chatRole='passenger',chatPoll=null,chatOpenedKey='';
 function chatPath(){return chatKind==='order'?'/api/food/orders/'+chatId+'/messages':'/api/rides/'+chatId+'/messages'}
 function chatSenderLabel(s){return({passenger:'Passageiro/cliente',driver:chatKind==='order'?'Entregador':'Motorista',restaurant:'Estabelecimento',gestao:'Gestão/central',sistema:'Sistema'}[s]||s)}
@@ -3377,7 +3376,7 @@ function mapSafetyAction(){openCentralHelp()}
 function mapReportAction(){openCentralHelp();const cs=$('chatStrip');if(cs)cs.open=true;const t=$('chatText');if(t&&!t.value)t.value='Ocorrência no mapa: '}
 function mapLayersAction(which){const next=MAP_MODES[(MAP_MODES.indexOf(mapMode)+1)%MAP_MODES.length];setMapMode(next)}
 function mapMenuAction(which){if(which==='driver'){const e=$('driverMenuCard');if(e){e.open=true;e.scrollIntoView({behavior:'smooth',block:'start'})}}else{const e=document.querySelector('.destCard');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}}
-let trackedDriver=null,trackedRide=null,trackedDriverDisplay=null,trackedAnim=null,trackedAnimFrame=null,trackingTimer=null;
+let trackedDriver=null,trackedRide=null,trackedDriverDisplay=null,trackedAnim=null,trackedAnimFrame=null,trackingTimer=null;let fixedPickupRide=null; /* pininho preto simples, sem logo, fixo no embarque exato (olat/olng gravados); simbolo Up Top e so dos carros online */ function setFixedPickupRide(r){if(r&&['buscando','chamando','sem_motorista','aceita','em_viagem','aguardando_pagamento'].includes(r.status)&&validMapCoord(+r.olat,+r.olng)){if(!fixedPickupRide||fixedPickupRide.id!==r.id)fixedPickupRide={id:r.id,status:r.status,olat:+r.olat,olng:+r.olng,origin:r.origin||''};else fixedPickupRide.status=r.status}else if(r&&['cancelada','finalizada'].includes(r.status)&&fixedPickupRide&&fixedPickupRide.id===r.id)fixedPickupRide=null} function pickupPinMarker(r){const b=document.createElement('button');b.type='button';b.className='mapPickupPin';b.innerHTML='<span class="mapPickupTag">Embarque</span>';b.title='Ponto de embarque exato'+(r&&r.origin?': '+r.origin:'');b.setAttribute('aria-label',b.title);return{key:'pickup-pin',lat:+r.olat,lng:+r.olng,element:b,anchor:'bottom',title:b.title}}
 function trackedBearing(a,b){const y=Math.sin((b.lng-a.lng)*Math.PI/180)*Math.cos(b.lat*Math.PI/180),x=Math.cos(a.lat*Math.PI/180)*Math.sin(b.lat*Math.PI/180)-Math.sin(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.cos((b.lng-a.lng)*Math.PI/180);return (Math.atan2(y,x)*180/Math.PI+360)%360}
 function trackedHeadingLerp(a,b,t){let d=((b-a+540)%360)-180;return (a+d*t+360)%360}
 function trackedDistM(a,b){const R=6371000,dLat=(b.lat-a.lat)*Math.PI/180,dLng=(b.lng-a.lng)*Math.PI/180,x=Math.sin(dLat/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
@@ -3455,12 +3454,8 @@ function drawMap(){maybeMapboxBootstrap();
   markers.push({key:'tracked-driver',lat:+trackedPos.lat,lng:+trackedPos.lng,element:el,anchor:'bottom',title:'Motorista a caminho'});
  }
 
- if(trackedRide&&['chamando','aceita'].includes(trackedRide.status)&&validMapCoord(+trackedRide.olat,+trackedRide.olng)){
-  const b=document.createElement('button');b.type='button';b.className='mapPickupPin';
-  b.innerHTML='<span class="mapPickupTag">Embarque</span>';b.title='Pino de embarque — para onde o motorista está indo';
-  b.setAttribute('aria-label',b.title);
-  markers.push({key:'pickup-pin',lat:+trackedRide.olat,lng:+trackedRide.olng,element:b,anchor:'center',title:b.title});
- }
+ const pickupRide=fixedPickupRide||trackedRide;
+ if(pickupRide&&['buscando','chamando','sem_motorista','aceita','em_viagem','aguardando_pagamento'].includes(pickupRide.status)&&validMapCoord(+pickupRide.olat,+pickupRide.olng))markers.push(pickupPinMarker(pickupRide)); /* pininho preto simples fixo no embarque exato: nao segue GPS nem rua */
  const dlat=parseFloat($('dlat')&&$('dlat').value),dlng=parseFloat($('dlng')&&$('dlng').value);
  let route=null;
  if(validBrazilCoord(dlat,dlng)){
@@ -3489,14 +3484,15 @@ function drawDriverMap(){maybeMapboxBootstrap();
  const r=window.activeDriverRide||window.incomingDriverRide||null;
  let route=null;
  if(r){
+  if(validMapCoord(+r.olat,+r.olng))markers.push(pickupPinMarker(r)); /* motorista ve pininho preto simples no embarque exato desde a chamada */
   const targetLat=r.status==='em_viagem'?+r.dlat:+r.olat;
   const targetLng=r.status==='em_viagem'?+r.dlng:+r.olng;
-  if(validMapCoord(targetLat,targetLng)){
+  if(r.status==='em_viagem'&&validMapCoord(targetLat,targetLng)){
    const b=document.createElement('button');b.type='button';b.className='mapPin3d mapDest3d';
-   b.textContent='📍';b.title=r.status==='em_viagem'?'Destino':'Passageiro';
+   b.textContent='📍';b.title='Destino';
    markers.push({lat:targetLat,lng:targetLng,element:b,anchor:'bottom',title:b.title});
-   if(pos)route={fromLat:pos.lat,fromLng:pos.lng,toLat:targetLat,toLng:targetLng};
   }
+  if(pos&&validMapCoord(targetLat,targetLng))route={fromLat:pos.lat,fromLng:pos.lng,toLat:targetLat,toLng:targetLng};
  }
  const zoom=pos?Math.max(mapZ,15):mapZ;
  if(mapMode==='3d'||mapboxWanted())syncMap3dInstance('driverMap3d',{center,zoom,markers,route});
