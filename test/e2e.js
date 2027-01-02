@@ -1048,5 +1048,54 @@ assert(require('fs').readFileSync(require('path').join(__dirname,'..','public','
  assert(appO.includes('uptop_active_ride')&&appO.includes('saveOfflineRideSnapshot')&&appO.includes('restoreOfflineRideSnapshot')&&appO.includes('offlineTrailPoint')&&appO.includes('gps_trail:trail')&&appO.includes('finalização guardada neste aparelho')&&appO.includes('Sem internet — rota e taxímetro guardados neste aparelho'),'offline: corrida/destino/rota/taximetro no aparelho e finalizar guardado sincroniza depois');
  assert(appO.includes('accept_tapped_at')&&appO.includes('document.hidden&&Date.now()-callPollLast<5000')&&appO.includes("{timeoutMs:4000,retries:0,idempotent:true}")&&appO.includes('debounce minimo 40ms'),'estabilidade: carimbo aceite, poll chamada segundo plano, heartbeat timeout curto, autocomplete espontaneo preservado');
 }
+
+{/* 1.5 Ligar notificações: Web Push gratuito/VAPID próprio, assinatura no
+   banco sincronizado, offline aprovado próximo avisado p/ INICIAR sem spam */
+ const fsP=require('fs'),vmP=require('vm'),cryptoP=require('crypto');
+ const srvP=fsP.readFileSync(__dirname+'/../server.js','utf8'),appP=fsP.readFileSync(__dirname+'/../public/index.html','utf8'),swP=fsP.readFileSync(__dirname+'/../public/service-worker.js','utf8');
+ assert(appP.includes('🔔 Ligar notificações')&&appP.includes('driverNotifToggleBtn')&&appP.includes('Notification.requestPermission()')&&appP.includes('PushManager')&&appP.includes("api('/api/driver/notifications/subscribe'")&&appP.includes('offline não aceita corrida')&&appP.includes('instale a Up Top Brasil na tela inicial'),'UI motorista: opção visível Ligar notificações, permissão/PWA e limite honesto');
+ assert(swP.includes("addEventListener('push'")&&swP.includes('showNotification')&&swP.includes('pushsubscriptionchange')&&swP.includes('Toque INICIAR'),'service worker recebe Web Push e abre motorista p/ INICIAR');
+ assert(srvP.includes('CREATE TABLE IF NOT EXISTS driver_push_subscriptions')&&srvP.includes('CREATE TABLE IF NOT EXISTS driver_nearby_alerts')&&srvP.includes('notifyOfflineDriversForRide')&&srvP.includes('PUSH_COOLDOWN_MS=10*60*1000')&&srvP.includes('PUSH_MAX_KM=15'),'servidor: assinatura/alerta no banco, raio 15km e anti-spam');
+ const aP=srvP.indexOf('// ===== 1.5 notificações do motorista'),bP=srvP.indexOf('const brl=',aP);assert(aP>=0&&bP>aP,'trecho push p/ simulação');
+ let settingsP={},alertsP=[],subsP=[],rideDbP=null;
+ const driverP={id:7,online:0,status:'aprovado',vehicle_approved:1,category:'economico',partner_id:null,lat:-26.735,lng:-53.515,loc_at:new Date().toISOString()};
+ const dbP={prepare(sql){return{
+  get(...args){if(sql.includes('FROM drivers'))return driverP;if(sql.includes('driver_nearby_alerts WHERE driver_id=? AND ride_id=?'))return alertsP.find(x=>x.driver_id===args[0]&&x.ride_id===args[1]);if(sql.includes('ORDER BY id DESC'))return alertsP.filter(x=>x.driver_id===args[0]).slice(-1)[0];if(sql.includes('FROM rides'))return rideDbP;return null},
+  all(){return sql.includes('driver_push_subscriptions')?subsP:[]},
+  run(...args){if(sql.startsWith('INSERT INTO driver_nearby_alerts'))alertsP.push({driver_id:args[0],ride_id:args[1],distance_km:args[2],status:args[3],created_at:args[4]});if(sql.startsWith('DELETE FROM driver_push_subscriptions'))subsP=subsP.filter(x=>x.id!==args[0]);return{}}
+ }}};
+ const ctxP={console,URL,Buffer,AbortSignal,crypto:cryptoP,db:dbP,getSet:k=>settingsP[k],setSet:(k,v)=>settingsP[k]=v,scheduleDbBackup:()=>{},now:()=>new Date().toISOString(),driverSignupFeeOverdue:()=>false,driverCategoryMatches:(d,c)=>c==='economico'?['economico','executivo'].includes(d.category):d.category===c,validGps:(a,b)=>Number.isFinite(+a)&&Number.isFinite(+b),driverBusy:()=>false,closingBlockAt:()=>new Date(Date.now()+86400000).toISOString(),haversine:(a,b,c,d)=>{const R=6371,r=v=>v*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 2*R*Math.asin(Math.sqrt(h))},money:v=>Math.round(v*100)/100,CAT_LABELS:{economico:'Up Economic'}};
+ vmP.createContext(ctxP);vmP.runInContext(srvP.slice(aP,bP),ctxP);
+ assert(ctxP.validPushEndpoint('https://fcm.googleapis.com/fcm/send/abc')&&!ctxP.validPushEndpoint('http://fcm.googleapis.com/x')&&!ctxP.validPushEndpoint('https://127.0.0.1/x'),'endpoint push só HTTPS de serviço conhecido (sem SSRF)');
+ const uaP=cryptoP.createECDH('prime256v1'),uaPubP=uaP.generateKeys(),authP=cryptoP.randomBytes(16);
+ const subP={endpoint:'https://fcm.googleapis.com/fcm/send/teste',keys:{p256dh:uaPubP.toString('base64url'),auth:authP.toString('base64url')}};
+ assert(ctxP.validPushSubscription(subP),'assinatura push válida reconhecida');
+ // Descriptografa como o navegador (RFC 8291) p/ provar payload íntegro.
+ const payloadP=JSON.stringify({title:'Up Top',body:'Toque INICIAR'}),encP=ctxP.encryptWebPushPayload(subP,payloadP);
+ const saltP=encP.subarray(0,16),asPubP=encP.subarray(21,86),cipherP=encP.subarray(86);
+ const secretP=uaP.computeSecret(asPubP),hmacP=(k,d)=>cryptoP.createHmac('sha256',k).update(d).digest();
+ const ikmP=hmacP(hmacP(authP,secretP),Buffer.concat([Buffer.from('WebPush: info\0'),uaPubP,asPubP,Buffer.from([1])]));
+ const prkP=hmacP(saltP,ikmP),cekP=hmacP(prkP,Buffer.concat([Buffer.from('Content-Encoding: aes128gcm\0'),Buffer.from([1])])).subarray(0,16),nonceP=hmacP(prkP,Buffer.concat([Buffer.from('Content-Encoding: nonce\0'),Buffer.from([1])])).subarray(0,12);
+ const decP=cryptoP.createDecipheriv('aes-128-gcm',cekP,nonceP);decP.setAuthTag(cipherP.subarray(cipherP.length-16));
+ const plainP=Buffer.concat([decP.update(cipherP.subarray(0,cipherP.length-16)),decP.final()]);
+ assert(plainP.subarray(0,plainP.length-1).toString()===payloadP&&plainP[plainP.length-1]===2,'criptografia Web Push aes128gcm descriptografa no aparelho');
+ const authzP=ctxP.vapidAuthorization(subP.endpoint),jwtP=authzP.match(/t=([^,]+)/)[1],partsP=jwtP.split('.');
+ const pubKeyP=cryptoP.createPublicKey({key:{kty:'EC',crv:'P-256',x:settingsP.web_push_vapid.privateJwk.x,y:settingsP.web_push_vapid.privateJwk.y},format:'jwk'});
+ assert(partsP.length===3&&cryptoP.verify('sha256',Buffer.from(partsP[0]+'.'+partsP[1]),{key:pubKeyP,dsaEncoding:'ieee-p1363'},Buffer.from(partsP[2],'base64url')),'VAPID ES256 gratuito assina sem chave paga');
+ subsP=[{id:1,driver_id:7,endpoint:subP.endpoint,p256dh:subP.keys.p256dh,auth:subP.keys.auth,enabled:1}];
+ const rideP={id:99,status:'sem_motorista',driver_id:null,category:'economico',partner_id:null,olat:-26.74,olng:-53.52,origin:'Rua Secreta',dest:'Destino Secreto'};
+ let fetchCallsP=[];const fakeFetchP=async(url,opts)=>{fetchCallsP.push({url,opts});return{status:201}};
+ rideDbP=rideP;const sentP=await ctxP.notifyOfflineDriversForRide(rideP,{fetchImpl:fakeFetchP});
+ assert(sentP.sent===1&&fetchCallsP.length===1&&fetchCallsP[0].opts.headers.TTL==='120'&&fetchCallsP[0].opts.headers.Authorization.startsWith('vapid t=')&&!fetchCallsP[0].opts.body.includes(Buffer.from('Secreta')),'offline aprovado próximo recebe push cifrado sem endereço/passageiro');
+ const againP=await ctxP.notifyOfflineDriversForRide(rideP,{fetchImpl:fakeFetchP});
+ assert(againP.sent===0&&fetchCallsP.length===1,'mesma chamada não repete push (sem spam)');
+ const ride2P={...rideP,id:100};rideDbP=ride2P;const coolP=await ctxP.notifyOfflineDriversForRide(ride2P,{fetchImpl:fakeFetchP});
+ assert(coolP.sent===0&&fetchCallsP.length===1,'cooldown anti-spam entre chamadas');
+ assert(ctxP.offlineDriverAlertDistance({...driverP,online:1},rideP)===null,'motorista online não recebe aviso de offline');
+ assert(ctxP.offlineDriverAlertDistance({...driverP,category:'moto'},rideP)===null,'categoria incompatível não recebe aviso');
+ assert(ctxP.offlineDriverAlertDistance({...driverP,lat:-26.2,lng:-53.5},rideP)===null,'fora de 15 km não recebe aviso');
+ assert(ctxP.offlineDriverAlertDistance({...driverP,loc_at:new Date(Date.now()-13*3600000).toISOString()},rideP)===null,'localização velha não gera aviso');
+ assert(ctxP.offlineDriverAlertDistance({...driverP,status:'pendente'},rideP)===null,'não aprovado não recebe aviso');
+}
 console.log('TODOS OS TESTES PASSARAM');
 }catch(e){console.error(e);process.exitCode=1}finally{srv.kill();try{osrmMock.close()}catch(e){}try{photonMock.close()}catch(e){}try{reverseMock.close()}catch(e){}try{ibgeMock.close()}catch(e){}try{nominatimMock.close()}catch(e){}try{fs.unlinkSync(db)}catch(e){}}})();
