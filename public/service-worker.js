@@ -178,6 +178,41 @@ self.addEventListener('fetch', event => {
   }
 });
 
+
+// 1.5 Web Push gratuito: servidor avisa motorista aprovado offline próximo
+// para tocar INICIAR. Payload sem nome/telefone/endereço do passageiro.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'Up Top Brasil — chamada perto de você';
+  const options = {
+    body: data.body || 'Tem uma chamada perto de você. Toque INICIAR para ficar online e poder aceitar.',
+    tag: data.tag || 'uptop-chamada-perto',
+    renotify: true,
+    requireInteraction: true,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    vibrate: [700, 200, 700, 200, 700],
+    data: { url: data.url || '/motorista?notificacao=chamada-perto' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Se o navegador trocar a assinatura, tenta renovar e avisa a página aberta
+// para salvar de novo no servidor/banco (token fica na página, não aqui).
+self.addEventListener('pushsubscriptionchange', event => {
+  event.waitUntil((async () => {
+    try {
+      const options = event.oldSubscription && event.oldSubscription.options;
+      if (options) await self.registration.pushManager.subscribe(options);
+    } catch (e) { /* página ressincroniza ao abrir */ }
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) {
+      try { client.postMessage({ type: 'UPTOP_PUSH_SUBSCRIPTION_CHANGED' }); } catch (e) {}
+    }
+  })());
+});
+
 // Notificação local do motorista online/chamada: tocar volta para o app.
 // Só caminho do próprio site; URL externa/esquema estranho cai no padrão.
 self.addEventListener('notificationclick', event => {
