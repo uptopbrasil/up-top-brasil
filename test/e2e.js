@@ -913,6 +913,7 @@ assert(htmlFocus.includes('class="categoryStrips"')&&htmlFocus.includes('#rideOp
   assert(hb.connector&&hb.connector.available===true&&hb.connector.server_time,'v1.5 heartbeat com ack available+server_time');
   const ov15=await api('/api/gestao/overview','GET',null,g);const car15=ov15.dashboard.online.carros.find(c=>c.matricula===dMoto.user.matricula);
   assert(car15&&car15.connector&&car15.connector.category==='moto'&&car15.disponivel===true,'v1.5 Gestao pino matricula+disponivel+categoria/ack');
+  const ativo15=(ov15.dashboard.motoristas.ativos_lista||[]).find(a=>a.matricula===dMoto.user.matricula);assert(ativo15&&ativo15.name==='Motorista Moto Conector'&&ativo15.plate==='CON1A15'&&ativo15.city==='Rio Branco'&&ativo15.selo&&ativo15.selo.cor==='verde'&&(ov15.dashboard.motoristas.ativos_por_cidade||[]).some(c=>c.cidade==='Rio Branco'&&c.total>=1),'v1.5 Gestao relatorio ativos: visto verde+nome+placa+matricula+cidade: '+JSON.stringify(ativo15));
   const t0=Date.now();const ride15=(await api('/api/rides','POST',{category:'moto',origin:'Origem Conector',dest:'Destino Conector',olat:-9.97,olng:-67.81,dlat:-9.98,dlng:-67.82,payment_method:'dinheiro'},p15.token)).ride;
   assert(ride15.status==='chamando'&&ride15.driver,'v1.5 chamada vai ao motorista mapeado no radar');
   const seen15=await api('/api/rides/mine','GET',null,dMoto.token);const propMs=Date.now()-t0;
@@ -936,6 +937,7 @@ assert(htmlFocus.includes('class="categoryStrips"')&&htmlFocus.includes('#rideOp
   }finally{srv15b.kill()}
   await api('/api/driver/availability','POST',{online:false},dMoto.token);
   const app15=require('fs').readFileSync(require('path').join(__dirname,'..','public','index.html'),'utf8');
+  assert(app15.includes('gActiveDriversPanel')&&app15.includes('Relatório de motoristas ativos — nome, placa e matrícula')&&app15.includes("'ativos')")&&app15.includes('motoristas ativos (aprovados) — ver relatório'),'v1.5 Gestao area motoristas ativos clicavel abre relatorio');
   assert(app15.includes('driverServerAck')&&app15.includes('driverPresenceText')&&app15.includes('Sem confirmação do servidor')&&!app15.includes("driverOnlineKnown?'🟢 Online — aguardando chamada'"),'v1.5 tela motorista nunca diz online aguardando sem ack do servidor');
   const srv15=require('fs').readFileSync(require('path').join(__dirname,'..','server.js'),'utf8');
   assert(srv15.includes('releaseStaleDriverServices')&&srv15.includes('connectorAck')&&srv15.includes('other_category_online_count'),'v1.5 servidor conector/ack/ocupado velho/outra categoria');
