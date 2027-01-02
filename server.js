@@ -1619,7 +1619,7 @@ const GEOCODE_PHOTON=String(process.env.GEOCODE_PHOTON_URL||'https://photon.komo
 const GEOCODE_NOMINATIM=String(process.env.GEOCODE_NOMINATIM_URL||'https://nominatim.openstreetmap.org/search').replace(/\/+$/,'');
 const GEOCODE_REVERSE=String(process.env.GEOCODE_NOMINATIM_REVERSE_URL||'https://nominatim.openstreetmap.org/reverse').replace(/\/+$/,'');
 async function fetchJsonTimeout(url,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||4000);try{const r=await fetch(url,{signal:c.signal,headers:{Accept:'application/json','User-Agent':'UpTopBrasil/1.0 (autocomplete destino)'}});if(!r.ok)throw new Error('geocode '+r.status);return await r.json()}finally{clearTimeout(t)}}
-function photonSuggestItem(f){const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[];if(p.countrycode&&String(p.countrycode).toUpperCase()!=='BR')return null;const street=[p.street,p.housenumber].filter(Boolean).join(', '),title=p.name||street||p.city||p.district||'Local',uf=ufFromState(p.state),parts=[p.name?street:'',p.district,p.city,uf||p.state,p.postcode].filter(Boolean),display=[title,...parts].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');const lat=+c[1],lon=+c[0];return Number.isFinite(lat)&&Number.isFinite(lon)?{title,subtitle:parts.join(', '),display_name:display,lat,lon,city:p.city||'',state:p.state||'',uf,cep:p.postcode||'',kind:p.osm_value||p.type||p.osm_key||''}:null}
+function photonSuggestItem(f){const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[];if(p.countrycode&&String(p.countrycode).toUpperCase()!=='BR')return null;const street=[p.street,p.housenumber].filter(Boolean).join(', '),title=p.name||street||p.city||p.district||'Local',uf=ufFromState(p.state),parts=[p.name?street:'',p.district,p.city,uf||p.state,p.postcode].filter(Boolean),display=[title,...parts].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');const lat=+c[1],lon=+c[0];return Number.isFinite(lat)&&Number.isFinite(lon)?{title,subtitle:parts.join(', '),display_name:display,address:street,lat,lon,city:p.city||'',state:p.state||'',uf,cep:p.postcode||'',kind:p.osm_value||p.type||p.osm_key||''}:null}
 async function geocodeSuggest(q,lat,lon,current){
  q=String(q||'').replace(/^r\.?\s+/i,'Rua ').replace(/^av\.?\s+/i,'Avenida ').replace(/^rod\.?\s+/i,'Rodovia '); // R. Oiapoc = Rua Oiapoc (Photon nao acha abreviado)
  const hasGps=Number.isFinite(lat)&&Number.isFinite(lon);
@@ -1633,7 +1633,7 @@ async function geocodeSuggest(q,lat,lon,current){
  // cidade ou o CEP na pesquisa; sem isso, nunca sugerir/cobrar outra cidade.
  const bbox=hasGps?[lon-0.25,lat-0.22,lon+0.25,lat+0.22].map(x=>x.toFixed(6)).join(','):null;
  const photonSearch=async(query,mode)=>{const params=new URLSearchParams({q:query,limit:'12',lang:'default'});if(mode==='bbox'&&bbox){params.set('bbox',bbox);params.set('lat',lat);params.set('lon',lon)}if(mode==='bias'&&hasGps){params.set('lat',lat);params.set('lon',lon);params.set('zoom','16');params.set('location_bias_scale','0.25')}const j=await fetchJsonTimeout(GEOCODE_PHOTON+'?'+params,1500); /* Photon travado nao segura a lista */return(j.features||[]).map(photonSuggestItem).filter(Boolean)};
- const nominatimSearch=async(query,bounded)=>{const params=new URLSearchParams({q:query,format:'jsonv2',limit:'12',countrycodes:'br','accept-language':'pt-BR',addressdetails:'1'});if(bounded&&bbox){params.set('viewbox',bbox);params.set('bounded','1')}const j=await fetchJsonTimeout(GEOCODE_NOMINATIM+'?'+params,1200);return(Array.isArray(j)?j:[]).map(x=>{const a=x.address||{},title=x.name||a.road||String(x.display_name||'Local').split(',')[0],uf=ufFromState(a.state),parts=[a.road&&a.road!==title?a.road:'',a.suburb||a.neighbourhood,a.city||a.town||a.municipality,uf||a.state,a.postcode].filter(Boolean);return{title,subtitle:parts.join(', '),display_name:x.display_name,lat:+x.lat,lon:+x.lon,city:a.city||a.town||a.municipality||'',state:a.state||'',uf,cep:a.postcode||'',kind:x.type||x.class||''}}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon))};
+ const nominatimSearch=async(query,bounded)=>{const params=new URLSearchParams({q:query,format:'jsonv2',limit:'12',countrycodes:'br','accept-language':'pt-BR',addressdetails:'1'});if(bounded&&bbox){params.set('viewbox',bbox);params.set('bounded','1')}const j=await fetchJsonTimeout(GEOCODE_NOMINATIM+'?'+params,1200);return(Array.isArray(j)?j:[]).map(x=>{const a=x.address||{},roadLine=[a.road,a.house_number].filter(Boolean).join(', '),title=x.name||roadLine||String(x.display_name||'Local').split(',')[0],uf=ufFromState(a.state),city=a.city||a.town||a.municipality||'',parts=[roadLine&&normPlace(roadLine)!==normPlace(title)?roadLine:'',a.suburb||a.neighbourhood,city,uf||a.state,a.postcode].filter(Boolean),display=[title,...parts].filter((v,i,arr)=>v&&arr.findIndex(y=>normPlace(y)===normPlace(v))===i).join(', ');return{title,subtitle:parts.join(', '),display_name:display||x.display_name,address:roadLine,lat:+x.lat,lon:+x.lon,city,state:a.state||'',uf,cep:a.postcode||'',kind:x.type||x.class||''}}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lon))};
  const genericFull=['supermercado','mercado','hospital','farmacia','escola','padaria','restaurante','hotel','igreja','banco','posto de combustivel','shopping','upa'];const nqPrefix=normPlace(q);const searchQ=(['r','ru'].includes(nqPrefix)?'Rua':null)||(nqPrefix.length>=2&&genericFull.find(g=>g.startsWith(nqPrefix)&&g!==nqPrefix))||q; // 1.5 instantaneo desde primeiras letras: su/sup->supermercado, r/ru->Rua, farma->farmacia
  const localQuery=curCity?(searchQ+', '+curCity+(curState?', '+curState:'')):searchQ;
  const shortQuery=normPlace(q).length<=3;const jobs=hasGps?[photonSearch(searchQ,'bbox'),photonSearch(localQuery,'bias'),nominatimSearch(localQuery,true),photonSearch(searchQ,'nationwide'),...(shortQuery?[]:[nominatimSearch(searchQ,false)])]:[photonSearch(searchQ,'nationwide'),nominatimSearch(searchQ,false)]; // Nominatim tambem nas consultas curtas; tudo em paralelo
@@ -1668,19 +1668,85 @@ async function geocodeSuggest(q,lat,lon,current){
 
 // v54: destino digitado livre — geocodifica se der; sem coordenada, a chamada
 // segue só com o texto (motorista vê o destino, preço final pelo taxímetro).
+function destinationLabelParts(parts){
+ const out=[];
+ for(const raw of parts||[]){
+  const part=cleanText(raw,240);if(!part)continue;
+  const np=normPlace(part);
+  if(out.some(x=>{const nx=normPlace(x);return nx===np||nx.includes(np)}))continue;
+  for(let i=out.length-1;i>=0;i--)if(np.includes(normPlace(out[i])))out.splice(i,1);
+  out.push(part);
+ }
+ return cleanText(out.join(', '),240);
+}
+function isGenericDestinationLabel(label,city){
+ const n=normPlace(label);if(!n)return true;
+ const cityN=normPlace(city||'');
+ if(cityN&&n===cityN)return true;
+ // "São Miguel do Oeste, 89900-000, Brasil" / cidade + UF/CEP/país: genérico.
+ const rest=n.replace(/\b(brasil|brazil)\b/g,' ').replace(/\b\d{5} \d{3}\b/g,' ').replace(/\b\d{8}\b/g,' ')
+  .replace(/\b(ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\b/g,' ')
+  .replace(/\s+/g,' ').trim();
+ return !!cityN&&rest===cityN;
+}
+function destinationSpecificity(label,city){
+ const text=cleanText(label,240),n=normPlace(text);if(!n)return -100;
+ let score=Math.min(80,n.length);
+ if(isGenericDestinationLabel(text,city))score-=160;
+ if(/\b(rua|avenida|av|rodovia|estrada|travessa|alameda|praca|bairro|centro|hospital|mercado|supermercado|escola|hotel|restaurante|farmacia|posto|shopping|upa|rodoviaria|aeroporto)\b/.test(n))score+=45;
+ if(/,\s*\d{1,6}\b/.test(text))score+=25;
+ score+=(text.match(/,/g)||[]).length*8;
+ return score;
+}
+function canonicalDestinationLabel(b,dc){
+ b=b||{};dc=dc||{};
+ const city=cleanText(b.dest_city||dc.city||'',80);
+ const composed=destinationLabelParts([b.dest_title,b.dest_address,b.dest_subtitle||(isGenericDestinationLabel(b.dest,city)?b.dest:'')]);
+ const candidates=[b.dest_display_name,composed,b.dest,dc.display_name].map(x=>cleanText(x,240)).filter(Boolean);
+ if(!candidates.length)return 'Destino';
+ // Nome escolhido nunca é trocado por cidade/CEP/centroide genérico.
+ // Texto curto digitado ("Bonno") é completado pelo display real que o contém.
+ let best=candidates[0],bestScore=destinationSpecificity(best,city);
+ for(const candidate of candidates.slice(1)){
+  let score=destinationSpecificity(candidate,city);
+  const typed=normPlace(b.dest||'');
+  if(typed&&normPlace(candidate).includes(typed))score+=35;
+  if(score>bestScore){best=candidate;bestScore=score}
+ }
+ const title=cleanText(b.dest_title,120),address=cleanText(b.dest_address,160);
+ if(title&&!normPlace(best).includes(normPlace(title)))best=destinationLabelParts([title,address,best]);
+ else if(address&&!normPlace(best).includes(normPlace(address))&&!/,\s*\d{1,6}\b/.test(best))best=destinationLabelParts([best.split(',')[0],address,...best.split(',').slice(1)]);
+ return best;
+}
+async function resolveDestination(b){
+ const dc=await resolveDestCoords(b);
+ let label=canonicalDestinationLabel(b,dc);
+ const title=cleanText(b&&b.dest_title,120),kind=String((b&&b.dest_kind)||dc.kind||'').toLowerCase();
+ const specificIntent=!!title||/poi|amenity|shop|tourism|leisure|office|healthcare|address|street|road|residential|highway|restaurant|hospital|school|hotel|supermarket/.test(kind);
+ // Reverse só completa rua/bairro de local já escolhido; nunca apaga o nome
+ // escolhido nem transforma destino só-cidade em estabelecimento próximo.
+ if(specificIntent&&dc.lat!==null&&dc.lng!==null&&isGenericDestinationLabel(label,b&&b.dest_city||dc.city)){
+  try{
+   const rev=await Promise.race([geocodeReversePickup(dc.lat,dc.lng),new Promise(r=>setTimeout(()=>r(null),900))]);
+   if(rev&&rev.origin_label&&!isGenericDestinationLabel(rev.origin_label,rev.city))label=destinationLabelParts([title,rev.origin_label]);
+  }catch(e){}
+ }
+ return{...dc,display_name:label,dest_label:label};
+}
 async function resolveDestCoords(b){
- if(validGps(b.dlat,b.dlng))return{lat:+b.dlat,lng:+b.dlng,source:'lista'};
+ const selectedLabel=canonicalDestinationLabel(b,{});
+ if(validGps(b.dlat,b.dlng))return{lat:+b.dlat,lng:+b.dlng,source:'lista',display_name:selectedLabel,city:cleanText(b.dest_city,80),kind:cleanText(b.dest_kind,60)};
  const dest=cleanText(b.dest,240);
  if(dest){try{const list=await geocodeSuggest(dest,+b.olat,+b.olng,{city:b.origin_city||'',state:b.origin_state||'',uf:b.origin_uf||''});const x=(list||[])[0];if(x&&validGps(x.lat,x.lon)){
-  // 1.5 trava anti-absurdo (print 01:00): texto generico sem cidade/estado/CEP
-  // explicito nunca resolve destino longe (Upa -> UPA Foz do Iguacu, 279 km,
-  // R$ 898). Sem coordenada confiavel, segue texto livre p/ motorista e preco
-  // base/taximetro; cidade digitada (Manaus, Chapeco, UPA Foz do Iguacu) passa.
   const dist=validGps(b.olat,b.olng)?haversine(+b.olat,+b.olng,+x.lat,+x.lon):0;
   const nd=normPlace(dest),explicit=(x.city&&nd.includes(normPlace(x.city)))||(x.state&&nd.includes(normPlace(x.state)))||(x.cep&&nd.replace(/\D/g,'').length>=5&&String(x.cep).replace(/\D/g,'').startsWith(nd.replace(/\D/g,'').slice(0,5)));
   if(dist>40&&!explicit)return{lat:null,lng:null,source:'texto_sem_coordenada_distante',display_name:dest};
-  return{lat:+x.lat,lng:+x.lon,source:'geocode_texto',display_name:x.display_name}}}catch(e){}}
- return{lat:null,lng:null,source:'texto_sem_coordenada'};
+  // Centroide de cidade/CEP só vale se foi isso que o passageiro digitou.
+  const genericKind=/^(city|town|village|municipality|place|locality|postcode|region|state|country)$/i.test(String(x.kind||''));
+  const typedCityOnly=!!x.city&&(nd===normPlace(x.city)||nd===normPlace(x.title||'')||(nd.replace(/\D/g,'').length>=5&&x.cep&&String(x.cep).replace(/\D/g,'').startsWith(nd.replace(/\D/g,'').slice(0,5))));
+  if(genericKind&&!typedCityOnly)return{lat:null,lng:null,source:'texto_sem_coordenada_generica',display_name:dest,city:x.city||'',kind:x.kind||''};
+  return{lat:+x.lat,lng:+x.lon,source:'geocode_texto',display_name:canonicalDestinationLabel({...b,dest_city:b.dest_city||x.city},x),city:x.city||'',kind:x.kind||''}}}catch(e){}}
+ return{lat:null,lng:null,source:'texto_sem_coordenada',display_name:selectedLabel||dest};
 }
 // Cidade de um ponto (origem GPS): decide se o destino é outra cidade e
 // libera a opção Up Viagem na tela de chamada. Cache por coordenada arredondada.
@@ -1838,7 +1904,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&p==='/api/gestao/maps-key'){return send(res,410,{error:'Chave de mapa removida: o Up Top usa o mapa Mapa/3D dentro do aplicativo, sem chave nem faturamento.'})}
   if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver','restaurant','gestao'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon,{city:u.searchParams.get('city')||'',state:u.searchParams.get('state')||'',uf:u.searchParams.get('uf')||''})})}
   if(req.method==='GET'&&p==='/api/geocode/reverse'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return send(res,400,{error:'Ligue o GPS para identificar sua cidade.'});const rev=await geocodeReversePickup(lat,lon);const c=await withIbgeCode({city:rev.city,uf:rev.state});return send(res,200,{city:c?c.city:'',state:rev.state||'',uf:c?c.uf||'':'',city_code:c?c.code||null:null,cep:rev.cep||'',origin_label:rev.origin_label||'',pickup_source:rev.pickup_source||'gps',pickup_lat:lat,pickup_lng:lon})}
-  if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0,straight_km:null,duration_min:null,distance_source:'destino_texto_sem_coordenada'};const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;let originCity=null;try{originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let avail=null;try{avail=availabilitySummary(+b.olat,+b.olng,undefined,originCity,true)}catch(e){avail={available_count:0,drivers:[]}}const out={...serverTime(),availability:avail,route,dest_lat:dc.lat,dest_lng:dc.lng,dest_display_name:dc.display_name||null,dest_source:dc.source||null,dest_text_only:dc.lat===null}; // v81: estimate nunca falha por cidade/disponibilidade; preço sempre calcula
+  if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});const dc=await resolveDestination(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0,straight_km:null,duration_min:null,distance_source:'destino_texto_sem_coordenada'};const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;let originCity=null;try{originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let avail=null;try{avail=availabilitySummary(+b.olat,+b.olng,undefined,originCity,true)}catch(e){avail={available_count:0,drivers:[]}}const out={...serverTime(),availability:avail,route,dest_lat:dc.lat,dest_lng:dc.lng,dest_display_name:dc.display_name||null,dest_source:dc.source||null,dest_text_only:dc.lat===null}; // v81: estimate nunca falha por cidade/disponibilidade; preço sempre calcula
 const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.uid);const cbBal=money((passCb&&passCb.cashback)||0);for(const c of(cat?[cat]:cats)){const full=price(c,km),disc=money(Math.min(cbBal,full*0.05,30));out[c]={km,price:full,price_full:full,cashback_discount:disc,price_pay:money(full-disc),duration_min:route.duration_min,distance_source:route.distance_source,straight_km:route.straight_km}}out.cashback_balance=cbBal;return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);const name=cleanText(b.name,120),phone=normPhone(b.phone),loc=passengerCityInput(b);
     if(!name||!loc.city||phone.length<10||phone.length>11)return send(res,400,{error:'Informe só nome, cidade e celular com DDD. Passageiro não precisa de CPF, matrícula nem senha.'});
@@ -2197,11 +2263,11 @@ const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.u
     if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida. A chamada é pelo GPS: de 0 a 15 segundos até 2 km, de 15 a 30 segundos até 5 km e de 30 segundos até 2 minutos (tempo máximo) até 15 km.'});
     if(!cleanText(b.dest,240))return send(res,400,{error:'Digite o destino para chamar.'});
     const payMethod=paymentMethod(b.payment_method);if(!payMethod)return send(res,400,{error:'Escolha a forma de pagamento: cartão, dinheiro ou Pix.'});
-    const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0};const km=route.km;const est=price(b.category,km);
+    const dc=await resolveDestination(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0};const km=route.km;const est=price(b.category,km);
     let originCity=null;try{originCity=await savePassengerCurrentCity(s.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let ridePartner=null; // v81: chamada não trava por geocode de cidade
 if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(+b.partner_id);if(!ridePartner)return send(res,400,{error:'Parceiro Up Top não encontrado/ativo.'})}
     const trustedCode=String(b.trusted_driver_code||b.preferred_driver_code||b.confianca_codigo||b.motorista_confianca||'').trim();const trustedDriver=trustedCode?trustedDriverByCode(trustedCode):null;if(trustedCode&&!trustedDriver)return send(res,400,{error:'Link de motorista de confiança não encontrado. Confira o link ou peça um novo ao motorista.'});
-    const originLabel=await resolvePickupOrigin(b.origin,+b.olat,+b.olng);const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,partner_id,preferred_driver_id,origin_city,origin_uf,origin_city_code,call_round,call_cycle,call_cycle_started_at,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(s.uid,b.category,'buscando',originLabel,cleanText(b.dest,240),+b.olat,+b.olng,dc.lat,dc.lng,money(km),est,'[]',ridePartner?ridePartner.id:null,trustedDriver?trustedDriver.id:null,originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,1,1,now(),payMethod,now());
+    const originLabel=await resolvePickupOrigin(b.origin,+b.olat,+b.olng);const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,partner_id,preferred_driver_id,origin_city,origin_uf,origin_city_code,call_round,call_cycle,call_cycle_started_at,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(s.uid,b.category,'buscando',originLabel,dc.display_name,+b.olat,+b.olng,dc.lat,dc.lng,money(km),est,'[]',ridePartner?ridePartner.id:null,trustedDriver?trustedDriver.id:null,originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,1,1,now(),payMethod,now());
     let ride=db.prepare('SELECT * FROM rides WHERE id=?').get(info.lastInsertRowid);recordRideEvent(ride,'chamada_criada',{actor_role:'passageiro',actor_id:s.uid,lat:+b.olat,lng:+b.olng,passenger_lat:+b.olat,passenger_lng:+b.olng});ride=await nextDriver(ride,{restart:true});if(['buscando','sem_motorista'].includes(ride.status)&&!ride.driver_id)notifyOfflineDriversForRide(ride).catch(e=>console.error('[push motorista]',e.message));const round=rideCallRound(ride);return idemSend(req,res,'passenger:'+s.uid+':ride-create',b,201,{...serverTime(),availability:availabilitySummary(+b.olat,+b.olng,b.category,originCity),ride:pubRide(ride,false,'passenger'),note:ride.driver_id?('Chamando na '+round+'ª rodada o motorista livre mais próximo pelas vias em até '+callRoundMaxKm(round)+' km de você ('+cityLabel(originCity)+' e cidade vizinha dentro do raio).'):('Nenhum motorista livre em até 15 km de '+cityLabel(originCity)+' agora. A chamada fica aguardando nesse raio — de 0 a 15 segundos até 2 km, 15 a 30 segundos até 5 km, 30 segundos até 2 minutos (tempo máximo) até 15 km, nunca além nem em região distante.')})}
   if(req.method==='GET'&&p==='/api/rides/mine'){await processRideCalls();let rows;
     if(s.role==='passenger')rows=db.prepare('SELECT * FROM rides WHERE passenger_id=? ORDER BY id DESC LIMIT 30').all(s.uid);
@@ -2216,9 +2282,9 @@ if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND s
     if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para agendar.'});if(!cleanText(b.dest,240))return send(res,400,{error:'Digite o destino para agendar.'});
     const payMethod=paymentMethod(b.payment_method);if(!payMethod)return send(res,400,{error:'Escolha a forma de pagamento: cartão, dinheiro ou Pix.'});
     const cat=getSet('fares')[b.category]?b.category:'economico';
-    const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0};const km=route.km;
+    const dc=await resolveDestination(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0};const km=route.km;
     const originCity=await savePassengerCurrentCity(s.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code});const info=db.prepare('INSERT INTO scheduled_rides(passenger_id,category,origin,dest,olat,olng,dlat,dlng,est_km,est_price,scheduled_at,status,origin_city,origin_uf,origin_city_code,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .run(s.uid,cat,await resolvePickupOrigin(b.origin,+b.olat,+b.olng),cleanText(b.dest,240),+b.olat,+b.olng,dc.lat,dc.lng,money(km),price(cat,km),when.toISOString(),'agendada',originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,payMethod,now());
+      .run(s.uid,cat,await resolvePickupOrigin(b.origin,+b.olat,+b.olng),dc.display_name,+b.olat,+b.olng,dc.lat,dc.lng,money(km),price(cat,km),when.toISOString(),'agendada',originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,payMethod,now());
     const x=db.prepare('SELECT * FROM scheduled_rides WHERE id=?').get(info.lastInsertRowid);
     return idemSend(req,res,'passenger:'+s.uid+':scheduled-create',b,201,{...serverTime(),scheduled_ride:pubScheduledRide(x),note:'Viagem agendada e guardada no servidor. Na hora, com sua permissão, o aplicativo vibra/chama você; ao aceitar, seu GPS aciona o motorista livre mais próximo.'})}
   if(req.method==='GET'&&p==='/api/scheduled-rides/mine'){if(s.role!=='passenger')return send(res,403,{error:'Só passageiro.'});processScheduledRides();
@@ -2273,8 +2339,8 @@ if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND s
       if(s.role!=='driver'||ride.driver_id!==s.uid)return send(res,403,{error:'Só o motorista da corrida pode editar o destino.'});
       if(!['aceita','em_viagem'].includes(ride.status))return send(res,409,{error:'Destino só pode ser editado depois do aceite e antes de finalizar.'});
       const dest=String(b.dest||'').trim().slice(0,240);
-      if(!dest)return send(res,400,{error:'Digite o novo destino.'});const dc=await resolveDestCoords({dest,dlat:b.dlat,dlng:b.dlng,olat:ride.olat,olng:ride.olng});
-      const drv=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);
+      if(!dest)return send(res,400,{error:'Digite o novo destino.'});const dc=await resolveDestination({dest,dlat:b.dlat,dlng:b.dlng,olat:ride.olat,olng:ride.olng,dest_title:b.dest_title,dest_address:b.dest_address,dest_subtitle:b.dest_subtitle,dest_display_name:b.dest_display_name,dest_city:b.dest_city,dest_kind:b.dest_kind});
+      const destLabel=dc.display_name||dest;const drv=db.prepare('SELECT * FROM drivers WHERE id=?').get(s.uid);
       const inTrip=ride.status==='em_viagem';
       const fromLat=inTrip&&validGps(drv&&drv.lat,drv&&drv.lng)?+drv.lat:+ride.olat;
       const fromLng=inTrip&&validGps(drv&&drv.lat,drv&&drv.lng)?+drv.lng:+ride.olng;
@@ -2287,10 +2353,10 @@ if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND s
       const category=otherCity?'viagem':ride.category;
       const estPrice=price(category,estKm);
       db.prepare('UPDATE rides SET dest=?,dlat=?,dlng=?,est_km=?,est_price=?,category=?,destination_updated_at=?,destination_updated_by=? WHERE id=?')
-        .run(dest,dc.lat,dc.lng,estKm,estPrice,category,now(),'motorista',id);
+        .run(destLabel,dc.lat,dc.lng,estKm,estPrice,category,now(),'motorista',id);
       db.prepare('INSERT INTO messages(ride_id,sender,sender_id,text,kind,created_at) VALUES(?,?,?,?,?,?)')
-        .run(id,'sistema',0,'Destino alterado pelo motorista para: '+dest+'. Nova distância estimada: '+fmtKmBR(estKm)+' · valor estimado: '+fmtMoneyBR(estPrice)+' ('+(CAT_LABELS[category]||category)+').','text',now());
-      recordRideEvent(id,'destino_alterado',{actor_role:'motorista',actor_id:s.uid,note:dest});const updated=db.prepare('SELECT * FROM rides WHERE id=?').get(id);
+        .run(id,'sistema',0,'Destino alterado pelo motorista para: '+destLabel+'. Nova distância estimada: '+fmtKmBR(estKm)+' · valor estimado: '+fmtMoneyBR(estPrice)+' ('+(CAT_LABELS[category]||category)+').','text',now());
+      recordRideEvent(id,'destino_alterado',{actor_role:'motorista',actor_id:s.uid,note:destLabel});const updated=db.prepare('SELECT * FROM rides WHERE id=?').get(id);
       return send(res,200,{ride:pubRide(updated,false,'driver'),route:{km:route.km,driven_km:drivenKm,est_km:estKm,est_price:estPrice,duration_min:route.duration_min,distance_source:route.distance_source},note:'Destino atualizado e sincronizado com passageiro e Gestão. Rota e preço recalculados pelas regras vigentes.'})}
     if(act==='accept'){const graceAccept=s.role==='driver'&&['chamando','sem_motorista'].includes(ride.status)&&acceptGraceValid(ride,s.uid,b);if(s.role!=='driver'||(ride.driver_id!==s.uid&&!graceAccept)||!['chamando','sem_motorista'].includes(ride.status))return send(res,403,{error:'Chamada não é sua.'});
       ride=expireStaleRideCall(ride);if(ride.status!=='chamando')return send(res,409,{error:'Chamada encerrada por tempo de espera.',ride:pubRide(ride,false,s)});
