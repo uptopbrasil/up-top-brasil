@@ -194,6 +194,65 @@ const pixNoConfirm=await api('/api/gestao/platform-pix','POST',{pix_key:'platafo
  const sil=(await api('/api/rides/'+rideSilence.id+'/silence','POST',{},d1.token));assert(sil.silenced&&sil.ride.driver.name==='Motorista Dois','silenciar não recusa: para o alerta e chama o próximo sem contar recusa');
  const silBack=(await api('/api/rides/'+rideSilence.id+'/reject','POST',{},d2.token)).ride;assert(silBack.driver.name==='Motorista Um','se o próximo não aceitar, a chamada volta para quem silenciou poder aceitar');
  const silCancel=(await api('/api/rides/'+rideSilence.id+'/cancel','POST',{},p.token)).ride;assert(!silCancel.pagamento.taxa_cancelamento,'cancelar antes do aceite nao cobra taxa');
+
+ // 1.5 motorista de confiança: link próprio /confianca/CODIGO por motorista.
+ const d2me=(await api('/api/driver/me','GET',null,d2.token)).user;
+ assert(d2me.trusted_link_code&&d2me.matricula&&d2me.trusted_link.endsWith('/confianca/'+d2me.matricula+'-'+d2me.trusted_link_code),'confianca: link proprio direcionado a matricula daquele motorista '+d2me.trusted_link);
+ const pubTrusted=await api('/api/public/trusted-driver/'+d2me.matricula+'-'+d2me.trusted_link_code);
+ assert(pubTrusted.trusted_driver.first_name==='Motorista'&&pubTrusted.trusted_driver.category==='economico'&&pubTrusted.trusted_driver.city==='São Miguel do Oeste'&&pubTrusted.trusted_driver.matricula===d2me.matricula&&pubTrusted.max_km===15,'confianca: link publico resolve primeiro nome/categoria/cidade');
+ assert(!('phone' in pubTrusted.trusted_driver)&&!('cpf' in pubTrusted.trusted_driver)&&!JSON.stringify(pubTrusted).includes('49922222222')&&!JSON.stringify(pubTrusted).includes('10206869525'),'confianca: link publico sem telefone/CPF do motorista');
+ let trustedWrongMatricula=false;try{await api('/api/public/trusted-driver/'+(d2me.matricula+999)+'-'+d2me.trusted_link_code)}catch(e){trustedWrongMatricula=true}assert(trustedWrongMatricula,'confianca: matricula diferente no link nao resolve para outro motorista');
+ const htmlTrusted=fs.readFileSync(__dirname+'/../public/index.html','utf8');
+ assert(htmlTrusted.includes('trustedDriverBanner')&&htmlTrusted.includes('Motorista de confiança:')&&htmlTrusted.includes('motorista livre mais próximo')&&htmlTrusted.includes("driverMenuOpen('confianca')")&&htmlTrusted.includes('shareDriverTrustedLink')&&htmlTrusted.includes('Enviar no WhatsApp')&&htmlTrusted.includes('trusted_driver_code:trustedDriverCodeFromUrl()'),'confianca: passageiro ve aviso claro e motorista copia/compartilha/WhatsApp no menu');
+ const trustedRide=async()=> (await api('/api/rides','POST',{category:'economico',payment_method:'dinheiro',origin:'Origem GPS',dest:'Destino Confianca',olat:-26.72,olng:-53.52,dlat:-26.75,dlng:-53.55,trusted_driver_code:d2me.matricula+'-'+d2me.trusted_link_code},p.token)).ride;
+ await api('/api/driver/availability','POST',{online:true,lat:-26.7201,lng:-53.5201},d1.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.63,lng:-53.52},d2.token); // ~10 km: fora das faixas 2/5, dentro de 15
+ const rideTrusted=await trustedRide();
+ assert(rideTrusted.status==='chamando'&&rideTrusted.driver.name==='Motorista Dois'&&rideTrusted.trusted_driver_called===true&&rideTrusted.trusted_driver.first_name==='Motorista','confianca <=15km: chama o de confianca primeiro, mesmo havendo outro mais perto e fora da faixa 2/5km');
+ await api('/api/rides/'+rideTrusted.id+'/cancel','POST',{},p.token);
+ // Mesmo ponto de localização (distância 0): amigo ao lado do motorista
+ // abre o link, cadastra/entra e chama — não bloqueia por mesmo GPS.
+ await api('/api/driver/availability','POST',{online:true,lat:-26.72,lng:-53.52},d2.token); // exatamente o embarque do passageiro
+ const rideTrustedSamePoint=await trustedRide();
+ assert(rideTrustedSamePoint.status==='chamando'&&rideTrustedSamePoint.driver.name==='Motorista Dois'&&rideTrustedSamePoint.trusted_driver_called===true,'confianca mesmo ponto/distancia 0: passageiro ao lado do motorista chama esse motorista pelo link da matricula');
+ await api('/api/rides/'+rideTrustedSamePoint.id+'/cancel','POST',{},p.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.52,lng:-53.52},d2.token); // ~22 km > 15
+ const rideTrustedFar=await trustedRide();
+ assert(rideTrustedFar.status==='chamando'&&rideTrustedFar.driver.name==='Motorista Um'&&rideTrustedFar.trusted_driver_called===false&&rideTrustedFar.call.round===1&&rideTrustedFar.call.radius_km===2&&rideTrustedFar.call.radar_started_at,'confianca >15km: nao chama o de confianca, fallback radar recomeca do 2km no mais proximo (nao na central)');
+ await api('/api/rides/'+rideTrustedFar.id+'/cancel','POST',{},p.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.63,lng:-53.52},d2.token);
+ await api('/api/driver/availability','POST',{online:false},d2.token);
+ const rideTrustedOff=await trustedRide();
+ assert(rideTrustedOff.status==='chamando'&&rideTrustedOff.driver.name==='Motorista Um'&&rideTrustedOff.call.round===1&&rideTrustedOff.call.radius_km===2,'confianca offline: fallback radar recomeca do 2km no mais proximo');
+ await api('/api/rides/'+rideTrustedOff.id+'/cancel','POST',{},p.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.63,lng:-53.52},d2.token);
+ const rideTrustedRej=await trustedRide();
+ assert(rideTrustedRej.driver.name==='Motorista Dois','confianca recusa: primeiro cai nele');
+ const rideTrustedRejNext=(await api('/api/rides/'+rideTrustedRej.id+'/reject','POST',{},d2.token)).ride;
+ assert(rideTrustedRejNext.status==='chamando'&&rideTrustedRejNext.driver.name==='Motorista Um'&&rideTrustedRejNext.call.round===1&&rideTrustedRejNext.call.radius_km===2&&rideTrustedRejNext.call.elapsed_seconds<15,'confianca recusou: fallback radar recomeca do 2km (0-15s), depois 5km, ate 15km maximo');
+ await api('/api/rides/'+rideTrustedRej.id+'/cancel','POST',{},p.token);
+ // Fallback nao pula faixa: so havendo motorista a ~3km, apos a recusa do
+ // de confianca ele NAO e chamado de imediato (faixa inicial e 2km).
+ await api('/api/driver/availability','POST',{online:true,lat:-26.693,lng:-53.52},d1.token); // ~3 km
+ const rideTrustedBand=await trustedRide();
+ assert(rideTrustedBand.driver.name==='Motorista Dois','confianca faixa: primeiro cai nele');
+ const rideTrustedBandNext=(await api('/api/rides/'+rideTrustedBand.id+'/reject','POST',{},d2.token)).ride;
+ assert(rideTrustedBandNext.status==='sem_motorista'&&!rideTrustedBandNext.driver&&rideTrustedBandNext.call.round===1&&rideTrustedBandNext.call.radius_km===2,'confianca recusou: motorista a 3km nao entra na faixa inicial de 2km do fallback');
+ await api('/api/driver/availability','POST',{online:true,lat:-26.7201,lng:-53.5201},d1.token);
+ const rideTrustedBandNear=(await api('/api/rides/mine','GET',null,p.token)).rides.find(r=>r.id===rideTrustedBand.id);
+ assert(rideTrustedBandNear&&rideTrustedBandNear.status==='chamando'&&rideTrustedBandNear.driver.name==='Motorista Um'&&rideTrustedBandNear.call.round===1,'confianca fallback faixa 2km: motorista dentro de 2km e chamado');
+ await api('/api/rides/'+rideTrustedBand.id+'/cancel','POST',{},p.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.7201,lng:-53.5201},d1.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.63,lng:-53.52},d2.token);
+ const rideTrustedTimeout=await trustedRide();
+ assert(rideTrustedTimeout.driver.name==='Motorista Dois','confianca timeout: primeiro cai nele');
+ await new Promise(r=>setTimeout(r,16500));
+ const rideTrustedTimeoutNext=(await api('/api/rides/mine','GET',null,p.token)).rides.find(r=>r.id===rideTrustedTimeout.id);
+ assert(rideTrustedTimeoutNext&&rideTrustedTimeoutNext.status==='chamando'&&rideTrustedTimeoutNext.driver.name==='Motorista Um'&&rideTrustedTimeoutNext.call.round===1&&rideTrustedTimeoutNext.call.radius_km===2&&rideTrustedTimeoutNext.call.elapsed_seconds<15&&rideTrustedTimeoutNext.call.radar_started_at,'confianca nao aceitou em 15s: tempo dele nao pula faixa, fallback radar recomeca do 2km');
+ await api('/api/rides/'+rideTrustedTimeout.id+'/cancel','POST',{},p.token);
+ // restaura posicoes p/ testes seguintes (d1 mais perto, d2 perto)
+ await api('/api/driver/availability','POST',{online:true,lat:-26.7201,lng:-53.5201},d1.token);
+ await api('/api/driver/availability','POST',{online:true,lat:-26.721,lng:-53.521},d2.token);
  const ride=(await api('/api/rides','POST',{category:'economico',origin:'Origem GPS',dest:'Destino',olat:-26.72,olng:-53.52,dlat:-26.75,dlng:-53.55},p.token)).ride;assert(!('split' in ride)&&!('driver_share' in ride)&&!('platform_share' in ride)&&!('guarantee' in ride)&&!('legal_share' in ride)&&ride.est_price>0,'passageiro vê valor da viagem, sem divisão interna');
  assert(ride.status==='chamando'&&ride.driver.name==='Motorista Um','chama motorista livre mais próximo');
  const pCallView=(await api('/api/rides/'+ride.id,'GET',null,p.token)).ride;
