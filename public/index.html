@@ -1684,7 +1684,7 @@ async function fetchDestSuggest(q,signal,opts){
  const role=opts.role||(localStorage.mode==='driver'?'driver':'passenger');
  const context=opts.context||role;
  const proximity=opts.proximity||pos||null;
- const curCity=(role==='passenger'&&proximity&&typeof originCity==='function')?await originCity().catch(()=>({city:'',state:''})):{city:'',state:''}; /* 1.5 perimetro urbano cidade atual GPS */
+ const curCity=(role==='passenger'&&proximity&&typeof originCityCache!=='undefined'&&originCityCache)?originCityCache:{city:'',state:''};if(role==='passenger'&&proximity&&typeof originCity==='function'&&!curCity.city)originCity().catch(()=>{}); /* 1.5 perimetro urbano cidade atual GPS; nao bloqueia digitacao esperando reverse */
  // 1) Mapbox Search Box (modelo original): sugestões em português, Brasil,
  //    perto do GPS/centro do mapa. Coordenadas só no retrieve ao escolher.
  if(role!=='passenger'&&typeof mapboxSearchSuggest==='function'){ /* passageiro: servidor local primeiro, perimetro urbano garantido */
@@ -1724,7 +1724,7 @@ function destSearch(){
  $('dlat').value='';$('dlng').value='';hideRideOptions();if(hadDest)drawMap();updateFindDriverBtn();
  if(q.length<1){renderDestSuggest([]);updateFindDriverBtn();return}
  const mapboxKnown=typeof mapboxState!=='undefined'&&mapboxState.configured&&mapboxState.enabled&&!mapboxState.failed;
- const local=mapboxKnown?[]:localDestMatches(q),cached=mapboxKnown?null:cachedDest(q);
+ const local=localDestMatches(q),cached=cachedDest(q); // cache/recentes instantaneos a cada letra, mesmo com Mapbox
  const instant=filterDestUrbanPerimeter(mergeDest(local,cached||[]),q,originCityCache||{city:'',state:''});
  renderDestSuggest(instant,instant.length?'':'Buscando endereços perto de você…');if(q.length>=2){$('rideOptions').classList.remove('hidden');renderCategoryOptions(null,false);renderRideConfirm(null,'');clearTimeout(window._destPriceTimer);window._destPriceTimer=setTimeout(()=>{if($('dest').value.trim().length>=3)showRideOptions({free_text:true,display_name:$('dest').value.trim()})},300) /* v76 etiqueta verde simultânea ao digitar destino */} // v54: digitou Para onde vamos, abre painel Up Moto/Economic/Executive com preço à direita
  // Debounce mínimo: só agrupa teclas quase simultâneas; 1 letra já busca.
@@ -1741,7 +1741,7 @@ function destSearch(){
    if(seq!==destSeq||e.name==='AbortError')return;
    if(!instant.length)renderDestSuggest([],'Pode chamar assim mesmo com o destino digitado.');updateFindDriverBtn();
   }
- },120);
+ },40); // debounce minimo 40ms: cada letra atualiza simultaneamente
 }
 
 // Botão visível ao digitar: não depende de achar/tocar a sugestão sob o teclado.
