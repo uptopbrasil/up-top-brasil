@@ -1517,13 +1517,68 @@ async function resolveDestCoords(b){
 // Cidade de um ponto (origem GPS): decide se o destino é outra cidade e
 // libera a opção Up Viagem na tela de chamada. Cache por coordenada arredondada.
 const REVERSE_CACHE=new Map();
+const PICKUP_CACHE=new Map();
+/* 1.5 embarque exato (Cleilton 02/01/2027): onde a pessoa pede o carro é o
+   ponto de embarque. As coordenadas GPS gravadas NUNCA mudam; o reverse só
+   dá o NOME do ponto: estabelecimento/POI confiável bem perto primeiro
+   (nome + rua/número/cidade), senão a rua. Nunca mover o pino para a rua
+   nem para o centroide do estabelecimento. */
+function pickupLabelParts(name,street,number,district,city,uf){
+ const streetLine=[street,number].filter(Boolean).join(', ');
+ const parts=[name,streetLine,district,city,uf].filter(Boolean);
+ return parts.filter((v,i,a)=>a.findIndex(x=>normPlace(x)===normPlace(v))===i).join(', ');
+}
+async function geocodeReversePickup(lat,lon){
+ const key=lat.toFixed(5)+','+lon.toFixed(5),hit=PICKUP_CACHE.get(key);
+ if(hit&&Date.now()-hit.t<GEOCODE_TTL)return hit.pickup;
+ const candidates=[];let streetFallback=null,cityInfo={city:'',state:'',cep:''};
+ const nominatimJob=(async()=>{
+  const params=new URLSearchParams({lat,lon,format:'jsonv2',zoom:'18',addressdetails:'1',namedetails:'1','accept-language':'pt-BR'});
+  const j=await fetchJsonTimeout(GEOCODE_REVERSE+'?'+params,1800),a=(j&&j.address)||{};
+  const city=a.city||a.town||a.municipality||a.village||'',state=a.state||'',uf=ufFromState(state);
+  cityInfo={city,state,cep:a.postcode||''};
+  const street=a.road||a.pedestrian||a.footway||a.path||'',number=a.house_number||'';
+  if(street)streetFallback={label:pickupLabelParts('',street,number,a.suburb||a.neighbourhood||'',city,uf),source:'rua'};
+  const poiName=(j&&j.namedetails&&j.namedetails.name)||a.amenity||a.shop||a.tourism||a.leisure||a.office||a.healthcare||a.building||j.name||'';
+  const cls=String((j&&j.class)||''),typ=String((j&&j.type)||'');
+  const dist=(j&&Number.isFinite(+j.lat)&&Number.isFinite(+j.lon))?haversine(lat,lon,+j.lat,+j.lon)*1000:null;
+  if(poiName&&normPlace(poiName)!==normPlace(street)&&normPlace(poiName)!==normPlace(city)&&!['highway','place','boundary','waterway','natural'].includes(cls)&&(dist===null||dist<=150))
+   candidates.push({dist:dist===null?999:dist,label:pickupLabelParts(poiName,street,number,a.suburb||a.neighbourhood||'',city,uf),source:'estabelecimento'});
+ })();
+ const photonReverseUrl=GEOCODE_PHOTON.replace(/api\/?$/,'reverse');
+ const photonJob=(async()=>{
+  const params=new URLSearchParams({lat,lon,limit:'5',lang:'default'});
+  const j=await fetchJsonTimeout(photonReverseUrl+'?'+params,1800);
+  for(const f of (j.features||[])){
+   const p=f.properties||{},c=(f.geometry&&f.geometry.coordinates)||[];
+   if(p.countrycode&&String(p.countrycode).toUpperCase()!=='BR')continue;
+   const dist=(Number.isFinite(+c[1])&&Number.isFinite(+c[0]))?haversine(lat,lon,+c[1],+c[0])*1000:null;
+   const city=p.city||'',uf=ufFromState(p.state);
+   if(!cityInfo.city&&city)cityInfo={city,state:p.state||'',cep:p.postcode||''};
+   if(!streetFallback&&p.street)streetFallback={label:pickupLabelParts('',p.street,p.housenumber||'',p.district||'',city,uf),source:'rua'};
+   const poiKeys=['amenity','shop','tourism','leisure','office','healthcare','craft','historic','public_transport','railway','aeroway','building'];
+   if(p.name&&poiKeys.includes(String(p.osm_key||''))&&normPlace(p.name)!==normPlace(p.street||'')&&(dist===null||dist<=150))
+    candidates.push({dist:dist===null?999:dist,label:pickupLabelParts(p.name,p.street||'',p.housenumber||'',p.district||'',city,uf),source:'estabelecimento'});
+  }
+ })();
+ await Promise.allSettled([nominatimJob,photonJob]);
+ candidates.sort((a,b)=>a.dist-b.dist);
+ const best=candidates[0]||streetFallback;
+ const pickup={...cityInfo,origin_label:best?best.label:'',pickup_source:best?best.source:'gps',pickup_lat:lat,pickup_lng:lon};
+ PICKUP_CACHE.set(key,{t:Date.now(),pickup});while(PICKUP_CACHE.size>300)PICKUP_CACHE.delete(PICKUP_CACHE.keys().next().value);
+ return pickup;
+}
+async function resolvePickupOrigin(origin,lat,lon){
+ const text=cleanText(origin,240);
+ if(text&&!/^(minha localiza[cç][aã]o gps|origem gps|localiza[cç][aã]o atual)$/i.test(text))return text;
+ try{const rev=await geocodeReversePickup(+lat,+lon);if(rev.origin_label)return rev.origin_label}catch(e){}
+ return text||'Minha localização GPS';
+}
 async function geocodeReverseCity(lat,lon){
  const key=lat.toFixed(3)+','+lon.toFixed(3),hit=REVERSE_CACHE.get(key);
  if(hit&&Date.now()-hit.t<GEOCODE_TTL)return hit.city;
  let city={city:'',state:'',cep:''};
- try{const params=new URLSearchParams({lat,lon,format:'jsonv2',zoom:'18','accept-language':'pt-BR'});
-  const j=await fetchJsonTimeout(GEOCODE_REVERSE+'?'+params,4500),a=(j&&j.address)||{};
-  city={city:a.city||a.town||a.municipality||a.village||'',state:a.state||'',cep:a.postcode||''}}catch(e){}
+ try{const rev=await geocodeReversePickup(lat,lon);city={city:rev.city||'',state:rev.state||'',cep:rev.cep||''}}catch(e){}
  REVERSE_CACHE.set(key,{t:Date.now(),city});while(REVERSE_CACHE.size>300)REVERSE_CACHE.delete(REVERSE_CACHE.keys().next().value);
  return city;
 }
@@ -1613,7 +1668,7 @@ const staticCache=new Map(); const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&p==='/api/maps/config'){return send(res,200,{provider:mapboxStatus().enabled?'mapbox':'openstreetmap_3d',map_modes:['mapa','3d'],map_3d:true,api_key_required:false,mapbox:mapboxStatus(),fallback:'OpenStreetMap/MapLibre',places:false})}
   if(req.method==='POST'&&p==='/api/gestao/maps-key'){return send(res,410,{error:'Chave de mapa removida: o Up Top usa o mapa Mapa/3D dentro do aplicativo, sem chave nem faturamento.'})}
   if(req.method==='GET'&&p==='/api/geocode/suggest'){const sess=session(req);if(!sess||!['passenger','driver','restaurant','gestao'].includes(sess.role))return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const q=String(u.searchParams.get('q')||'').trim().slice(0,120);if(q.length<1)return send(res,200,{suggestions:[]});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));return send(res,200,{suggestions:await geocodeSuggest(q,lat,lon,{city:u.searchParams.get('city')||'',state:u.searchParams.get('state')||'',uf:u.searchParams.get('uf')||''})})}
-  if(req.method==='GET'&&p==='/api/geocode/reverse'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return send(res,400,{error:'Ligue o GPS para identificar sua cidade.'});const rev=await geocodeReverseCity(lat,lon);const c=await withIbgeCode({city:rev.city,uf:rev.state});return send(res,200,{city:c?c.city:'',state:rev.state||'',uf:c?c.uf||'':'',city_code:c?c.code||null:null,cep:rev.cep||''})}
+  if(req.method==='GET'&&p==='/api/geocode/reverse'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const lat=parseFloat(u.searchParams.get('lat')),lon=parseFloat(u.searchParams.get('lon'));if(!Number.isFinite(lat)||!Number.isFinite(lon))return send(res,400,{error:'Ligue o GPS para identificar sua cidade.'});const rev=await geocodeReversePickup(lat,lon);const c=await withIbgeCode({city:rev.city,uf:rev.state});return send(res,200,{city:c?c.city:'',state:rev.state||'',uf:c?c.uf||'':'',city_code:c?c.code||null:null,cep:rev.cep||'',origin_label:rev.origin_label||'',pickup_source:rev.pickup_source||'gps',pickup_lat:lat,pickup_lng:lon})}
   if(req.method==='POST'&&p==='/api/estimate'){const sess=session(req);if(!sess||sess.role!=='passenger')return send(res,401,{error:'Entre ou faça o primeiro cadastro.'});const b=await body(req);if(!validGps(b.olat,b.olng))return send(res,400,{error:'GPS obrigatório do passageiro: ligue o GPS/localização para pedir a corrida.'});const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0,straight_km:null,duration_min:null,distance_source:'destino_texto_sem_coordenada'};const km=route.km;const cats=Object.keys(getSet('fares'));const cat=cats.includes(b.category)?b.category:null;let originCity=null;try{originCity=await savePassengerCurrentCity(sess.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let avail=null;try{avail=availabilitySummary(+b.olat,+b.olng,undefined,originCity,true)}catch(e){avail={available_count:0,drivers:[]}}const out={...serverTime(),availability:avail,route,dest_lat:dc.lat,dest_lng:dc.lng,dest_display_name:dc.display_name||null,dest_source:dc.source||null,dest_text_only:dc.lat===null}; // v81: estimate nunca falha por cidade/disponibilidade; preço sempre calcula
 const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.uid);const cbBal=money((passCb&&passCb.cashback)||0);for(const c of(cat?[cat]:cats)){const full=price(c,km),disc=money(Math.min(cbBal,full*0.05,30));out[c]={km,price:full,price_full:full,cashback_discount:disc,price_pay:money(full-disc),duration_min:route.duration_min,distance_source:route.distance_source,straight_km:route.straight_km}}out.cashback_balance=cbBal;return send(res,200,out)}
   if(req.method==='POST'&&p==='/api/passenger/register'){const b=await body(req);const name=cleanText(b.name,120),cpf=normCpf(b.cpf),phone=normPhone(b.phone);
@@ -1976,7 +2031,7 @@ const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.u
     const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0};const km=route.km;const est=price(b.category,km);
     let originCity=null;try{originCity=await savePassengerCurrentCity(s.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code})}catch(e){}let ridePartner=null; // v81: chamada não trava por geocode de cidade
 if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND status='ativo'").get(+b.partner_id);if(!ridePartner)return send(res,400,{error:'Parceiro Up Top não encontrado/ativo.'})}
-    const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,partner_id,origin_city,origin_uf,origin_city_code,call_round,call_cycle,call_cycle_started_at,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(s.uid,b.category,'buscando',cleanText(b.origin,240)||'Minha localização GPS',cleanText(b.dest,240),+b.olat,+b.olng,dc.lat,dc.lng,money(km),est,'[]',ridePartner?ridePartner.id:null,originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,1,1,now(),payMethod,now());
+    const originLabel=await resolvePickupOrigin(b.origin,+b.olat,+b.olng);const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,partner_id,origin_city,origin_uf,origin_city_code,call_round,call_cycle,call_cycle_started_at,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(s.uid,b.category,'buscando',originLabel,cleanText(b.dest,240),+b.olat,+b.olng,dc.lat,dc.lng,money(km),est,'[]',ridePartner?ridePartner.id:null,originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,1,1,now(),payMethod,now());
     let ride=db.prepare('SELECT * FROM rides WHERE id=?').get(info.lastInsertRowid);recordRideEvent(ride,'chamada_criada',{actor_role:'passageiro',actor_id:s.uid,lat:+b.olat,lng:+b.olng,passenger_lat:+b.olat,passenger_lng:+b.olng});ride=await nextDriver(ride,{restart:true});if(['buscando','sem_motorista'].includes(ride.status)&&!ride.driver_id)notifyOfflineDriversForRide(ride).catch(e=>console.error('[push motorista]',e.message));const round=rideCallRound(ride);return idemSend(req,res,'passenger:'+s.uid+':ride-create',b,201,{...serverTime(),availability:availabilitySummary(+b.olat,+b.olng,b.category,originCity),ride:pubRide(ride,false,'passenger'),note:ride.driver_id?('Chamando na '+round+'ª rodada o motorista livre mais próximo pelas vias em até '+callRoundMaxKm(round)+' km de você ('+cityLabel(originCity)+' e cidade vizinha dentro do raio).'):('Nenhum motorista livre em até 15 km de '+cityLabel(originCity)+' agora. A chamada fica aguardando nesse raio — de 0 a 15 segundos até 2 km, 15 a 30 segundos até 5 km, 30 segundos até 2 minutos (tempo máximo) até 15 km, nunca além nem em região distante.')})}
   if(req.method==='GET'&&p==='/api/rides/mine'){await processRideCalls();let rows;
     if(s.role==='passenger')rows=db.prepare('SELECT * FROM rides WHERE passenger_id=? ORDER BY id DESC LIMIT 30').all(s.uid);
@@ -1993,7 +2048,7 @@ if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND s
     const cat=getSet('fares')[b.category]?b.category:'economico';
     const dc=await resolveDestCoords(b);const route=dc.lat!==null?await rideRouteQuote(+b.olat,+b.olng,dc.lat,dc.lng):{km:0};const km=route.km;
     const originCity=await savePassengerCurrentCity(s.uid,+b.olat,+b.olng,{city:b.origin_city,uf:b.origin_uf,code:b.origin_city_code});const info=db.prepare('INSERT INTO scheduled_rides(passenger_id,category,origin,dest,olat,olng,dlat,dlng,est_km,est_price,scheduled_at,status,origin_city,origin_uf,origin_city_code,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .run(s.uid,cat,b.origin||'Minha localização GPS',cleanText(b.dest,240),+b.olat,+b.olng,dc.lat,dc.lng,money(km),price(cat,km),when.toISOString(),'agendada',originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,payMethod,now());
+      .run(s.uid,cat,await resolvePickupOrigin(b.origin,+b.olat,+b.olng),cleanText(b.dest,240),+b.olat,+b.olng,dc.lat,dc.lng,money(km),price(cat,km),when.toISOString(),'agendada',originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,payMethod,now());
     const x=db.prepare('SELECT * FROM scheduled_rides WHERE id=?').get(info.lastInsertRowid);
     return idemSend(req,res,'passenger:'+s.uid+':scheduled-create',b,201,{...serverTime(),scheduled_ride:pubScheduledRide(x),note:'Viagem agendada e guardada no servidor. Na hora, com sua permissão, o aplicativo vibra/chama você; ao aceitar, seu GPS aciona o motorista livre mais próximo.'})}
   if(req.method==='GET'&&p==='/api/scheduled-rides/mine'){if(s.role!=='passenger')return send(res,403,{error:'Só passageiro.'});processScheduledRides();
@@ -2020,7 +2075,7 @@ if(b.partner_id){ridePartner=db.prepare("SELECT * FROM partners WHERE id=? AND s
     const route=validGps(x.dlat,x.dlng)?await rideRouteQuote(olat,olng,x.dlat,x.dlng):{km:0},km=route.km,est=price(x.category,km);
     const originCity=await savePassengerCurrentCity(s.uid,olat,olng,{city:b.origin_city||x.origin_city,uf:b.origin_uf||x.origin_uf,code:b.origin_city_code||x.origin_city_code});
     const info=db.prepare('INSERT INTO rides(passenger_id,category,status,origin,dest,olat,olng,dlat,dlng,est_km,est_price,queue,origin_city,origin_uf,origin_city_code,call_round,call_cycle,call_cycle_started_at,payment_method,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .run(s.uid,x.category,'buscando',x.origin,x.dest,olat,olng,x.dlat,x.dlng,money(km),est,'[]',originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,1,1,now(),paymentMethod(x.payment_method)||'pix',now());
+      .run(s.uid,x.category,'buscando',await resolvePickupOrigin(x.origin,olat,olng),x.dest,olat,olng,x.dlat,x.dlng,money(km),est,'[]',originCity?originCity.city:null,originCity?originCity.uf||null:null,originCity?originCity.code||null:null,1,1,now(),paymentMethod(x.payment_method)||'pix',now());
     let ride=db.prepare('SELECT * FROM rides WHERE id=?').get(info.lastInsertRowid);recordRideEvent(ride,'chamada_criada',{actor_role:'passageiro',actor_id:s.uid,lat:olat,lng:olng,passenger_lat:olat,passenger_lng:olng,note:'viagem agendada'});ride=await nextDriver(ride,{restart:true});
     db.prepare("UPDATE scheduled_rides SET status='chamada',ride_id=?,accepted_at=?,olat=?,olng=? WHERE id=?").run(ride.id,now(),olat,olng,x.id);
     return idemSend(req,res,'passenger:'+s.uid+':scheduled-accept:'+x.id,b,201,{...serverTime(),scheduled_ride:pubScheduledRide(db.prepare('SELECT * FROM scheduled_rides WHERE id=?').get(x.id)),
