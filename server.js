@@ -264,6 +264,35 @@ function recordRideMovement(ride,lat,lng,actorRole){try{
   if(dist<0.1&&!(age>=60000&&dist>=0.025))return null; // sem inflar o banco a cada heartbeat
  }
  return recordRideEvent(ride,'deslocou',{actor_role:actorRole||'motorista',actor_id:ride.driver_id,lat,lng,km:ride.taximeter_km})}catch(e){return null}}
+const ADMIN_CANCEL_ACTIVE=['buscando','chamando','sem_motorista','aceita','em_viagem'];
+function cancelRideByAdmin(ride,note){
+ const r=typeof ride==='object'&&ride?ride:db.prepare('SELECT * FROM rides WHERE id=?').get(ride);
+ if(!r||!ADMIN_CANCEL_ACTIVE.includes(r.status))return null;
+ db.prepare("UPDATE rides SET status='cancelada',cancelled_by='gestao_central',cancelled_at=?,cancellation_fee=NULL,cancellation_fee_status=NULL,queue='[]',call_driver_started_at=NULL,call_grace_driver_id=NULL,call_grace_started_at=NULL,call_grace_until=NULL WHERE id=?").run(now(),r.id);
+ resetTaximeter(r.id);
+ try{db.prepare('INSERT INTO messages(ride_id,sender,sender_id,text,created_at) VALUES(?,?,?,?,?)').run(r.id,'sistema',0,'Corrida cancelada pela administração, sem taxa. Motorista e passageiro liberados.',now())}catch(e){}
+ recordRideEvent(r.id,'cancelada',{actor_role:'gestao_central',actor_id:0,status:'cancelada',note:note||'cancelada pela administração, sem taxa'});
+ scheduleDbBackup(500);
+ return db.prepare('SELECT * FROM rides WHERE id=?').get(r.id);
+}
+// Migração única 02/01/2027: corrida teste ativa da passageira Gildomária
+// Mendes com o motorista administrador 0001 (Cleilton) é cancelada pela
+// administração, sem taxa/pendência, liberando os dois. Só essa corrida;
+// nenhuma corrida de outro motorista/passageiro é tocada. Flag garante 1x.
+function cancelCentralDriverTestRideOnce(){
+ if(getSet('admin_cancel_gildomaria_0001_20270102_v1'))return 0;
+ let n=0;
+ const drv=db.prepare('SELECT id FROM drivers WHERE matricula=1').get();
+ if(drv){
+  const rides=db.prepare(`SELECT r.* FROM rides r JOIN passengers ps ON ps.id=r.passenger_id
+   WHERE r.id=45 AND r.driver_id=? AND r.status IN ('buscando','chamando','sem_motorista','aceita','em_viagem')
+   AND lower(ps.name) LIKE '%gildom%' ORDER BY r.id`).all(drv.id);
+  for(const r of rides){if(cancelRideByAdmin(r,'cancelada pela administração — corrida teste 45 Gildomária Mendes x motorista 0001, sem taxa'))n++}
+ }
+ setSet('admin_cancel_gildomaria_0001_20270102_v1',true);
+ if(n)scheduleDbBackup(500);
+ return n;
+}
 function pubRideEvent(e,centralAdminView=false){return{...e,passenger_name:centralAdminView?e.passenger_name:null,label:RIDE_EVENT_LABELS[e.event_type]||e.event_type,created_at_br:fmtBR(e.created_at)}}
 function rideTrackingTimeline(rideId,centralAdminView=false){return db.prepare('SELECT * FROM ride_tracking_events WHERE ride_id=? ORDER BY id').all(rideId).map(e=>pubRideEvent(e,centralAdminView))}
 // 1.5 fluxo final: finalizar viagem != corrida paga. Split/cashback/pontos/
@@ -682,7 +711,8 @@ function ensureCentralDriverAccount(g,passenger){
  return driver;
 }
 function syncCentralAccounts(){const g=centralAdmin();if(!g)return{passenger:null,driver:null};const passenger=centralAccount('passengers');let driver=null;try{driver=ensureCentralDriverAccount(g,passenger)}catch(e){console.error('[central] conta motorista 0001:',e.message)}return{passenger,driver}}
-try{syncCentralAccounts()}catch(e){console.error('[central] subida conta motorista 0001:',e.message)} // idempotente na subida/migração, sem tocar em outros motoristas
+try{syncCentralAccounts()}catch(e){console.error('[central] subida conta motorista 0001:',e.message)}
+try{cancelCentralDriverTestRideOnce()}catch(e){console.error('[central] cancelar corrida teste 0001:',e.message)} // idempotente na subida/migração, sem tocar em outros motoristas
 function ensureDriverMatriculas(){for(const d of db.prepare('SELECT id,cpf,phone FROM drivers WHERE matricula IS NULL ORDER BY id').all()){try{db.prepare('UPDATE drivers SET matricula=? WHERE id=?').run(nextMatricula(d.cpf,d.phone),d.id)}catch(e){}}}
 function matriculaNumber(v){const d=String(v||'').replace(/\D/g,'');return d?+d:null}
 function normCpf(v){return String(v||'').replace(/\D/g,'')}
@@ -2691,6 +2721,15 @@ const gActor=gestaoActor(s);
     if(!ride.payment_accepted_at){db.prepare('UPDATE rides SET payment_accepted_at=? WHERE id=?').run(now(),ride.id);recordRideEvent(ride.id,'cliente_aceitou_valor',{actor_role:'gestao_central',actor_id:0,km:ride.final_km,note:'regularizado junto à central, valor '+ride.final_price})}
     const paid=applyRidePaid(ride.id,'gestao_central',0);
     return send(res,200,{ok:true,ride:pubRide(paid,false,s),note:'Pagamento regularizado junto à central. Passageiro liberado para solicitar corrida novamente. Histórico/rastreio preservados.'})}
+  const gestaoCancelMatch=p.match(/^\/api\/gestao\/rides\/(\d+)\/cancel$/);
+  if(gActor&&req.method==='POST'&&gestaoCancelMatch){
+    if(gActor.type!=='admin_geral')return send(res,403,{error:'Só a administração central 0001 cancela corrida ativa.'});
+    await body(req);
+    const ride=db.prepare('SELECT * FROM rides WHERE id=?').get(+gestaoCancelMatch[1]);
+    if(!ride)return send(res,404,{error:'Corrida não encontrada.'});
+    const cancelled=cancelRideByAdmin(ride,'cancelada pela administração central, sem taxa');
+    if(!cancelled)return send(res,409,{error:'Corrida não está ativa (status '+ride.status+').'});
+    return send(res,200,{ok:true,ride:pubRide(cancelled,false,s),note:'Corrida cancelada pela administração, sem taxa. Motorista e passageiro liberados, taxímetro zerado, histórico preservado.'})}
   const trackingMatch=p.match(/^\/api\/gestao\/rides\/(\d+)\/tracking$/);
   if(gActor&&req.method==='GET'&&(trackingMatch||p==='/api/gestao/tracking')){
     const rideId=trackingMatch?+trackingMatch[1]:+u.searchParams.get('ride_id');
@@ -3083,4 +3122,4 @@ const gActor=gestaoActor(s);
 });
 server.keepAliveTimeout=65000;server.headersTimeout=66000;server.requestTimeout=120000;server.on('clientError',(e,sock)=>{try{sock.end('HTTP/1.1 400 Bad Request\r\n\r\n')}catch(_){}});process.on('unhandledRejection',e=>console.error('[v79] unhandledRejection (servidor segue):',e&&e.message)); // v79: conexão fechada/307 em troca de instância não derruba processo
 if(require.main===module)server.listen(PORT,()=>console.log(`Up Top Brasil em http://localhost:${PORT}`));
-module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,driverAvailabilityInfo,connectorAck,releaseStaleDriverServices,driverAcceptsCategories,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,CALL_THIRD_ROUND_MAX_KM,CALL_SECOND_ROUND_AFTER_MS,CALL_THIRD_ROUND_AFTER_MS,callRoundMaxKm,callRoundForElapsedMs,rideCallElapsedMs,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validImageData,validCpf,serverFinalKm,offlineTrailKm,acceptGraceValid,CALL_ACCEPT_GRACE_MS,persistenceStatus,driverAutoApproval,driverCategoryEligibility,vehicleMediaInfo,immediateApprovalInfo,VEHICLE_IMMEDIATE_MAX_AGE_YEARS,APP_VERSION,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED,scopeOk,managerScope,recordRideEvent,rideTrackingTimeline,vapidKeys,validPushEndpoint,validPushSubscription,encryptWebPushPayload,vapidAuthorization,sendWebPush,offlineDriverAlertDistance,notifyOfflineDriversForRide,PUSH_MAX_KM,PUSH_COOLDOWN_MS,TRUSTED_DRIVER_MAX_KM,ensureTrustedLinkCode,trustedDriverLink,trustedDriverByCode,publicTrustedDriver,trustedDriverEligible,syncCentralAccounts,ensureCentralDriverAccount,CENTRAL_DRIVER};
+module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,driverAvailabilityInfo,connectorAck,releaseStaleDriverServices,driverAcceptsCategories,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,CALL_THIRD_ROUND_MAX_KM,CALL_SECOND_ROUND_AFTER_MS,CALL_THIRD_ROUND_AFTER_MS,callRoundMaxKm,callRoundForElapsedMs,rideCallElapsedMs,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validImageData,validCpf,serverFinalKm,offlineTrailKm,acceptGraceValid,CALL_ACCEPT_GRACE_MS,persistenceStatus,driverAutoApproval,driverCategoryEligibility,vehicleMediaInfo,immediateApprovalInfo,VEHICLE_IMMEDIATE_MAX_AGE_YEARS,APP_VERSION,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED,scopeOk,managerScope,recordRideEvent,rideTrackingTimeline,vapidKeys,validPushEndpoint,validPushSubscription,encryptWebPushPayload,vapidAuthorization,sendWebPush,offlineDriverAlertDistance,notifyOfflineDriversForRide,PUSH_MAX_KM,PUSH_COOLDOWN_MS,TRUSTED_DRIVER_MAX_KM,ensureTrustedLinkCode,trustedDriverLink,trustedDriverByCode,publicTrustedDriver,trustedDriverEligible,syncCentralAccounts,ensureCentralDriverAccount,CENTRAL_DRIVER,cancelRideByAdmin,cancelCentralDriverTestRideOnce};
