@@ -604,7 +604,80 @@ function centralAdmin(){return getSet('gestao')}
 function centralIdentityMatches(phone,email){const g=centralAdmin();if(!g)return false;return !!((g.phone&&phone&&normPhone(phone)===normPhone(g.phone))||(g.email&&email&&normEmail(email)===normEmail(g.email)))}
 function centralAccount(table){const g=centralAdmin();if(!g||(!g.phone&&!g.email))return null;if(table==='passengers')return g.phone?db.prepare('SELECT * FROM passengers WHERE phone=?').get(normPhone(g.phone))||null:null;return db.prepare(`SELECT * FROM ${table} WHERE (?<>'' AND phone=?) OR (?<>'' AND lower(email)=?)`).get(g.phone?normPhone(g.phone):'',g.phone?normPhone(g.phone):'',g.email?normEmail(g.email):'',g.email?normEmail(g.email):'')||null}
 function linkCentralMatricula(table,row){if(!row||!centralIdentityMatches(row.phone,row.email))return row;const conflict=db.prepare(`SELECT id FROM ${table} WHERE matricula=1 AND id<>?`).get(row.id);if(conflict)return row;if(row.matricula!==1)db.prepare(`UPDATE ${table} SET matricula=1 WHERE id=?`).run(row.id);return db.prepare(`SELECT * FROM ${table} WHERE id=?`).get(row.id)}
-function syncCentralAccounts(){const g=centralAdmin();if(!g)return{passenger:null,driver:null};const passenger=linkCentralMatricula('passengers',centralAccount('passengers'));let driver=linkCentralMatricula('drivers',centralAccount('drivers'));if(driver&&driver.matricula===1&&g.pass_hash&&driver.pass_hash!==g.pass_hash){db.prepare('UPDATE drivers SET pass_hash=? WHERE id=?').run(g.pass_hash,driver.id);driver=db.prepare('SELECT * FROM drivers WHERE id=?').get(driver.id)}return{passenger,driver}}
+// 1.5 conta motorista VERDADEIRA do administrador central (matrícula 0001),
+// pedida por Cleilton em 02/01/2027 para ele entrar e ver o painel do
+// motorista: Renault Duster preta 2014, placa OJP-0848, ar-condicionado e
+// seguro, Up Executive por exceção SUV autorizada por ele. Idempotente na
+// subida e a cada sincronização do admin (setup/login da Gestão, login
+// central e troca de senha): cria se não existir, completa o que falta e
+// sincroniza o HASH da senha da Gestão (nunca senha em texto/log). Telefone/
+// e-mail/CPF/nome são reaproveitados do cadastro já existente do admin
+// (Gestão/passageiro), nunca inventados nem expostos. Dados reais diferentes
+// já cadastrados (telefone, cidade, nome) não são sobrescritos; o veículo é
+// o informado por ele. Não apaga nem altera outros motoristas. Se a
+// matrícula 1 estiver ocupada por outra pessoa (telefone/e-mail diferentes
+// dos do admin), nada é tomado à força: retorna null e o login orienta.
+const CENTRAL_DRIVER={name:'Cleilton dos Santos Souza',category:'executivo',city:'São Miguel do Oeste',uf:'SC',vehicle:'Renault Duster',plate:'OJP0848',vehicle_year:2014,vehicle_color:'preta'};
+function ensureCentralDriverAccount(g,passenger){
+ if(!g||!g.pass_hash)return null;
+ const phone=g.phone?normPhone(g.phone):(passenger&&passenger.phone?normPhone(passenger.phone):null);
+ const email=g.email?normEmail(g.email):null;
+ let driver=centralAccount('drivers');
+ const byMatricula=db.prepare('SELECT * FROM drivers WHERE matricula=1').get()||null;
+ if(!driver&&byMatricula){
+  // Matrícula 1 já existe: só assume se for do admin (telefone/e-mail batem
+  // ou estão vazios); se for de outra pessoa, não toma a conta dela.
+  const otherIdentity=(byMatricula.phone&&phone&&normPhone(byMatricula.phone)!==phone)||(byMatricula.email&&email&&normEmail(byMatricula.email)!==email);
+  if(otherIdentity)return null;
+  driver=byMatricula;
+ }
+ if(driver&&byMatricula&&byMatricula.id!==driver.id)return null; // matrícula 1 ocupada por outro: não força
+ const cpfRaw=passenger&&passenger.cpf?String(passenger.cpf).replace(/\D/g,''):null;
+ const cpfFree=cpfRaw&&!db.prepare('SELECT id FROM drivers WHERE cpf=? AND id<>?').get(cpfRaw,driver?driver.id:0)?cpfRaw:null;
+ if(!driver){
+  let referral=null;for(let i=0;i<20&&!referral;i++){const c=makeReferralCode();if(!db.prepare('SELECT id FROM drivers WHERE referral_code=?').get(c))referral=c}
+  const info=db.prepare(`INSERT INTO drivers(matricula,name,cpf,phone,email,pass_hash,category,city,uf,vehicle,plate,vehicle_year,insurance,ac,vehicle_good_condition,vehicle_color,document_color,vehicle_type,executive_terms_accepted,vehicle_approved,status,signup_fee_status,signup_fee_exempt_at,signup_fee_exempt_reason,referral_code,source,created_at)
+   VALUES(1,?,?,?,?,?,?,?,?,?,?,?,1,1,1,?,?,'carro',1,1,'aprovado','isento',?,'administrador_central',?,'administrador_central',?)`)
+   .run((passenger&&passenger.name)||CENTRAL_DRIVER.name,cpfFree,phone,email,g.pass_hash,CENTRAL_DRIVER.category,CENTRAL_DRIVER.city,CENTRAL_DRIVER.uf,CENTRAL_DRIVER.vehicle,CENTRAL_DRIVER.plate,CENTRAL_DRIVER.vehicle_year,CENTRAL_DRIVER.vehicle_color,CENTRAL_DRIVER.vehicle_color,now(),referral,now());
+  setSet('central_driver_duster_v1',true);
+  scheduleDbBackup(500);
+  return db.prepare('SELECT * FROM drivers WHERE id=?').get(info.lastInsertRowid);
+ }
+ // Existente: completa/sincroniza sem sobrescrever dado real diferente.
+ const sets={},put=(k,v)=>{if(driver[k]!==v)sets[k]=v};
+ put('matricula',1);
+ put('pass_hash',g.pass_hash); // mesma senha do administrador, sempre
+ if(!driver.phone&&phone)put('phone',phone);
+ if(!driver.email&&email)put('email',email);
+ if(!driver.name)put('name',(passenger&&passenger.name)||CENTRAL_DRIVER.name);
+ if(!driver.cpf&&cpfFree)put('cpf',cpfFree);
+ if(!driver.city)put('city',CENTRAL_DRIVER.city);
+ if(!driver.uf)put('uf',CENTRAL_DRIVER.uf);
+ // Veículo/categoria/aprovação informados por Cleilton são aplicados uma vez;
+ // depois disso, edição real posterior no painel/Gestão não é revertida.
+ if(!getSet('central_driver_duster_v1')){
+  put('category',CENTRAL_DRIVER.category); // exceção SUV autorizada
+  put('vehicle',CENTRAL_DRIVER.vehicle);
+  put('plate',CENTRAL_DRIVER.plate);
+  put('vehicle_year',CENTRAL_DRIVER.vehicle_year);
+  put('vehicle_color',CENTRAL_DRIVER.vehicle_color);
+  if(!driver.document_color)put('document_color',CENTRAL_DRIVER.vehicle_color);
+  put('vehicle_type','carro');
+  put('ac',1);put('insurance',1);put('vehicle_good_condition',1);
+  put('executive_terms_accepted',1);
+  put('vehicle_approved',1);
+  // Aprovado, sem desfazer bloqueio/revogação manual (selo continua correto).
+  if(!['bloqueado','revogado'].includes(driver.status)){put('status','aprovado');if(driver.review_reason)put('review_reason',null);if(driver.review_documents)put('review_documents',null)}
+  if(driver.signup_fee_status==='pendente'){put('signup_fee_status','isento');put('signup_fee_exempt_at',now());put('signup_fee_exempt_reason','administrador_central')}
+  setSet('central_driver_duster_v1',true);
+ }
+ if(!driver.source)put('source','administrador_central');
+ const keys=Object.keys(sets);
+ if(keys.length){db.prepare('UPDATE drivers SET '+keys.map(k=>k+'=?').join(',')+' WHERE id=?').run(...keys.map(k=>sets[k]),driver.id);scheduleDbBackup(500);driver=db.prepare('SELECT * FROM drivers WHERE id=?').get(driver.id)}
+ return driver;
+}
+function syncCentralAccounts(){const g=centralAdmin();if(!g)return{passenger:null,driver:null};const passenger=linkCentralMatricula('passengers',centralAccount('passengers'));let driver=null;try{driver=ensureCentralDriverAccount(g,passenger)}catch(e){console.error('[central] conta motorista 0001:',e.message)}return{passenger,driver}}
+try{syncCentralAccounts()}catch(e){console.error('[central] subida conta motorista 0001:',e.message)} // idempotente na subida/migração, sem tocar em outros motoristas
 function ensureDriverMatriculas(){for(const d of db.prepare('SELECT id,cpf,phone FROM drivers WHERE matricula IS NULL ORDER BY id').all()){try{db.prepare('UPDATE drivers SET matricula=? WHERE id=?').run(nextMatricula(d.cpf,d.phone),d.id)}catch(e){}}}
 function matriculaNumber(v){const d=String(v||'').replace(/\D/g,'');return d?+d:null}
 function normCpf(v){return String(v||'').replace(/\D/g,'')}
@@ -1822,10 +1895,13 @@ const passCb=db.prepare('SELECT cashback FROM passengers WHERE id=?').get(sess.u
       return send(res,200,{ok:true,sem_senha:true,token:makeSession('passenger',ps.id,b.device_id),user:{id:ps.id,matricula:ps.matricula,name:ps.name},note:'Entrada confirmada pelo link seguro. Passageiro continua sem senha: CPF ou celular.'})}
     if(String(b.new_password||b.password||'').length<8)return send(res,400,{error:'Nova senha: mínimo 8 caracteres.'});
     const newHash=hash(b.new_password||b.password);
-    if(r.profile==='motorista')db.prepare('UPDATE drivers SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
+    if(r.profile==='motorista'){db.prepare('UPDATE drivers SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
+      const drv=db.prepare('SELECT * FROM drivers WHERE id=?').get(r.account_id);
+      if(drv&&drv.matricula===1&&centralIdentityMatches(drv.phone,drv.email)){const g=getSet('gestao');if(g){g.pass_hash=newHash;setSet('gestao',g)}} // 0001: mesma senha Gestão/motorista
+    }
     else if(r.profile==='restaurante')db.prepare('UPDATE food_restaurants SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
     else if(r.profile==='gestor_cidade')db.prepare('UPDATE city_managers SET pass_hash=? WHERE id=?').run(newHash,r.account_id);
-    else if(r.profile==='gestao'){const g=getSet('gestao');if(!g)return send(res,404,{error:'Gestão não cadastrada.'});g.pass_hash=newHash;setSet('gestao',g)}
+    else if(r.profile==='gestao'){const g=getSet('gestao');if(!g)return send(res,404,{error:'Gestão não cadastrada.'});g.pass_hash=newHash;setSet('gestao',g);syncCentralAccounts()}
     const roleMap={motorista:'driver',restaurante:'restaurant',gestor_cidade:'city_manager',gestao:'gestao'};
     db.prepare('DELETE FROM sessions WHERE role=? AND uid=?').run(roleMap[r.profile],r.account_id);
     db.prepare("UPDATE password_reset_requests SET status='resolvido',token_hash=NULL,token_expires_at=NULL,resolved_at=? WHERE id=?").run(now(),r.id);
@@ -2884,4 +2960,4 @@ const gActor=gestaoActor(s);
 });
 server.keepAliveTimeout=65000;server.headersTimeout=66000;server.requestTimeout=120000;server.on('clientError',(e,sock)=>{try{sock.end('HTTP/1.1 400 Bad Request\r\n\r\n')}catch(_){}});process.on('unhandledRejection',e=>console.error('[v79] unhandledRejection (servidor segue):',e&&e.message)); // v79: conexão fechada/307 em troca de instância não derruba processo
 if(require.main===module)server.listen(PORT,()=>console.log(`Up Top Brasil em http://localhost:${PORT}`));
-module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,driverAvailabilityInfo,connectorAck,releaseStaleDriverServices,driverAcceptsCategories,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,CALL_THIRD_ROUND_MAX_KM,CALL_SECOND_ROUND_AFTER_MS,CALL_THIRD_ROUND_AFTER_MS,callRoundMaxKm,callRoundForElapsedMs,rideCallElapsedMs,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validImageData,validCpf,serverFinalKm,offlineTrailKm,acceptGraceValid,CALL_ACCEPT_GRACE_MS,persistenceStatus,driverAutoApproval,driverCategoryEligibility,vehicleMediaInfo,immediateApprovalInfo,VEHICLE_IMMEDIATE_MAX_AGE_YEARS,APP_VERSION,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED,scopeOk,managerScope,recordRideEvent,rideTrackingTimeline,vapidKeys,validPushEndpoint,validPushSubscription,encryptWebPushPayload,vapidAuthorization,sendWebPush,offlineDriverAlertDistance,notifyOfflineDriversForRide,PUSH_MAX_KM,PUSH_COOLDOWN_MS,TRUSTED_DRIVER_MAX_KM,ensureTrustedLinkCode,trustedDriverLink,trustedDriverByCode,publicTrustedDriver,trustedDriverEligible};
+module.exports={server,db,DRIVER_SIGNUP_FEE,price,deliveryPrice,deliveryPriceRoutes,foodRouteKms,foodDeliveryQuote,rideRouteQuote,processFoodDeliveryQueue,foodPickupEtaMinutes,foodDeliveryCategory,driverRegistrationConfig,publicConfig,foodFees,FOOD_MIN_ORDER,haversine,pixPayload,validPixKey,DEFAULT_FARES,DEFAULT_FOOD_FEES,TIME_ZONE,fmtBR,serverTime,driverAvailable,driverAvailabilityInfo,connectorAck,releaseStaleDriverServices,driverAcceptsCategories,processDailyClosings,paymentMethod,paymentLabel,vehicleApproval,VEHICLE_MAX_AGE_YEARS,availabilitySummary,validGps,orderDriversByRoad,CALL_MAX_KM,CALL_FIRST_ROUND_MAX_KM,CALL_SECOND_ROUND_MAX_KM,CALL_THIRD_ROUND_MAX_KM,CALL_SECOND_ROUND_AFTER_MS,CALL_THIRD_ROUND_AFTER_MS,callRoundMaxKm,callRoundForElapsedMs,rideCallElapsedMs,rideCallRound,restartRideQueue,sameCity,cityIdentity,driverCity,rideCity,nextDriver,processRideCall,processRideCalls,CALL_DRIVER_MS,CALL_CYCLE_MS,CALL_WAIT_MAX_MS,rideCallStale,expireStaleRideCall,cityMaxManagers,cityAccessReleased,cityManagerAutoApproved,registrationCampaignConfig,isCapitalCity,inCityScope,gestaoActor,pubPartner,partnerOfDriver,serviceAllowed,getServiceLocks,serviceLockState,validLogo,validImageData,validCpf,serverFinalKm,offlineTrailKm,acceptGraceValid,CALL_ACCEPT_GRACE_MS,persistenceStatus,driverAutoApproval,driverCategoryEligibility,vehicleMediaInfo,immediateApprovalInfo,VEHICLE_IMMEDIATE_MAX_AGE_YEARS,APP_VERSION,normVehicleType,executiveModelAdequate,DRIVER_SIGNUP_FEE_ENABLED,scopeOk,managerScope,recordRideEvent,rideTrackingTimeline,vapidKeys,validPushEndpoint,validPushSubscription,encryptWebPushPayload,vapidAuthorization,sendWebPush,offlineDriverAlertDistance,notifyOfflineDriversForRide,PUSH_MAX_KM,PUSH_COOLDOWN_MS,TRUSTED_DRIVER_MAX_KM,ensureTrustedLinkCode,trustedDriverLink,trustedDriverByCode,publicTrustedDriver,trustedDriverEligible,syncCentralAccounts,ensureCentralDriverAccount,CENTRAL_DRIVER};
