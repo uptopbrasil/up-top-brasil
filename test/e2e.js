@@ -1187,5 +1187,57 @@ assert(require('fs').readFileSync(require('path').join(__dirname,'..','public','
  assert(etaFar.minutes>etaNear.minutes&&etaNear.minutes===1,'ETA diminui conforme motorista se aproxima do embarque: '+etaFar.minutes+' -> '+etaNear.minutes);
 }
 
+{/* 1.5 Gestão em tirinhas: usuários agora, situações, clientes, ganhos
+   cidade/estado/geral, cidades, reset seguro e termos só do motorista */
+ const dbT='/tmp/uptop-test-tirinhas-'+Date.now()+'.db',portT=port+9,baseT='http://127.0.0.1:'+portT;
+ const srvT=spawn('node',['server.js'],{cwd:__dirname+'/..',env:{...process.env,NODE_ENV:'test',DATABASE_URL:'',PORT:portT,DB_PATH:dbT},stdio:'pipe'});
+ const devT={};const apiT=async(pth,m='GET',d,t)=>{const dev=devT[t]||(d&&d.device_id)||'';const r=await fetch(baseT+pth,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+(t||''),...(dev?{'x-device-id':dev}:{})},body:d?JSON.stringify(d):undefined});const j=await r.json();if(j&&j.token&&dev)devT[j.token]=dev;if(!r.ok)throw new Error(pth+' '+JSON.stringify(j));return j};
+ try{await wait(900);
+ await apiT('/api/gestao/setup','POST',{login:'gestao',phone:'49900000001',email:'central@exemplo.com',password:'senha-teste-123'});
+ const gT=(await apiT('/api/gestao/login','POST',{login_id:'0001',password:'senha-teste-123'})).token;
+ const pT=await apiT('/api/passenger/register','POST',{name:'Cliente Tirinha',cpf:'14538206717',phone:'49911112222',device_id:'tirinha-passageiro'});
+ await apiT('/api/location','POST',{lat:-27.096,lng:-52.618,city:'Chapecó',uf:'SC'},pT.token);
+ const dT=await apiT('/api/driver/register','POST',{name:'Motorista Tirinha',cpf:'28649173519',phone:'49933334444',email:'tirinha@exemplo.com',password:'senha-tirinha-123',category:'economico',city:'Chapecó',uf:'SC',vehicle:'Carro Tirinha',plate:'TIR1A11',vehicle_year:2023,insurance:true,ac:true,vehicle_good_condition:true,inspection_sticker_current:true,address:'Rua Tirinha, 100, Centro',device_id:'tirinha-motorista'});
+ await apiT('/api/gestao/approve-driver','POST',{driver_id:dT.user.id},gT);
+ await apiT('/api/driver/availability','POST',{online:true,lat:-27.096,lng:-52.618},dT.token);
+const ovT=await apiT('/api/gestao/overview','GET',null,gT),dashT=ovT.dashboard;
+ assert(dashT.usuarios_agora.janela_segundos===120&&dashT.usuarios_agora.passageiros_lista.some(x=>x.id===pT.user.id)&&dashT.usuarios_agora.motoristas_lista.some(x=>x.id===dT.user.id)&&dashT.usuarios_agora.total===dashT.usuarios_agora.passageiros_ativos+dashT.usuarios_agora.motoristas_online_ativos,'tirinha Usuários: presença real 2min passageiro+motorista online e total');
+ assert(dashT.motoristas_situacoes.ativos.ids.includes(dT.user.id)&&dashT.motoristas_situacoes.online.ids.includes(dT.user.id)&&['pendentes','inadimplentes','bloqueados','recusados','documentos_pendentes'].every(k=>dashT.motoristas_situacoes[k]&&typeof dashT.motoristas_situacoes[k].quantidade==='number'),'tirinha Motoristas: situações com números (ativos/online/pendentes/inadimplentes/bloqueados/recusados/documentos)');
+ const cliT=dashT.clientes.lista.find(x=>x.id===pT.user.id);
+ assert(cliT&&cliT.ativo_agora&&cliT.pendencias&&!('cpf' in cliT),'tirinha Clientes: ativo agora, pendências, sem CPF exposto');
+ const cidT=dashT.cidades_disponibilidade.find(x=>x.cidade==='Chapecó'&&x.uf==='SC');
+ assert(cidT&&cidT.online>=1&&cidT.motoristas_aprovados>=1&&cidT.livres>=1,'tirinha Cidades: Chapecó/SC com online/livres/aprovados');
+ assert(dashT.ganhos_geo.geral&&Array.isArray(dashT.ganhos_geo.por_cidade)&&Array.isArray(dashT.ganhos_geo.por_estado)&&dashT.ganhos_geo.por_cidade.every(x=>'fundo_5' in x&&'juridico_2' in x&&'plataforma' in x),'tirinha Ganhos: cidade/estado/geral com fundo, plataforma e jurídico');
+ assert(/advogado naquela cidade para defender o motorista/.test(dashT.fundo_garantia.nota)&&/depositado\/acumulado/.test(dashT.fundo_garantia.nota),'fundo bem definido + jurídico 2% plataforma busca advogado na cidade');
+ // reset motorista: hash, expira, uso único, Gestão não vê senha
+ const genD=await apiT('/api/gestao/password-resets/generate','POST',{profile:'motorista',account_id:dT.user.id,origin:baseT},gT);
+ const tokD=new URL(genD.reset_url).searchParams.get('token');
+ assert(tokD&&genD.contato.whatsapp_url.includes('wa.me')&&new Date(genD.expires_at)>new Date(),'reset motorista: link gerado pela Gestão com WhatsApp e expiração');
+ const resetsT=await apiT('/api/gestao/password-resets','GET',null,gT);
+ assert(!JSON.stringify(resetsT).includes(tokD),'reset: token puro não fica guardado/exposto (só hash)');
+ await apiT('/api/password/reset','POST',{token:tokD,new_password:'senha-nova-tirinha-123'});
+ assert((await apiT('/api/driver/login','POST',{login_id:String(dT.user.matricula),password:'senha-nova-tirinha-123',device_id:'tirinha-motorista'})).token,'reset motorista: nova senha definida por ele entra');
+ let reuseD=false;try{await apiT('/api/password/reset','POST',{token:tokD,new_password:'outra-senha-123'})}catch(e){reuseD=/inválido ou já usado/.test(e.message)}
+ assert(reuseD,'reset motorista: uso único');
+ // reset passageiro: reentrada sem senha
+ const genP=await apiT('/api/gestao/password-resets/generate','POST',{profile:'passageiro',account_id:pT.user.id,origin:baseT},gT);
+ const tokP=new URL(genP.reset_url).searchParams.get('token');
+ const chkP=await apiT('/api/password/reset?token='+tokP);
+ assert(genP.sem_senha&&chkP.sem_senha&&/não tem senha/.test(chkP.note),'reset passageiro: link seguro de reentrada, sem criar senha');
+ const useP=await apiT('/api/password/reset','POST',{token:tokP,device_id:'tirinha-passageiro'});
+ assert(useP.token&&useP.user.id===pT.user.id,'reset passageiro: entra pelo link sem senha');
+ let reuseP=false;try{await apiT('/api/password/reset','POST',{token:tokP})}catch(e){reuseP=/inválido ou já usado/.test(e.message)}
+ assert(reuseP,'reset passageiro: uso único');
+ // cliente: tirinhas, tela cheia com voltar, termos só motorista
+ const appT=fs.readFileSync(__dirname+'/../public/index.html','utf8'),srvT=fs.readFileSync(__dirname+'/../server.js','utf8');
+ assert(['Usuários','Motoristas','Clientes / Passageiros','Gráficos e ganhos','Veículos online','Cidades','Ajustes de tarifa e cashback'].every(x=>appT.includes(x))&&appT.includes('function gStripsHtml')&&appT.includes('function gOpenStrip')&&appT.includes('gFullPanel')&&appT.includes('‹ Voltar')&&appT.includes("gOpenStrip(\\'motoristas-situacao\\'")&&appT.includes('Ganhos por cidade')&&appT.includes('Ganhos por estado')&&appT.includes('Ganhos geral'),'cliente Gestão: 7 tirinhas com números, tela cheia com Voltar, situações e ganhos cidade/estado/geral');
+ assert(appT.includes('id="phoneGateDriverTerms" class="hidden"')&&appT.includes('direitos cassados dentro da plataforma e ser bloqueado')&&appT.includes('não tem assistência da plataforma em caso de acidente')&&appT.includes('perde o fundo de garantia')&&appT.includes('corrida pessoal do motorista com a própria família, sem receber remuneração nenhuma')&&appT.includes("dt.classList.toggle('hidden',service!=='driver')"),'termos: corrida fora/sem taxímetro/bloqueio/perda fundo/sem assistência/exceção família só no aceite do motorista');
+ assert((appT.match(/corrida pessoal do motorista com a própria família/g)||[]).length===1&&!fs.readFileSync(__dirname+'/../public/site.html','utf8').includes('corrida pessoal do motorista'),'regra fora da plataforma não aparece em outra tela/site');
+ assert(srvT.includes("'/api/gestao/password-resets/generate'")&&srvT.includes('scopeOk(d,gActor.scope)')&&appT.includes('valor depositado/acumulado na sua conta')&&appT.includes('plataforma busca um advogado na sua cidade para defender você'),'escopo gestor no reset + fundo/jurídico visíveis ao motorista');
+ assert(appT.includes('.gStripTxt b{font-size:23px')&&appT.includes('.gStripCount{font-size:34px')&&appT.includes('.gFullPanel{position:fixed;inset:0;z-index:980;background:#050b14;color:#fff;overflow-y:auto;font-size:19px')&&appT.includes('.gFullInner button{min-height:56px;font-size:19px'),'Gestão legível no celular: tirinhas/telas cheias com fonte, números e botões grandes');
+ assert(appT.includes('id="dCallDest"')&&appT.includes("sp.textContent=r.dest||'Destino'")&&appT.includes("setText('dCallPrice',money(r.final_price||r.est_price))"),'chamada do motorista continua mostrando destino + valor antes de aceitar');
+ }finally{srvT.kill();try{fs.unlinkSync(dbT)}catch(e){}}
+}
+
 console.log('TODOS OS TESTES PASSARAM');
 }catch(e){console.error(e);process.exitCode=1}finally{srv.kill();try{osrmMock.close()}catch(e){}try{photonMock.close()}catch(e){}try{reverseMock.close()}catch(e){}try{ibgeMock.close()}catch(e){}try{nominatimMock.close()}catch(e){}try{fs.unlinkSync(db)}catch(e){}}})();
