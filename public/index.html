@@ -768,6 +768,32 @@ body:has(#passengerApp:not(.hidden)){overflow:hidden}
 #passengerApp .catFast{background:#2563eb!important;border-radius:7px!important;font-weight:900}
 #passengerApp .catPrice2 .tag{background:#22c55e!important;color:#052e16!important}
 #passengerApp .categoryStrip{align-items:center!important}#passengerApp .catIcon{justify-self:start!important}#passengerApp .catMain{justify-self:center!important;align-items:center!important;text-align:center!important}#passengerApp .catPrice2{align-self:start!important;justify-self:end!important;margin-top:-3px!important} /* 1.5 carro esquerda, servico meio, etiqueta verde topo direita */
+
+/* 1.5 motorista chegando: modelo aprovado pelo passageiro, marca Up Top Brasil */
+body.passengerArriving #realMap{height:48dvh!important;min-height:340px!important;max-height:560px!important}
+.arrivalPanel{background:#fff;color:#111;width:100vw;margin-left:calc(50% - 50vw);padding:22px 22px 18px;box-shadow:0 -8px 28px #0003;position:relative;z-index:30}
+.arrivalTop{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.arrivalTop h2{font-size:clamp(24px,6vw,34px);line-height:1.08;margin:0 0 8px;color:#111}
+.arrivalTop p{font-size:clamp(17px,4.5vw,22px);line-height:1.25;margin:0;color:#222;max-width:520px}
+.arrivalEta{flex:0 0 auto;background:#26364d;color:#fff;border-radius:8px;min-width:76px;padding:9px 10px 7px;text-align:center;line-height:1}
+.arrivalEta b{display:block;font-size:34px}.arrivalEta span{display:block;font-size:15px;font-weight:800;letter-spacing:.06em;margin-top:3px}
+.arrivalDriver{text-align:center;margin-top:12px}
+.arrivalPhotoWrap{position:relative;width:92px;height:92px;margin:0 auto}
+.arrivalPhoto,.arrivalInitial{width:92px;height:92px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#e8f3ff;color:#0b4f9c;font-size:40px;font-weight:900;border:3px solid #fff;box-shadow:0 3px 14px #0003}
+.arrivalRating{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:#fff;border:1px solid #ddd;border-radius:999px;padding:3px 10px;font-weight:800;box-shadow:0 2px 8px #0002;white-space:nowrap}
+.arrivalPlate{font-size:clamp(38px,10vw,56px);font-weight:500;letter-spacing:.01em;line-height:1.05;margin-top:24px;color:#111}
+.arrivalVehicle{font-size:clamp(18px,5vw,24px);text-transform:uppercase;color:#222;margin-top:2px}
+.arrivalName{font-size:clamp(18px,5vw,23px);font-weight:700;margin-top:8px;color:#111}
+.arrivalChatRow{display:flex;gap:12px;align-items:stretch;margin-top:22px}
+.arrivalChatRow input{flex:1;margin:0;background:#eef1f5;color:#111;border:0;border-radius:8px;padding:17px 16px;font-size:18px;min-width:0}
+.arrivalPhoneBtn{flex:0 0 72px;background:#fff;color:#00a9ce;border:2px solid #67d7ef;border-radius:10px;font-size:34px;padding:0}
+.arrivalDetailsBtn{display:block;margin:18px auto 0;background:transparent;color:#00a9ce;text-decoration:underline;text-underline-offset:4px;font-size:21px;padding:6px 12px}
+.arrivalDetails{margin-top:12px;background:#f4f7fb;border-radius:12px;padding:14px 16px;color:#26364d;line-height:1.55;font-size:16px;white-space:pre-line}
+.arrivalCancel{width:100%;margin-top:12px;background:#fff;color:#d92d20;border:2px solid #f0b4ae}
+.mapPickupPin{position:relative;width:34px;height:34px;border-radius:50%;background:#111;border:4px solid #fff;box-shadow:0 2px 8px #0008;color:#fff;font-weight:900}
+.mapPickupPin:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:#35b6ff;transform:translate(-50%,-50%)}
+.mapPickupTag{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);background:#111;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px #0006}
+@media(max-width:520px){body.passengerArriving #realMap{height:46dvh!important;min-height:320px}.arrivalPanel{padding:18px 16px 16px}.arrivalEta{min-width:66px}.arrivalEta b{font-size:30px}.arrivalPhoneBtn{flex-basis:62px}}
 </style></head><body>
 <main>
 <section id="locationGate" class="hidden" role="dialog" aria-modal="true" aria-labelledby="locationGateTitle" aria-describedby="locationGateText">
@@ -817,6 +843,18 @@ body:has(#passengerApp:not(.hidden)){overflow:hidden}
 <section id="passengerLogin" class="card center authCenter hidden"><h2><span class="serviceIcon passengerIcon" role="img" aria-label="Mala do passageiro"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 18v-4a8 8 0 0 1 8-8h0a8 8 0 0 1 8 8v4" fill="none" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/><rect x="10" y="18" width="44" height="38" rx="8" fill="#f59e0b" stroke="#fff" stroke-width="3"/><path d="M22 18v38M42 18v38" stroke="#92400e" stroke-width="5"/><rect x="27" y="31" width="10" height="9" rx="2" fill="#1683ff" stroke="#fff" stroke-width="2"/><circle cx="17" cy="27" r="3" fill="#d92d20"/><path d="M18 56v3M46 56v3" stroke="#dbeafe" stroke-width="5" stroke-linecap="round"/></svg></span>Passageiro</h2><div class="registrationCampaign" data-registration-campaign>Corridas liberadas para todo o Brasil</div><div class="row"><button class="green" onclick="authChoice('p','register')">Primeiro cadastro</button><button class="ghost" onclick="authChoice('p','login')">Já tenho cadastro</button></div><div id="pRegisterBox" class="hidden"><h3>Primeiro cadastro</h3><input id="pname" autocomplete="name" placeholder="Nome completo"><input id="pcpf" inputmode="numeric" autocomplete="off" placeholder="CPF"><input id="pphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Celular com DDD"><button class="choice green" onclick="pRegister()">Cadastrar e entrar</button></div><div id="pLoginBox"><h3>Entrar</h3><input id="pid" inputmode="numeric" autocomplete="off" placeholder="CPF ou celular"><button class="choice" onclick="pLogin()">Entrar sem senha</button></div><div id="pinfo" class="muted"></div><button class="ghost" onclick="showInitial()">Voltar à tela inicial</button></section>
 
 <section id="passengerApp" class="hidden"><div class="map mode-mapa" id="realMap" aria-label="Mapa do passageiro: Mapa ou 3D"><div class="mapTiles" id="mapTiles"></div><div id="map3d" class="map3dCanvas" aria-label="Mapa 3D com prédios"></div><div class="mapPins" id="mapPins"></div><button type="button" id="passengerMenuBtn" onclick="toggleMapDots('passenger')" aria-label="Abrir menu do passageiro Up Top Brasil" title="Menu do passageiro"><span aria-hidden="true">☰</span></button><div class="mapTopStrip" aria-label="Perfil do passageiro"><img class="mapLogo" src="/logo-app.png" alt="Up Top Brasil"><button type="button" class="mapProfileBtn" onclick="togglePassengerProfile()" aria-label="Abrir meu perfil" title="Meu perfil"><span id="passengerInitial" class="passengerInitial" aria-hidden="true">P</span><span id="passengerTopName" class="mapTopName">Passageiro</span></button></div><div id="passengerProfilePanel" class="profilePanel hidden" aria-label="Meu perfil"></div><button type="button" class="mapDotsBtn" onclick="toggleMapDots('passenger')" aria-label="Menu de três pontinhos" title="Mais opções">⋮</button><div id="passengerDotsMenu" class="mapDotsMenu hidden"><button type="button" onclick="togglePassengerProfile(true);toggleMapDots('passenger',false)">👤 Meu perfil</button><button type="button" onclick="mapDotsGo('passenger','destino')">📍 Para onde você vai?</button><button type="button" onclick="mapDotsGo('passenger','agendar')">🗓️ Agendar viagem</button><button type="button" onclick="mapDotsGo('passenger','corridas')">🧾 Minhas corridas e entregas</button><button type="button" onclick="mapDotsGo('passenger','central')">🎧 Central de Atendimento</button><button type="button" onclick="mapDotsGo('passenger','trocar')">🔄 Trocar serviço</button></div><div class="mapModes" role="group" aria-label="Tipo de mapa"><button type="button" id="mapModeMapa" onclick="setPassengerMapMode('mapa')">Mapa</button><button type="button" id="mapMode3d" onclick="setPassengerMapMode('3d')">3D</button></div><div class="mapInfo" id="mapInfo">Mapa · ligue a localização</div><div class="mapCredit" id="mapCredit">© OpenStreetMap contributors</div><div class="mapTools"><button type="button" class="mapLocateBtn" onclick="recenterMap('passenger')" aria-label="Alvo: recentralizar na minha localização" title="Recentralizar onde estou">◎</button><button type="button" id="passengerLayersBtn" onclick="mapLayersAction('passenger')" aria-label="Camadas do mapa: alternar Mapa e 3D" title="Camadas: Mapa, 3D"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button><button type="button" class="mapZoomBtn" onclick="mapZoom(1)" aria-label="Aproximar mapa" title="Aproximar mapa">+</button><button type="button" class="mapZoomBtn" onclick="mapZoom(-1)" aria-label="Afastar mapa" title="Afastar mapa">−</button></div></div>
+<section id="arrivalPanel" class="arrivalPanel hidden" aria-live="polite" aria-label="Motorista chegando">
+ <div class="arrivalTop"><div><h2>Motorista chegando em breve</h2><p>Aguarde o motorista no endereço de embarque</p></div><div class="arrivalEta" aria-label="Tempo estimado para o motorista chegar"><b id="arrivalEtaMin">—</b><span>MIN</span></div></div>
+ <div class="arrivalDriver">
+  <div class="arrivalPhotoWrap"><img id="arrivalDriverPhoto" class="arrivalPhoto hidden" alt="Foto do motorista"><div id="arrivalDriverInitial" class="arrivalInitial" aria-hidden="true">M</div><div id="arrivalDriverRating" class="arrivalRating">★ Novo</div></div>
+  <div id="arrivalPlate" class="arrivalPlate">—</div>
+  <div id="arrivalVehicle" class="arrivalVehicle">Veículo</div>
+  <div id="arrivalDriverName" class="arrivalName">👤 Motorista</div>
+ </div>
+ <div class="arrivalChatRow"><input id="arrivalChatText" placeholder="Digite sua mensagem" maxlength="500" enterkeyhint="send" aria-label="Digite sua mensagem para o motorista" onkeydown="if(event.key==='Enter'){event.preventDefault();sendArrivalChat()}"><button type="button" class="arrivalPhoneBtn" onclick="arrivalContactAction()" aria-label="Falar com a Central de Atendimento Up Top Brasil" title="Central de Atendimento">☎</button></div>
+ <button type="button" class="arrivalDetailsBtn" onclick="toggleArrivalDetails()">Ver detalhes &gt;</button>
+ <div id="arrivalDetails" class="arrivalDetails hidden"></div>
+</section>
 <div class="card destCard"><h2 class="destTitle">📍 Destino</h2><p class="destQuestion">Para onde vai?</p><div class="destInputWrap mapboxSearchBox"><span class="destFooterLabel"><img src="/pino-localizacao-up-top-brasil.png?v=1.5" alt="" aria-hidden="true"><b>Destino</b></span><input id="dest" oninput="destSearch()" onkeydown="destKeydown(event)" autocomplete="off" autocapitalize="words" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destSuggest" aria-label="Para onde vamos?" placeholder="Para onde vamos?"><button type="button" id="destClearBtn" class="mapboxSearchClear hidden" onclick="clearDestSearch()" aria-label="Limpar destino" title="Limpar destino">×</button><div id="destSuggest" class="suggest mapboxSuggest" role="listbox" aria-label="Sugestões de destino"></div></div><button type="button" id="findDriverBtn" class="findDriverBtn hidden" onclick="findDriverForDest()">🔎 Encontrar motorista</button><div id="cityAvailabilityArea" class="citySearch hidden" aria-hidden="true" hidden><label for="citySearchInput"><b>Confira se tem serviço disponível na cidade</b></label><div class="row"><input id="citySearchInput" placeholder="Ex.: sua cidade/UF ou seu estado" autocomplete="off"><button type="button" class="ghost" onclick="searchCityAvailability()">Buscar cidade</button></div><div id="citySearchResult" class="muted" aria-live="polite"></div></div><p class="muted destCashback">Você tem direito a 5% de cashback ao finalizar sua corrida.</p><input id="origin" type="hidden" value="Minha localização GPS"><input id="dlat" type="hidden"><input id="dlng" type="hidden"><div id="rideOptions" class="hidden"><div class="rideChooseTitle">Escolher uma viagem</div><div id="categoryOptions" class="categoryStrips" role="group" aria-live="polite" aria-label="Serviços da corrida"></div><select id="cat" class="hidden" aria-hidden="true" tabindex="-1" onchange="document.getElementById('estimate').innerHTML=''"><option value="moto">Up Moto</option><option value="economico">Up Economic</option><option value="executivo">Up Executive</option><option value="viagem" id="catViagem" hidden disabled>Up Viagem</option></select><div class="ridePayBox" role="radiogroup" aria-label="Forma de pagamento da corrida"><p class="ridePayTitle">Pagamento</p><div class="ridePayOptions"><label><input type="radio" name="ridePayment" value="pix" checked onchange="saveRidePayment()"><span class="payIcon pixSquare"><svg class="pixLogo" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="3" transform="rotate(45 12 12)" fill="none" stroke="#32BCAD" stroke-width="2.4"/><rect x="9" y="9" width="6" height="6" rx="1.6" transform="rotate(45 12 12)" fill="#32BCAD"/></svg></span><span class="payText"><b>PIX</b><small>chave Pix</small></span></label><label><input type="radio" name="ridePayment" value="dinheiro" onchange="saveRidePayment()"><span class="payIcon" aria-hidden="true">💵</span><span class="payText"><b>Dinheiro</b><small>em espécie</small></span></label><label><input type="radio" name="ridePayment" value="cartao" onchange="saveRidePayment()"><span class="payIcon" aria-hidden="true">💳</span><span class="payText"><b>Cartão</b><small>crédito/débito</small></span></label></div></div><div id="estimate"></div></div></div>
 <div class="card"><button type="button" id="passengerFoodBtn" class="foodStrip" onclick="choose('food')"><span class="serviceIcon foodIcon" role="img" aria-label="Talheres cruzados do Up Food"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-28 32 32)" fill="none" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"><path d="M26 7v13M32 7v13M38 7v13M26 20c0 6 12 6 12 0M32 26v31"/></g><g transform="rotate(28 32 32)"><path d="M29 6c8 7 9 17 4 25h-4z" fill="#fff"/><path d="M31 31v26" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g></svg></span>Up Food · Peça sua comida aqui</button></div>
 <details class="card schedCard"><summary class="schedSummary">🗓️ Agendar viagem</summary><p class="muted">Escolha o destino acima, a categoria e o dia/hora. O servidor guarda o agendamento. Na hora, com sua permissão, o aplicativo <b>vibra e chama você</b>; ao aceitar, seu GPS aciona automaticamente o <b>motorista livre mais próximo</b> no mapeamento.</p><input id="schedWhen" type="datetime-local"><div class="row"><button class="ghost" onclick="schedulePermission()">Permitir vibração/chamada</button><button class="green" id="scheduleRideBtn" onclick="scheduleRide()">Agendar viagem</button></div><div id="schedList" class="muted"><div class="stateEmpty">Nenhuma viagem agendada.</div></div></details>
@@ -2435,7 +2473,64 @@ function silenceRing(kind){if(kind&&ringKind&&ringKind!==kind)return;if(!ringKin
 function stopRing(){clearInterval(ringTimer);clearInterval(vibTimer);ringTimer=null;vibTimer=null;ringKind=null;ringSilenced=false;for(const o of ringNodes){try{o.stop()}catch(e){}}ringNodes=[];try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ringKind){ensureAudio();vibrateCall(ringKind)}});
 function callMsgText(r){return r.call_message||('Buscar em: '+r.origin+'\nDestino: '+r.dest+'\nDistância: '+kmFmt(r.est_km)+'\nValor estimado: '+money(r.final_price||r.est_price)+'\nCategoria: '+(r.category_label||r.category))}
-function showPassengerCall(r){if(!r)return;activeCallId=r.id;$('passengerCall').classList.remove('hidden');$('pCallMsg').textContent=callMsgText(r);$('pCallDestShort').textContent=r.dest||'—';$('pCallCat').textContent='🚗 '+(r.category_label||r.category||'Categoria');$('pCallPrice').textContent=money(r.final_price||r.est_price);$('pCallCatDetail').textContent='Distância: '+kmFmt(r.est_km)+'\nValor estimado: '+money(r.final_price||r.est_price)+'\nCategoria: '+(r.category_label||r.category||'—')+'\nPagamento: '+(r.payment_method_label||r.payment_method||'Pix');
+
+/* 1.5 motorista chegando: depois do aceite, mapa no topo + painel branco;
+   ETA dinâmico pelo GPS do motorista até o pino de embarque. Telefone do
+   motorista nunca é exposto: o botão ☎ abre a Central; mensagem usa o chat. */
+let arrivalRide=null,arrivalDetailsOpen=false,arrivalShownRideId=null;
+function arrivalEta(r,driverPos){
+ const d=driverPos||(r&&r.driver);
+ if(!r||!d||!validMapCoord(+d.lat,+d.lng)||!validMapCoord(+r.olat,+r.olng))return null;
+ const straightKm=haversineKm(+d.lat,+d.lng,+r.olat,+r.olng);
+ const roadKm=straightKm*1.25; /* estimativa pelas vias, sem custo/serviço pago */
+ const gpsSpeed=Number.isFinite(+d.speed_kmh)?+d.speed_kmh:0;
+ const speed=gpsSpeed>=8?Math.max(15,Math.min(50,gpsSpeed)):28;
+ const minutes=straightKm<0.12?1:Math.max(1,Math.ceil(roadKm/speed*60));
+ return {minutes,straight_km:straightKm,road_km:roadKm};
+}
+function arrivalVehicleText(d){
+ const vehicle=String((d&&d.vehicle)||'Veículo').trim(),color=String((d&&d.vehicle_color)||'').trim();
+ if(!color||vehicle.toLowerCase().includes(color.toLowerCase()))return vehicle.toUpperCase();
+ return (vehicle+' - '+color).toUpperCase();
+}
+function hideArrivalPanel(){arrivalRide=null;arrivalShownRideId=null;arrivalDetailsOpen=false;toggleHidden('arrivalPanel',true);document.body.classList.remove('passengerArriving')}
+function renderArrivalPanel(r){
+ if(!r||r.status!=='aceita'||!r.driver){hideArrivalPanel();return}
+ arrivalRide=r;activeCallId=r.id;
+ const d=r.driver,eta=arrivalEta(r,(typeof trackedDriverDisplay!=='undefined'&&trackedDriverDisplay&&trackedRide&&trackedRide.id===r.id)?trackedDriverDisplay:null);
+ toggleHidden('passengerCall',true);toggleHidden('arrivalPanel',false);document.body.classList.add('passengerArriving');
+ setText('arrivalEtaMin',eta?eta.minutes:'—');
+ const photoUrl=safeImageUrl(d.photo_url||d.photo||d.avatar_url||'');
+ const photo=$('arrivalDriverPhoto'),initial=$('arrivalDriverInitial');
+ if(photo&&initial){if(photoUrl){photo.src=photoUrl;photo.classList.remove('hidden');initial.classList.add('hidden')}else{photo.removeAttribute('src');photo.classList.add('hidden');initial.classList.remove('hidden');initial.textContent=String(d.name||'M').trim().charAt(0).toUpperCase()||'M'}}
+ setText('arrivalDriverRating',d.rating_count>0&&d.rating!=null?'★ '+String(Number(d.rating).toFixed(1)).replace('.',','):'★ Novo');
+ setText('arrivalPlate',String(d.plate||'—').toUpperCase());
+ setText('arrivalVehicle',arrivalVehicleText(d));
+ setText('arrivalDriverName','👤 '+(d.name||'Motorista'));
+ const details=['Embarque: '+(r.origin||'Minha localização GPS'),'Destino: '+(r.dest||'—'),'Categoria: '+(r.category_label||r.category||'—'),'Valor estimado: '+money(r.final_price||r.est_price),'Pagamento: '+(r.payment_method_label||r.payment_method||'Pix')];
+ if(eta)details.push('Motorista a '+kmFmt(eta.road_km)+' do embarque · chegada estimada em '+eta.minutes+' min');
+ details.push('Use a mensagem acima para falar com o motorista pelo chat da corrida. O botão de telefone abre a Central de Atendimento Up Top Brasil.');
+ setHtml('arrivalDetails',esc(details.join('\n'))+'<button type="button" class="arrivalCancel" onclick="cancelArrivalRide()">Cancelar corrida</button>');
+ toggleHidden('arrivalDetails',!arrivalDetailsOpen);
+ if(arrivalShownRideId!==r.id){arrivalShownRideId=r.id;setTimeout(()=>{const el=$('arrivalPanel');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},80)}
+}
+function toggleArrivalDetails(){arrivalDetailsOpen=!arrivalDetailsOpen;toggleHidden('arrivalDetails',!arrivalDetailsOpen);if(arrivalDetailsOpen)openChat('ride',arrivalRide&&arrivalRide.id,'passenger')}
+function arrivalContactAction(){openCentralHelp()}
+async function sendArrivalChat(){
+ const input=$('arrivalChatText'),text=(input&&input.value||'').trim();
+ if(!arrivalRide){alert('O chat abre quando o motorista aceita.');return}
+ if(!text){alert('Digite uma mensagem.');return}
+ openChat('ride',arrivalRide.id,'passenger');
+ const chatInput=$('chatText');if(chatInput)chatInput.value=text;
+ await sendChat();
+ if(input&&input.value.trim()===text)input.value='';
+}
+async function cancelArrivalRide(){
+ if(!arrivalRide)return;
+ if(!confirm('Cancelar a corrida depois que o motorista aceitou pode gerar taxa de cancelamento de 50% da taxa inicial, paga para a central e repassada ao motorista. Cancelar mesmo assim?'))return;
+ activeCallId=arrivalRide.id;await cancelPassengerCall();hideArrivalPanel();
+}
+function showPassengerCall(r){if(!r)return;activeCallId=r.id;if(r.status==='aceita'&&r.driver){stopRing();clearInterval(callPoll);clearInterval(callTimerInt);renderArrivalPanel(r);openChat('ride',r.id,'passenger');return}hideArrivalPanel();$('passengerCall').classList.remove('hidden');$('pCallMsg').textContent=callMsgText(r);$('pCallDestShort').textContent=r.dest||'—';$('pCallCat').textContent='🚗 '+(r.category_label||r.category||'Categoria');$('pCallPrice').textContent=money(r.final_price||r.est_price);$('pCallCatDetail').textContent='Distância: '+kmFmt(r.est_km)+'\nValor estimado: '+money(r.final_price||r.est_price)+'\nCategoria: '+(r.category_label||r.category||'—')+'\nPagamento: '+(r.payment_method_label||r.payment_method||'Pix');
  const searching=['buscando','chamando','sem_motorista'].includes(r.status);
  $('pCallCancel').classList.toggle('hidden',!searching);if($('pCallSilence'))$('pCallSilence').textContent=silencedPassengerCallId===r.id?'Silenciado · vibrando':'Silenciar chamada';$('pCallClose').classList.toggle('hidden',searching);
  if(searching){$('pCallTitle').textContent='Procurando motorista…';const _round=(r.call&&r.call.round)||r.call_round||1,_radius=(r.call&&r.call.radius_km)||(_round>=3?15:(_round>=2?5:2));$('pCallTitle').textContent=r.status==='sem_motorista'?'Aguardando motorista no raio…':'Procurando motorista…';$('pCallStatus').textContent=r.status==='sem_motorista'?('Nenhum livre em até '+_radius+' km · aguardando…'):(_round+'ª rodada · até '+_radius+' km · mais próximo pelas vias');$('pCallDetail').textContent=(r.status==='sem_motorista'?('Nenhum motorista livre em até '+_radius+' km agora. A chamada continua aguardando e expande automaticamente: de 15 a 30 segundos até 5 km, de 30 segundos até 2 minutos (tempo máximo) até 15 km. '):'Chamando na '+_round+'ª rodada o motorista livre mais próximo pelas vias em até '+_radius+' km. ')+'15s para cada um; de 0 a 15 segundos até 2 km (quem estiver nesse raio é o primeiro que pode aceitar), de 15 a 30 segundos até 5 km, de 30 segundos até 2 minutos (tempo máximo) até 15 km. GPS obrigatório. Seu celular vibra e toca enquanto chama; se silenciar, o som para mas ele continua vibrando até aceitar ou cancelar.';
@@ -2447,7 +2542,7 @@ function showPassengerCall(r){if(!r)return;activeCallId=r.id;$('passengerCall').
   else{$('pCallTitle').textContent='Chamada encerrada';$('pCallStatus').textContent='Status: '+r.status;$('pCallDetail').textContent='Status: '+r.status}}}
 let callPollBusy=false,callPollLast=0;function startCallPoll(){clearInterval(callPoll);callPoll=setInterval(async()=>{if(!activeCallId||callPollBusy)return;if(document.hidden&&Date.now()-callPollLast<5000)return;callPollBusy=true;callPollLast=Date.now();try{const j=await api('/api/rides/'+activeCallId,'GET',null,'passenger',{timeoutMs:5000,retries:1});showPassengerCall(j.ride);if(!['buscando','chamando','sem_motorista'].includes(j.ride.status))myRides()}catch(e){}finally{callPollBusy=false}},1500)}
 async function cancelPassengerCall(){const id=activeCallId;if(!id){closePassengerCall();return}return withMutationLock('cancel-call-'+id,['#pCallCancel'],async()=>{try{const data=withIntent('ride-cancel-'+id,{id},{});savePendingAction({key:'ride-cancel-'+id,path:'/api/rides/'+id+'/cancel',data,role:'passenger',intentKey:'ride-cancel-'+id});await api('/api/rides/'+id+'/cancel','POST',data,'passenger');clearPendingAction('ride-cancel-'+id);clearIntent('ride-cancel-'+id);stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;$('passengerCall').classList.add('hidden');activeCallId=null;resetTaximeterUi();clearRideMapState();myRides()}catch(e){alert(e.message+' A chamada continua ativa até o servidor confirmar o cancelamento.');startCallPoll();myRides()}})}
-function closePassengerCall(){stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;activeCallId=null;$('passengerCall').classList.add('hidden');clearRideMapState();myRides()}
+function closePassengerCall(){hideArrivalPanel();stopRing();clearInterval(callPoll);clearInterval(callTimerInt);callStartedAt=0;activeCallId=null;$('passengerCall').classList.add('hidden');clearRideMapState();myRides()}
 function checkDriverCall(rides){const r=(rides||[]).find(x=>x.status==='chamando');window.incomingDriverRide=r||null;
  if(!r){if(incomingCallId){incomingCallId=null;driverNotifiedCallId=null;stopRing();toggleHidden('driverCall',true);safeUi(()=>updateDriverPip())}return}
  if(incomingCallId!==r.id)incomingCallId=r.id
@@ -3300,7 +3395,7 @@ function animateTrackedDriver(nowMs){
  const t=Math.min(1,Math.max(0,(nowMs-trackedAnim.start)/trackedAnim.duration));
  const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; /* suave, sem salto */
  trackedDriverDisplay={...trackedDriverDisplay,lat:trackedAnim.from.lat+(trackedAnim.to.lat-trackedAnim.from.lat)*e,lng:trackedAnim.from.lng+(trackedAnim.to.lng-trackedAnim.from.lng)*e,heading:trackedHeadingLerp(trackedAnim.from.heading||0,trackedAnim.to.heading||0,e)};
- updateTrackedDriverMarker();
+ updateTrackedDriverMarker();if(trackedRide&&trackedRide.status==='aceita'){const _eta=arrivalEta(trackedRide,trackedDriverDisplay);if(_eta)setText('arrivalEtaMin',_eta.minutes)}
  if(t<1&&trackedRide&&['chamando','aceita','em_viagem'].includes(trackedRide.status))trackedAnimFrame=requestAnimationFrame(animateTrackedDriver);
 }
 function vehicleIcon(cat){
@@ -3323,9 +3418,9 @@ function vehicleElement(d,label){const nearest=!!(d&&d.nearest);
 }
 function setTrackedRide(r){
  const active=r&&r.driver&&['chamando','aceita','em_viagem'].includes(r.status)&&validMapCoord(+r.driver.lat,+r.driver.lng);
- if(!active){trackedRide=null;trackedDriver=null;trackedDriverDisplay=null;trackedAnim=null;if(trackedAnimFrame)cancelAnimationFrame(trackedAnimFrame);trackedAnimFrame=null;return}
+ if(!active){if(r&&r.status==='aceita')renderArrivalPanel(r);else hideArrivalPanel();trackedRide=null;trackedDriver=null;trackedDriverDisplay=null;trackedAnim=null;if(trackedAnimFrame)cancelAnimationFrame(trackedAnimFrame);trackedAnimFrame=null;return}
  const sameRide=trackedRide&&trackedRide.id===r.id&&trackedDriverDisplay;
- trackedRide=r;trackedDriver=r.driver;
+ trackedRide=r;trackedDriver=r.driver;if(r.status==='aceita')renderArrivalPanel(r);
  const target={lat:+r.driver.lat,lng:+r.driver.lng,heading:Number.isFinite(+r.driver.heading)?((+r.driver.heading%360)+360)%360:(sameRide?trackedBearing(trackedDriverDisplay,{lat:+r.driver.lat,lng:+r.driver.lng}):0)};
  if(!sameRide||trackedDistM(trackedDriverDisplay,target)>600){
   trackedDriverDisplay={...r.driver,...target};trackedAnim=null;drawMap();updateTrackedDriverMarker();return;
@@ -3358,6 +3453,13 @@ function drawMap(){maybeMapboxBootstrap();
  if(trackedPos&&validMapCoord(+trackedPos.lat,+trackedPos.lng)){
   const el=vehicleElement(trackedPos);el.id='trackedDriverPin';el.classList.add('trackedDriverPin');
   markers.push({key:'tracked-driver',lat:+trackedPos.lat,lng:+trackedPos.lng,element:el,anchor:'bottom',title:'Motorista a caminho'});
+ }
+
+ if(trackedRide&&['chamando','aceita'].includes(trackedRide.status)&&validMapCoord(+trackedRide.olat,+trackedRide.olng)){
+  const b=document.createElement('button');b.type='button';b.className='mapPickupPin';
+  b.innerHTML='<span class="mapPickupTag">Embarque</span>';b.title='Pino de embarque — para onde o motorista está indo';
+  b.setAttribute('aria-label',b.title);
+  markers.push({key:'pickup-pin',lat:+trackedRide.olat,lng:+trackedRide.olng,element:b,anchor:'center',title:b.title});
  }
  const dlat=parseFloat($('dlat')&&$('dlat').value),dlng=parseFloat($('dlng')&&$('dlng').value);
  let route=null;
